@@ -1,3 +1,15 @@
+## 29 November — focused Plan delay batch in progress
+
+Working staging stays on the accepted loading release. Backend, frontend and independent-testing lanes are investigating Plan's remaining customer-cost verification delay; no hosted/database/provider/feed/AI changes are being made.
+
+Actual two-year disposable profiling confirms repeated work: separate July–September acquisition reads made 116 SQL calls; August–October made 194. The latter reconstructed fourteen financial months although only seven were unique. The existing full mature-cohort dependency checks are required and will not be skipped merely because Plan uses first-order inputs.
+
+Prepare one bounded Plan-specific read for exactly three consecutive complete months and their exact versions. It uses one fresh member-authorised read-only snapshot and request-local reuse of canonical financial checks; monthly result envelopes and all dependency validation remain unchanged. The frontend consumes one batch without three-request fallback, keeps ordered per-month outcomes, and withholds a model unless all required inputs pass. No completed-result cache, policy relaxation, new permission or infrastructure is included.
+
+Independent acceptance will use the real two-year financial and acquisition/economics compiler, compare exact Plan starting inputs and model results, and verify changed/withdrawn/corrected evidence, failed membership, cancellation and request bounds. An exact source/website approval package follows only after checks and builds pass. Keep weekly Cash and the five-page controls intact. Current rule-based CFO wording remains default.
+
+---
+
 ## 29 November — loading release LIVE; catalogue faster, deeper checks still slow
 
 Owner-approved exact source `f333fb5f3f20f67104042d4d2da6ea7db484bd22` is published on `codex/loading-critical-path-20261129` and live on staging. Actual browser build, startup, health and unchanged service configuration were verified. No rollback was needed. The previously accepted weekly Cash fix remains intact.

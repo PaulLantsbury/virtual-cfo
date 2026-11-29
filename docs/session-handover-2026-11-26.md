@@ -1,3 +1,32 @@
+## End of day — 29 November 2026: owner-agreed stopping point
+
+**Stop development and hosted actions for today. No overnight or unattended batch has been started.** The owner agreed to resume next session from this checkpoint; do not interpret earlier automatic-continuation instructions as permission to continue tonight.
+
+### What is live and what is prepared
+
+- Working staging website remains **8e7b2b146d57f75a228150b51d2506c86808c18f**. Today's prepared fast reader has not been released.
+- Shared fast reporting across Scout, Profit, Growth & Marketing, Cash and Plan is implemented/tested locally, exact website/API source **f34bb12982b7089d42e56f88a8b22cf1dd00c25a**, branch **codex/prepared-reporting-20261129**. Isolated compatible feed source **3ea6a2a951cf1ecd30723cccf9b2e1a2c3150db0**, branch **codex/prepared-feed-20261129**. Both remain unpublished/unapplied; do not merge the feed branch into the website.
+- Local accuracy, access, concurrency, refresh and browser checks passed. Local warm headline medians approximately 203–282 ms are promising **local evidence, not hosted speed acceptance**. Financial formulas, page designs and approved deterministic CFO commentary are preserved; no AI wording layer was activated.
+- Synthetic financial history is confirmed only through **26 November**. Later scheduled feed attempts stop before writes. No financial catch-up, source-data change, provider action or live permission change was performed today.
+- One explicitly approved read-only diagnostic ran once. Both approved configuration-only deployments completed on unchanged existing feed source; original command, branch, schedule and automatic-deploy-off setting were restored and live-verified. The diagnostic approvals are consumed; do not rerun or manually trigger financial append.
+- Independent reviewers traced the refusal to the approved 27 November customer-read protection installation. **All 20 current customer-policy descriptors on the ten affected tables exactly match the approved installation.** The remaining protections have not yet been proven identical to their original private fingerprints. Preserve these policies and all safety checks.
+
+### Next session — strict order and scope
+
+1. **Baseline review first:** read this checkpoint and private diagnosis, verify current website/feed source and history horizon for drift, preserve any work from other chats. Keep the batch tightly focused on the working prototype and loading speed.
+2. **Complete the protection comparison:** use the prepared pure verifier to remove only the exact approved customer policies in memory and compare the remaining full protection objects with the original privately approved pins. This must pass for all ten tables before any binding update. Do not blindly accept current hashes, remove live policies, expose credentials or weaken guards. Any additional hosted execution or repair needs a concrete reviewed scope and appropriate approval.
+3. **Prepare one coordinated release decision:** reconcile the proven policy delta with the tested atomic prepared-report installer, restricted preparation capability, compatible feed/private binding, pinned initial derived-only publication and exact website release. Recheck current source/date/generation immediately before proposing execution. No piecemeal installation or unreviewed financial catch-up. Apply only after the required owner decision.
+4. **Independent hosted acceptance after release:** check actual loading speed and unchanged numbers across all five pages, monthly/weekly/custom/multi-month selections, dated Cash, Plan, cross-page selection persistence and access denial. Measure cold and warm behaviour separately. Restore the working website if checks fail; retain compatible feed admission after new database guards commit, rather than blindly restoring old incompatible feed pins.
+5. **Separate missing-day recovery:** prepare an exact dated proposal for the gap after 26 November. Fixing protection admission alone does not authorise catch-up or bypass the contiguous daily window. Existing complete months can be used for speed acceptance without inventing missing days.
+
+**Later, after this milestone:** return to remaining Meta/Google/Xero/Shopify end-to-end beta blockers and the separately approved CFO wording roadmap. This loading batch grants no provider collection, model calls, production changes or additional spending. Defer nonessential redesigns and longer-term features.
+
+### Resume evidence
+
+Routine guidance: [prepared reporting](prepared-reporting-2026-11-29.md). Private local evidence is under **work/review/prepared-reports-20261129/**: **STAGING-RELEASE-PACKAGE.md**, **READONLY-DIAGNOSTIC-RESULT.md**, **EXISTING-FEED-PROTECTION-DIAGNOSIS.md**, **CUSTOMER-POLICY-DELTA-COMPARISON.json**, and **verify-approved-policy-drift.mjs** with three passing algorithm tests. The final private-pin comparison is not yet live proof. Local previews, test browsers and native test clusters are closed; independent reviewer tasks are complete. No user action is required tonight.
+
+---
+
 ## 29 November — approved read-only feed diagnostic completed; configuration restored
 
 The single approved diagnostic and tested delivery amendment ran once, read-only. It terminated within its limit and reported **no mutation attempted**. The blocker is an exact protection fingerprint mismatch on all ten monitored history tables. This is distinct from a database outage or failed financial write. The underlying change still needs a full structural comparison before accepting new safety fingerprints.

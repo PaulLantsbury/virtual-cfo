@@ -1,3 +1,15 @@
+## 29 November — second focused loading batch in progress
+
+The working weekly/Custom Cash release remains live and unchanged. Three lanes are active: backend query/validation profiling, frontend scheduling/refetch profiling, and independent speed plus accuracy testing across all five pages. Scope is restricted to measured prototype loading bottlenecks; no provider/feed/AI work or infrastructure changes.
+
+Read-only application timings establish that the delay is not solely browser rendering: recent month-availability requests took roughly three to four seconds, individual financial reads commonly two to three seconds (with slower cases), and range reads roughly six to nine seconds. These are observed server response times from the existing staging service, not guaranteed targets. No private query parameters or account details are added here.
+
+Investigate repeated per-month database round trips, availability refetch cancelling/restarting detail work, and important Plan inputs waiting behind background chart reads. Preserve membership, source versions, invalidation/corrections, financial arithmetic, stale-clearing and the existing bounded concurrency. No completed result cache, weaker freshness policy, database writes/grants/settings or automatic deployment is authorised by this batch.
+
+Independent gates: trustworthy visible-headline versus later-history readiness measurements, realistic two-year source equivalence, explicit all-five-page supported/missing states, rapid date/company/focus changes, and before/after query/request counts. Produce a concrete tested release package before requesting any hosted change. AI wording remains after this reliability/performance milestone.
+
+---
+
 ## 29 November — weekly Cash RELEASED; loading speed remains unfinished
 
 Owner-approved exact source `4cef2883e47a40d6f6b15eb54c596bbf068ea8da` is published on `codex/cash-loading-20261129` and live on staging. Build, startup, health and the actual browser client were verified. No rollback was required. Linked branch, automatic-deployment-off setting, commands, plan and the previously approved connection allowance are unchanged.

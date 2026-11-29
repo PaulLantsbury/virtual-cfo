@@ -41,3 +41,10 @@ A stored digest, timestamp, version or short cache lifetime alone is insufficien
 Source generations are conservative for the synthetic company: a relevant change invalidates the company's prepared set. Future provider-backed data needs its own covered source-change boundary before using this fast path. Public store metadata writes are not intercepted; readers must compare current currency/timezone directly so unrelated stores are unaffected.
 
 The approved deterministic CFO engine runs during preparation; its compact factual proof and comparison outputs are bound to exact source and rule versions, then freshly authorised at read time. No model calls or new advice logic are introduced. A future calculation or policy revision requires an explicit new preparation generation and republication; unchanged source counters do not make an older rule version valid.
+
+
+## Completed isolated feed preparation and live release gate
+
+The exact isolated feed candidate 3ea6a2a951cf1ecd30723cccf9b2e1a2c3150db0 passes 41 independent checks including nine actual native integration cases. Its atomic installer preserves financial source fingerprints and existing financial functions, rolls back late failures, and installs only the scoped derived-report preparation capability. The separate initial purpose pins source generation/through-day, refuses repeat publication and never calls financial append. Ordinary refresh follows a confirmed append/unchanged receipt, without retry. No new service or login is proposed; normal existing-service usage increases.
+
+Read-only staging checks found the pre-existing daily feed stopped before writes after its accepted 26 November horizon. Full activation is deferred until diagnosis and baseline reconciliation. The approved multiline diagnostic could not be delivered through Render's single-line field, so its unsaved edit was cancelled; no remote diagnostic or deployment occurred. Keep operational connection/binding details in private evidence, not repository product guidance. Existing website and original feed settings remain unchanged.

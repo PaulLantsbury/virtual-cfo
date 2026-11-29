@@ -1,3 +1,17 @@
+## 29 November — Plan loading fix ready; exact release approval pending
+
+Focused backend, frontend and independent-testing agents completed the Plan-only batch. Exact local candidate **8e7b2b146d57f75a228150b51d2506c86808c18f**, intended new source branch **codex/plan-loading-20261129**, is not yet published or deployed. Working staging remains **f333fb5f3f20f67104042d4d2da6ea7db484bd22**.
+
+Plan now requests its three complete starting months together in one fresh authorised read-only snapshot, reusing identical financial validation within that request. All monthly payloads, source-version checks and mature customer dependency checks remain; no cross-request cache or validation shortcut. Actual two-year data: July–September SQL statements **116 → 74**; August–October **194 → 85**. Monthly inputs and full default Plan projections are identical. Local timings improved, but hosted speed remains unmeasured.
+
+Passed: 25 backend tests, 8 API tests, 31 planning/queue checks, the portable actual two-year regression, 13 independent browser scenarios, workspace typechecks and all three builds. Independent review found no blocker. Historical week still uses its correct prior complete-month baseline, with no lookahead.
+
+**Next:** request one concrete approval to publish this exact source and deploy to existing staging, verify Plan speed/accuracy plus weekly Cash and shared selections across five pages, and restore f333fb5 if acceptance fails. No database changes or permissions, provider/feed/AI actions, resources or extra spending. Do not start the deferred AI wording work during this release. All agents, local test browsers and previews are stopped awaiting approval.
+
+Guidance: [Plan loading batch](plan-loading-batch-2026-11-29.md). Private exact approval/evidence: work/review/plan-loading-20261129/APPROVAL.md. Measure actual hosted readiness separately from background charts; do not equate local or mocked timings with live performance.
+
+---
+
 ## 29 November — focused Plan delay batch in progress
 
 Working staging stays on the accepted loading release. Backend, frontend and independent-testing lanes are investigating Plan's remaining customer-cost verification delay; no hosted/database/provider/feed/AI changes are being made.

@@ -1,3 +1,4 @@
+import {reviewedReportingRequest} from './reviewedReportingRequest';
 import {useQuery} from '@tanstack/react-query';
 import {supabase} from './supabase';
 import type {useReviewedHistory} from './useReviewedHistory';
@@ -15,12 +16,7 @@ export function useReviewedHistorySeries(history:ReturnType<typeof useReviewedHi
   queryKey:['new-reviewed-series',history.userId,history.storeId,history.selection.edition,history.selection.anchor,selections],
   enabled,retry:false,placeholderData:undefined,staleTime:0,
   queryFn:({signal})=>readReviewedSeries(selections,async selection=>{
-   const {data,error}=await supabase.auth.getSession();
-   if(error||!data.session||data.session.user.id!==history.userId)throw Error('Access to this business could not be verified.');
-   const params=new URLSearchParams({storeId:selection.storeId,currency:selection.currency,edition:selection.edition,from:selection.period.from,to:selection.period.to,versionId:selection.versionId});
-   const response=await fetch(`/api/history-reporting?${params}`,{headers:{Authorization:`Bearer ${data.session.access_token}`},signal});
-   if(!response.ok)throw Error('The monthly history could not be checked.');
-   return response.json();
+   return reviewedReportingRequest('/api/history-reporting',{storeId:selection.storeId,currency:selection.currency,edition:selection.edition,from:selection.period.from,to:selection.period.to,versionId:selection.versionId},signal,history.userId,()=>supabase.auth.getSession());
   },signal),
  });
  const supported=enabled&&query.isSuccess&&!query.isFetching&&!query.isError;

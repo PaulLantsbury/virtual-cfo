@@ -1,3 +1,4 @@
+import {reviewedReportingRequest} from './reviewedReportingRequest.ts';
 /** Disposable query-function regression. Auth, fetch and query scheduling are
  * controlled ports; the hook, cash-window reader and evidence validators are real.
  * No browser, provider or hosted database is contacted. */
@@ -63,7 +64,7 @@ function fixture({replaceSelectedSnapshot=false}={}) {
   './reviewedCashWindow':{CashWindowCurrentMismatch,cashWindowResult,readCashWindow},
   './supabase':{supabase:{auth:{getSession:async()=>{counts.auth++;return {data:{session:{user:{id:history.userId},access_token:'disposable-token'}},error:null};}}}},
  };
- const {useReviewedCash}=loadSource('./useReviewedCash.ts',deps,{URLSearchParams,fetch:async(input,request)=>{
+ const fetcher=async(input,request)=>{
   const url=new URL(input,'https://disposable.invalid');
   assert.equal(url.pathname,'/api/supplemental-reporting');
   assert.equal(request.headers.Authorization,'Bearer disposable-token');
@@ -80,7 +81,9 @@ function fixture({replaceSelectedSnapshot=false}={}) {
   assert.ok(reviewedSupplement(envelope,months[index],'cash',now));
   assert.ok(cashSupplementView(envelope.payload,cashFinancialContext(months[index]),now));
   return {ok:true,json:async()=>envelope};
- }});
+ };
+ deps['./reviewedReportingRequest']={reviewedReportingRequest:(...args)=>reviewedReportingRequest(...args,fetcher)};
+ const {useReviewedCash}=loadSource('./useReviewedCash.ts',deps,{URLSearchParams});
  return {current,query,counts,requests,run:()=>useReviewedCash(history),execute:()=>options.queryFn({signal:new AbortController().signal})};
 }
 

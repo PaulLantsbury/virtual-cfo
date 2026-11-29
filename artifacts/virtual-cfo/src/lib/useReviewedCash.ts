@@ -1,3 +1,4 @@
+import {reviewedReportingRequest} from './reviewedReportingRequest';
 import {useQuery} from '@tanstack/react-query';
 import {useReviewedSupplement} from './useReviewedSupplement';
 import {useReviewedHistorySeries} from './useReviewedHistorySeries';
@@ -14,10 +15,8 @@ export function useReviewedCash(history:ReturnType<typeof useReviewedHistory>){
  const enabled=!!current&&financials.status==='supported'&&windowMonths.length===3;
  const window=useQuery({queryKey:['reviewed-cash-window',history.userId,history.storeId,supplement.evidence?.snapshotId,supplement.evidence?.observedAt,current?.cash.sourceRevision,current?.cash.mappingVersion,windowMonths.map(m=>[m.selection,m.evidence.salesRevision,m.evidence.costRevision])],enabled,retry:false,placeholderData:undefined,queryFn:async({signal})=>{
   return readCashWindow(windowMonths,async month=>{
-   const {data,error}=await supabase.auth.getSession();if(error||!data.session||data.session.user.id!==history.userId)throw Error('Sign-in unavailable');
-   const s=month.selection,p=new URLSearchParams({storeId:s.storeId,currency:s.currency,edition:s.edition,from:s.period.from,to:s.period.to,versionId:s.versionId,kind:'cash'});
-   const response=await fetch(`/api/supplemental-reporting?${p}`,{headers:{Authorization:`Bearer ${data.session.access_token}`},signal});if(!response.ok)throw Error('Cash history unavailable');
-   return response.json();
+   const s=month.selection;
+   return reviewedReportingRequest('/api/supplemental-reporting',{storeId:s.storeId,currency:s.currency,edition:s.edition,from:s.period.from,to:s.period.to,versionId:s.versionId,kind:'cash'},signal,history.userId,()=>supabase.auth.getSession());
   },(raw,month)=>{const evidence=reviewedSupplement(raw,month,'cash');const point=cashSupplementView(evidence?.payload,cashFinancialContext(month));if(!history.rangeMode&&point&&current&&month.selection.period.from===history.selection.period.from&&(evidence?.snapshotId!==supplement.evidence?.snapshotId||point.cash.sourceRevision!==current.cash.sourceRevision||point.cash.mappingVersion!==current.cash.mappingVersion||point.cash.observedAt!==current.cash.observedAt))throw new CashWindowCurrentMismatch('Selected-month cash evidence changed during the history check.');return point&&evidence?{...point,financialVersionId:month.selection.versionId,supplementalSnapshotId:evidence.snapshotId}:null;},signal);
  }});
  const currentHistoryFailed=!history.month&&!!history.error;

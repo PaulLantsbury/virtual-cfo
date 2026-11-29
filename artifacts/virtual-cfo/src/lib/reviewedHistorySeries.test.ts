@@ -15,10 +15,10 @@ test('plans only contiguous selected versions ending at explicitly chosen month'
  assert.deepEqual(reviewedSeriesSelections([{...inventory[0],versions:[...inventory[0].versions,{versionId:'ambiguous',status:'selected',kind:'base'}]},inventory[1]],selection),[]);
 });
 function source(s:HistorySelection){const r=response();r.versionId=s.versionId;r.snapshotId=s.versionId;r.metadata.versionId=s.versionId;r.scope.from=s.period.from;r.scope.to=s.period.to;r.metadata.sourceAsOf=s.period.from==='2024-12-01'?'2025-01-01T00:00:00Z':'2025-02-01T00:00:00Z';return r;}
-test('reads sequentially and retains each validated version',async()=>{
+test('reads independent sources together and retains chronological validated versions',async()=>{
  let active=0,max=0;
  const points=await readReviewedSeries([dec,selection],async s=>{active++;max=Math.max(max,active);await Promise.resolve();active--;return source(s);},new AbortController().signal);
- assert.equal(max,1);assert.deepEqual(points.map(m=>m.evidence.versionId),['dec',selection.versionId]);
+ assert.equal(max,2);assert.deepEqual(points.map(m=>m.evidence.versionId),['dec',selection.versionId]);
 });
 test('a failed or cross-company month rejects the entire series without partial success',async()=>{
  await assert.rejects(readReviewedSeries([dec,selection],async s=>{const r=source(s);if(s.versionId===selection.versionId)r.scope.storeId='other';return r;},new AbortController().signal));

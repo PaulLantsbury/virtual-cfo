@@ -199,10 +199,14 @@ export async function composeCashRange(months:ReviewedMonth[],rawSupplements:unk
    const numeric=['openingBankOffsetPence','closingBankOffsetPence','selectedBankMovementPence','fullMonthBankMovementPence','closingProviderOffsetPence','fullMonthProviderMovementPence','datedAccrualEbitda','allocatedEbitda','allocatedToDatedEbitdaAdjustment'];
    if(!numeric.every(k=>integer(p[k]))||!workingKeys.every(k=>integer(p.workingCapital[k]))||point.evidence.accounts.length!==1||Object.values(point.evidence.bankMovements).some(v=>v!==0))return null;
    if(partFrom===m.selection.period.from&&p.openingBankOffsetPence!==0||partTo===m.selection.period.to&&(p.closingBankOffsetPence!==p.fullMonthBankMovementPence||p.closingProviderOffsetPence!==p.fullMonthProviderMovementPence))return null;
-   const source=point.source,opening=source.openingControlBalances,closing=source.closingControlBalances;
-   if(!integer(opening?.processor)||!integer(closing?.processor)||!integer(opening?.bank)||!integer(closing?.bank)||opening.bank!==point.cash.openingBankCash||closing.bank!==point.cash.closingBankCash||closing.bank-opening.bank!==p.fullMonthBankMovementPence||closing.processor-opening.processor!==p.fullMonthProviderMovementPence||closing.processor!==point.cash.unsettledProviderFunds)return null;
+   // Published supplements intentionally omit private control-account manifests.
+   // Bind canonical journal offsets to the already validated monthly bank and
+   // processor roll-forwards, rather than require fields absent from that API.
+   if(sum([point.cash.closingBankCash,-point.cash.openingBankCash])!==p.fullMonthBankMovementPence||sum([-point.evidence.workingCapital.providerSettlements])!==p.fullMonthProviderMovementPence)return null;
+   const openingProvider=sum([point.cash.unsettledProviderFunds,-p.fullMonthProviderMovementPence]);
+   if(openingProvider===null||openingProvider<0)return null;
    if(sum([p.closingBankOffsetPence,-p.openingBankOffsetPence])!==p.selectedBankMovementPence||sum([p.allocatedEbitda,p.allocatedToDatedEbitdaAdjustment])!==p.datedAccrualEbitda||sum([p.datedAccrualEbitda,...workingKeys.map(k=>p.workingCapital[k])])!==p.selectedBankMovementPence)return null;
-   const bankOpening=sum([point.cash.openingBankCash,p.openingBankOffsetPence]),bankClosing=sum([point.cash.openingBankCash,p.closingBankOffsetPence]),unsettled=sum([opening.processor,p.closingProviderOffsetPence]);
+   const bankOpening=sum([point.cash.openingBankCash,p.openingBankOffsetPence]),bankClosing=sum([point.cash.openingBankCash,p.closingBankOffsetPence]),unsettled=sum([openingProvider,p.closingProviderOffsetPence]);
    if(bankOpening===null||bankClosing===null||unsettled===null||unsettled<0)return null;
    selected.push({from:partFrom,to:partTo,opening:bankOpening,closing:bankClosing,workingCapital:p.workingCapital,bankMovements:{taxAndInterest:0,investing:0,financing:0,other:0},ebitda:p.allocatedEbitda,timing:p.allocatedToDatedEbitdaAdjustment,unsettled,proofHash});
   }

@@ -1,3 +1,4 @@
+import {reviewedReadQueue} from './reviewedReadQueue';
 import {useLayoutEffect,useRef,useState} from 'react';
 import {useAuth} from './auth/AuthProvider';
 import {supabase} from './supabase';
@@ -24,8 +25,11 @@ export function useReviewedCfoAnalysis(history:ReturnType<typeof useReviewedHist
    const {data,error}=await supabase.auth.getSession();abort.signal.throwIfAborted();
    if(error||!data.session||data.session.user.id!==auth.userId||active.current!==key)throw Error('Access unavailable');
    const query=new URLSearchParams({storeId:selection.storeId,currency:selection.currency,edition:selection.edition,from:selection.period.from,to:selection.period.to,versionId:selection.versionId});
-   const result=await fetch(path+'?'+query,{headers:{Authorization:`Bearer ${data.session.access_token}`},cache:'no-store',signal:abort.signal});
-   if(!result.ok)throw Error('Evidence unavailable');const text=await result.text();abort.signal.throwIfAborted();if(new TextEncoder().encode(text).length>1048576)throw Error('Evidence unavailable');return JSON.parse(text) as unknown;
+   const url=path+'?'+query;
+   return reviewedReadQueue(`bounded-cfo:${auth.userId}:${url}`,data.session.access_token,abort.signal,async signal=>{
+   const result=await fetch(url,{headers:{Authorization:`Bearer ${data.session.access_token}`},cache:'no-store',signal});
+   if(!result.ok)throw Error('Evidence unavailable');const text=await result.text();signal.throwIfAborted();if(new TextEncoder().encode(text).length>1048576)throw Error('Evidence unavailable');return JSON.parse(text) as unknown;
+   });
   };
   void(async()=>{try{
    const previous=composeHistoryMonth(await read('/api/history-reporting',prior),prior);if(!previous)throw Error('Prior unavailable');

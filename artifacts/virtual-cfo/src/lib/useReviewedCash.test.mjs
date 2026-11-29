@@ -16,6 +16,7 @@ function harness(){
  const query={isFetching:false,isError:true,isSuccess:false,error:Error('HTTP failure'),data:[1,2,3].map(()=>({...current,financialVersionId:'financial-v1',supplementalSnapshotId:'cash-snapshot-v1',cash:{...current.cash}})),refetch:()=>{cashRetries++;}};
  const dependencies={
   '@tanstack/react-query':{useQuery:options=>{queryOptions=options;return query;}},
+  './reviewedReportingRequest':{reviewedReportingRequest:()=>{throw Error('Not executed in state-only test');}},
   './useReviewedSupplement':{useReviewedSupplement:()=>supplement},
   './useReviewedHistorySeries':{useReviewedHistorySeries:(_history,count)=>{requestedCount=count;return financials;}},
   './cashSupplement':{cashFinancialContext:()=>({}),cashSupplementView:payload=>payload},

@@ -1,3 +1,4 @@
+import {reviewedReportingRequest} from '../reviewedReportingRequest.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -12,6 +13,10 @@ function harness(){
  const state={isSuccess:false,isFetching:true,isError:false,data:null},calls={builder:0,actualRetry:0},baseline={accepted:true};let options;
  const dependencies={
  '@tanstack/react-query':{useQuery(o){options=o;return {...state,refetch(){}};}},
+ '../auth/AuthProvider':{useActiveStore:()=>history.storeId,useAuth:()=>({userId:history.userId})},
+ '../useReportingSelection':{useReportingSelection:()=>({selection:{}})},
+ '../reportingRange':{requestedReportingRange:()=>null},
+ './plan-range-anchor':{planBaselineMonthForRange:()=>undefined},
  '../useReviewedHistory':{useReviewedHistory:()=>history},
  '../useReviewedHistorySeries':{useReviewedHistorySeries:(_h,count)=>count===3?{months,status:'supported',failureKind:null,retry(){}}:{months:[],status:'unavailable',error:'Independent actuals failed',retry(){calls.actualRetry++;}}},
  '../reviewedSupplement':{reviewedSupplement:raw=>raw},
@@ -23,6 +28,7 @@ function harness(){
  };
  let failedIndex=-1,fetches=0;
  const sandbox={exports:{},require:name=>{assert.ok(dependencies[name],name);return dependencies[name];},URLSearchParams,fetch:async()=>({ok:fetches++!==failedIndex,json:async()=>({payload:{accepted:true},snapshotId:'snapshot',observedAt:'date',financialVersionId:'version',salesRevision:'sales',costRevision:'cost'})})};
+ dependencies['../reviewedReportingRequest']={reviewedReportingRequest:(...args)=>reviewedReportingRequest(...args,sandbox.fetch)};
  vm.runInNewContext(compiled,sandbox);const render=()=>sandbox.exports.useReviewedPlanBaseline();
  return {render,state,calls,baseline,history,async read(failure=-1){render();failedIndex=failure;fetches=0;state.data=await options.queryFn({signal:new AbortController().signal});state.isSuccess=true;state.isFetching=false;return render();}};
 }

@@ -1,3 +1,4 @@
+import {reviewedReadQueue} from './reviewedReadQueue.ts';
 /** Deliberately bounded failure information: never retain response bodies,
  * credentials, URLs or session errors in user-facing exceptions. */
 export class ReviewedReportingRequestError extends Error {
@@ -16,11 +17,15 @@ export async function reviewedReportingRequest(path:string,query:Record<string,s
  // A superseded date selection must not send a late request after session lookup.
  signal.throwIfAborted();
  if(session.error||!session.data.session||session.data.session.user.id!==userId)throw new ReviewedReportingRequestError('session');
- let response:Response;
- try{response=await fetcher(`${path}?${new URLSearchParams(query)}`,{headers:{Authorization:`Bearer ${session.data.session.access_token}`},signal});}
- catch{signal.throwIfAborted();throw new ReviewedReportingRequestError('transport');}
- if(!response.ok)throw new ReviewedReportingRequestError('http',response.status);
- try{return await response.json();}catch{signal.throwIfAborted();throw new ReviewedReportingRequestError('response');}
+ const url=`${path}?${new URLSearchParams(Object.entries(query).sort(([a],[b])=>a.localeCompare(b)))}`;
+ const token=session.data.session.access_token;
+ return reviewedReadQueue(`${userId}:${url}`,token,signal,async sharedSignal=>{
+  let response:Response;
+  try{response=await fetcher(url,{headers:{Authorization:`Bearer ${token}`},signal:sharedSignal});}
+  catch{sharedSignal.throwIfAborted();throw new ReviewedReportingRequestError('transport');}
+  if(!response.ok)throw new ReviewedReportingRequestError('http',response.status);
+  try{return await response.json();}catch{sharedSignal.throwIfAborted();throw new ReviewedReportingRequestError('response');}
+ });
 }
 /** A cached successful response is deliberately hidden while rechecking. That
  * transient absence is loading, not failed financial-source validation. */

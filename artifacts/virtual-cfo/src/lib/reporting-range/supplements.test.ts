@@ -90,17 +90,19 @@ test('partial cash preserves actual balances and exposes the cost timing adjustm
  assert.equal(r.cash.openingBankCash,99000);assert.equal(r.cash.closingBankCash,98500);assert.equal(r.cash.bankMovement,-500);assert.equal(r.evidence.ebitda,800);assert.equal(r.evidence.allocatedToDatedEbitdaAdjustment,-300);assert.equal(r.evidence.workingCapital.stock,-1000);assert.equal(r.cash.operatingCash,-500);assert.equal(r.cash.unsettledProviderFunds,180);
 });
 function partialFixture(){
- const v=fixture(),months=v.months.slice(0,1),raw=v.raw.slice(0,1),source:any=raw[0].payload.source;
+ const v=fixture(),months=v.months.slice(0,1),raw=v.raw.slice(0,1);
  // The complete canonical monthly source has no external bank movements.
  const e=raw[0].payload.evidence;e.bankMovements.taxAndInterest=0;e.accounts[0].closing+=100;
- source.openingControlBalances={bank:e.accounts[0].opening,processor:100};source.closingControlBalances={bank:e.accounts[0].closing,processor:200};
- const body={state:'supported',from:'2025-01-16',to:'2025-01-30',monthFrom:'2025-01-01',monthTo:'2025-01-31',versionId:months[0].selection.versionId,salesRevision:months[0].evidence.salesRevision,costRevision:months[0].evidence.costRevision,policy:'synthetic-cash-journal-v1',openingBankOffsetPence:-1000,closingBankOffsetPence:-1500,selectedBankMovementPence:-500,fullMonthBankMovementPence:e.accounts[0].closing-e.accounts[0].opening,closingProviderOffsetPence:80,fullMonthProviderMovementPence:100,workingCapital:{stock:-1000,debtors:0,providerSettlements:0,supplierCredit:0,other:0},datedAccrualEbitda:500,allocatedEbitda:800,allocatedToDatedEbitdaAdjustment:-300};
+ e.unsettledProviderFunds=150; // Closing 150 minus monthly movement 50 gives opening 100.
+ assert.equal('openingControlBalances' in raw[0].payload.source,false);
+ assert.equal('closingControlBalances' in raw[0].payload.source,false);
+ const body={state:'supported',from:'2025-01-16',to:'2025-01-30',monthFrom:'2025-01-01',monthTo:'2025-01-31',versionId:months[0].selection.versionId,salesRevision:months[0].evidence.salesRevision,costRevision:months[0].evidence.costRevision,policy:'synthetic-cash-journal-v1',openingBankOffsetPence:-1000,closingBankOffsetPence:-1500,selectedBankMovementPence:-500,fullMonthBankMovementPence:e.accounts[0].closing-e.accounts[0].opening,closingProviderOffsetPence:80,fullMonthProviderMovementPence:50,workingCapital:{stock:-1000,debtors:0,providerSettlements:0,supplierCredit:0,other:0},datedAccrualEbitda:500,allocatedEbitda:800,allocatedToDatedEbitdaAdjustment:-300};
  const proofHash=createHash('sha256').update(JSON.stringify(body,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b))):x)).digest('hex');
  const financial={...months[0],selection:{...months[0].selection,period:{from:body.from,to:body.to}},amounts:{...months[0].amounts,ebitda:800},range:{months,cashDatedPortions:[{...body,proofHash}]}};
  return {months,raw,financial};
 }
 test('partial cash rejects unmatched provenance, edited portions, control gaps and fabricated balances',async()=>{
- for(const edit of [(v:any)=>v.financial.range.cashDatedPortions[0].proofHash='a'.repeat(64),(v:any)=>v.financial.range.cashDatedPortions[0].costRevision='a'.repeat(64),(v:any)=>v.raw[0].payload.source.closingControlBalances.processor++,(v:any)=>delete v.raw[0].payload.source.openingControlBalances,(v:any)=>v.financial.amounts.ebitda++,(v:any)=>v.financial.range.cashDatedPortions.push(v.financial.range.cashDatedPortions[0])]){const v=partialFixture();edit(v);assert.equal(await composeCashRange(v.months,v.raw,v.financial),null);}
+ for(const edit of [(v:any)=>v.financial.range.cashDatedPortions[0].proofHash='a'.repeat(64),(v:any)=>v.financial.range.cashDatedPortions[0].costRevision='a'.repeat(64),(v:any)=>v.raw[0].payload.evidence.unsettledProviderFunds=-1,(v:any)=>v.financial.amounts.ebitda++,(v:any)=>v.financial.range.cashDatedPortions.push(v.financial.range.cashDatedPortions[0])]){const v=partialFixture();edit(v);assert.equal(await composeCashRange(v.months,v.raw,v.financial),null);}
 });
 
 test('partial funnel uses actual selected daily counts and preserves purchasing sessions as numerator',async()=>{
@@ -113,4 +115,20 @@ test('partial funnel uses actual selected daily counts and preserves purchasing 
  v.financial.selection.period.from='2025-01-02';v.financial.originalOrders=23;
  const r=await composeAcquisitionRange(v.months,v.raw,v.financial);assert.ok(r?.analytics);assert.equal(r.analytics.totals.orders,23);assert.equal(r.analytics.totals.purchasingSessions,18);assert.equal(r.analytics.daily.length,89);assert.equal(r.funnel?.conversion,18/8900);assert.equal(r.funnel?.checkoutRate,15/100);assert.equal(r.coverage.identifiedFirstOrders,null);assert.equal(r.cac,null);
  v.financial.originalOrders=22;assert.equal(await composeAcquisitionRange(v.months,v.raw,v.financial),null);
+});
+
+test('partial cash requires canonical monthly bank and processor totals even after a new portion hash',async()=>{
+ const edits=[
+  (p:any)=>p.fullMonthBankMovementPence++,
+  (p:any)=>p.fullMonthProviderMovementPence++,
+  (p:any)=>p.selectedBankMovementPence++,
+  (p:any)=>p.allocatedToDatedEbitdaAdjustment++,
+  (p:any)=>p.closingProviderOffsetPence=-1000,
+ ];
+ for(const edit of edits){
+  const v=partialFixture(),p:any=v.financial.range.cashDatedPortions[0];edit(p);
+  const {proofHash,...body}=p;
+  p.proofHash=createHash('sha256').update(JSON.stringify(body,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b))):x)).digest('hex');
+  assert.equal(await composeCashRange(v.months,v.raw,v.financial),null);
+ }
 });

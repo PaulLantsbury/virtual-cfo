@@ -1,3 +1,4 @@
+import {reviewedReportingRequest} from '../reviewedReportingRequest';
 import {useQuery} from '@tanstack/react-query';
 import {useReviewedHistory} from '../useReviewedHistory';
 import {useReviewedHistorySeries} from '../useReviewedHistorySeries';
@@ -29,12 +30,8 @@ export function useReviewedPlanBaseline(){
   for(const month of series.months){
    signal.throwIfAborted();
    try{
-   const {data,error}=await supabase.auth.getSession();
-   if(error||!data.session||data.session.user.id!==history.userId)throw Error('Access could not be verified.');
-   const s=month.selection,p=new URLSearchParams({storeId:s.storeId,currency:s.currency,edition:s.edition,from:s.period.from,to:s.period.to,versionId:s.versionId,kind:'acquisition'});
-   const response=await fetch(`/api/supplemental-reporting?${p}`,{headers:{Authorization:`Bearer ${data.session.access_token}`},signal});
-   if(!response.ok){months.push({month,state:'read-failed',reason:'The matched acquisition source could not be read. Retry the acquisition source check.',acquisition:null,supplement:null});continue;}
-   const raw=await response.json(),evidence=reviewedSupplement(raw,month,'acquisition');
+   const s=month.selection;
+   const raw=await reviewedReportingRequest('/api/supplemental-reporting',{storeId:s.storeId,currency:s.currency,edition:s.edition,from:s.period.from,to:s.period.to,versionId:s.versionId,kind:'acquisition'},signal,history.userId,()=>supabase.auth.getSession()),evidence=reviewedSupplement(raw,month,'acquisition');
    if(!evidence){months.push({month,state:'unsupported',reason:raw&&typeof raw==='object'&&raw.state==='unavailable'?'No matched acquisition evidence is available for this month.':'The acquisition source did not match this exact financial version and revisions.',acquisition:null,supplement:null});continue;}
    const supplement={snapshotId:evidence.snapshotId,observedAt:evidence.observedAt,financialVersionId:evidence.financialVersionId,salesRevision:evidence.salesRevision,costRevision:evidence.costRevision};
    const view=acquisitionView(evidence.payload,acquisitionFinancialContext(month));

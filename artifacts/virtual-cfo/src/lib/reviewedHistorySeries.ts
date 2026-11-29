@@ -23,17 +23,16 @@ export function reviewedSeriesSelections(months: HistoryAvailability['months'], 
  return result;
 }
 
-/** Sequential source reads bound database load and publish only a complete verified series. */
+/** Source reads share the bounded request queue; publish only a complete verified series. */
 export async function readReviewedSeries(selections: HistorySelection[], read:(selection:HistorySelection)=>Promise<unknown>, signal:AbortSignal):Promise<ReviewedMonth[]> {
  if(selections.length<2 || selections.length>12) throw Error('Choose at least two reviewed months.');
- const entries:{selection:HistorySelection;response:unknown}[]=[];
- for(const selection of selections){
+ const entries=await Promise.all(selections.map(async selection=>{
   signal.throwIfAborted();
   const response=await read(selection);
   signal.throwIfAborted();
   if(!composeHistoryMonth(response,selection))throw Error('A month in this history could not be verified.');
-  entries.push({selection,response});
- }
+  return {selection,response};
+ }));
  const series=composeHistorySeries(entries);
  if(!series)throw Error('Monthly evidence does not form a matching continuous history.');
  return series.months;

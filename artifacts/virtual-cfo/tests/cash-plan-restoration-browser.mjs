@@ -63,7 +63,7 @@ for(const width of [1440,390])test(`Cash restores a signed, reconciled bridge an
  const bridge=page.getByRole('img',{name:'Profit (EBITDA) to operating cash reconciliation. Exact signed amounts follow.',exact:true});await bridge.waitFor();
  const values=await bridge.locator('g[data-cash-component]').evaluateAll(rows=>rows.map(row=>({id:row.dataset.cashComponent,amount:Number(row.dataset.amountPence)})));
  assert.equal(values.length,7);assert.equal(values[0].amount,1400);assert.equal(values.at(-1).amount,-3570);assert.equal(values.slice(0,-1).reduce((s,v)=>s+v.amount,0),values.at(-1).amount);
- const bank=page.locator('.nc-kpi').filter({hasText:'Bank cash at selected month end'}).locator('strong');assert.equal(await bank.textContent(),'£892.90');
+ const bank=page.locator('.nc-kpi').filter({hasText:'Bank cash at selected period end'}).locator('strong');assert.equal(await bank.textContent(),'£892.90');
  await page.getByRole('group',{name:'Amounts',exact:true}).getByRole('button',{name:'Per order',exact:true}).click();assert.equal(await bank.textContent(),'£892.90');
  await page.getByRole('heading',{name:'Your CFO cash review plan',exact:true}).waitFor();assert.equal(await page.locator('.nc-linked .np-plan-card').count(),3);
  await page.getByRole('img',{name:/Monthly EBITDA and matched operating cash/}).waitFor();assert.ok((await page.locator('.nc-kpi strong').allTextContents()).every(text=>!text.includes('Unavailable')));
@@ -73,7 +73,11 @@ test('Cash distinguishes pending data from missing numeric data while preserving
  let release;const wait=new Promise(resolve=>release=resolve);
  await scenario({missingCash:true,pending:{kind:'cash',from:'2025-03-01',wait}},async page=>{
   await page.goto(origin+'/new-cash-control');await chooseMonth(page,'2025-03-01');
-  const bank=page.locator('.nc-kpi').filter({hasText:'Bank cash at selected month end'}).locator('strong');await bank.getByText('Loading…',{exact:true}).waitFor();assert.equal(await page.locator('.nc-chart-placeholder').count(),2);
+  const bank=page.locator('.nc-kpi').filter({hasText:'Bank cash at selected period end'}).locator('strong');await bank.getByText('Loading…',{exact:true}).waitFor();// Selected cash can still be pending after independently checked profit history is ready.
+  await page.getByRole('status',{name:'Cash reconciliation awaiting records',exact:true}).getByText('Loading…',{exact:true}).waitFor();
+  const trendLoading=await page.getByRole('status',{name:'Cash trend awaiting records',exact:true}).count();
+  const trendReady=await page.getByRole('img',{name:/Monthly EBITDA and matched operating cash/}).count();
+  assert.equal(trendLoading+trendReady,1,'The history chart or its explicit placeholder remains, independently of selected cash');
   release();await page.waitForFunction(()=>[...document.querySelectorAll('.nc-kpi')].filter(card=>!card.textContent.includes('Profit (EBITDA)')).every(card=>card.querySelector('strong')?.textContent==='—'));assert.equal(await page.locator('.nc-kpi').filter({hasText:'Profit (EBITDA)'}).locator('strong').textContent(),'£14.00','Supported profit survives missing cash');
   assert.equal(await page.getByRole('img',{name:'Profit (EBITDA) to operating cash reconciliation. Exact signed amounts follow.',exact:true}).count(),0);
   assert.equal(await page.locator('.nc-linked .np-plan-card').count(),3);await noPageOverflow(page);await savedShot(page,'cash-missing');

@@ -1,3 +1,22 @@
+## 29 November — weekly Cash RELEASED; loading speed remains unfinished
+
+Owner-approved exact source `4cef2883e47a40d6f6b15eb54c596bbf068ea8da` is published on `codex/cash-loading-20261129` and live on staging. Build, startup, health and the actual browser client were verified. No rollback was required. Linked branch, automatic-deployment-off setting, commands, plan and the previously approved connection allowance are unchanged.
+
+Signed-in synthetic reporting passed:
+- Exact failed week, 28 September–4 October 2026: net product sales £14,058.02, revenue including shipping £14,643.98, EBITDA £2,115.62, 389 orders; Cash bank £283,874.48 and operating cash used £28,923.94. The explicit monthly-cost-to-dated-cash timing adjustment is −£8,768.17.
+- All five routes retained that weekly selection. Scout displayed the correct profit/cash paragraph; Growth supported financial ratios while unsupported partial customer measures stayed withheld. Plan eventually displayed its July–September historical starting model, respecting the selected end date.
+- August–October: sales £172,800, EBITDA £23,364.15, operating profit £22,764.15; operating cash £23,919.86 and closing bank £301,632.59.
+- Custom 29 September–3 October: bank £285,864.27, operating cash −£29,467.70 and EBITDA £1,873.43.
+- Final October monthly selection: sales £64,800, operating profit £10,392.05, operating cash −£22,290.26 and bank £301,632.59. Left Last month / Monthly / Total / None; no plan saved.
+
+**Loading is still an open priority, not a completed fix.** The bounded shared-request scheduler is released, but hosted testing did not establish a speed improvement. Source-dependent reports still take noticeable time; the observed Plan baseline took around a minute to finish. UI waits were affected by visibility/focus and automation overhead, so do not present them as a rigorous benchmark or infer a percentage improvement from the artificial-delay test. Main figures and later history readiness must be measured separately. Initial server-side source validation remains unchanged.
+
+Next focused batch: profile the actual request/database critical path, repeated canonical checks, queue ordering and focus-triggered refetch/cancellation; retain membership/version/freshness checks and prove any reduction at realistic dataset size. Avoid blanket result caching, unrestricted concurrency, all-page bulk reads or larger infrastructure as an unreviewed shortcut. Preserve the now-working range/Cash arithmetic and use independent before/after tests. The proposed causes are investigation targets, not established diagnoses. Then resume the agreed guarded ChatGPT wording milestone; do not add non-prototype scope.
+
+See [the batch guidance](cash-loading-batch-2026-11-29.md) for confirmed Cash cause and local verification (49 client checks, 12 API checks, real two-year SQL regression and 19 browser cases). Hosted checks above are actual observations; they do not certify every unsupported customer field or every provider. No financial writes, database/schema/access/password changes, provider/feed actions, AI calls, production or spending changes occurred. All agents/previews are stopped. No further owner action is needed for this completed release; future changes require a new concrete package where applicable.
+
+---
+
 ## 29 November — Cash fix and loading improvements independently verified; staging approval next
 
 Focused calculation, loading and independent-testing lanes completed exact local candidate `4cef2883e47a40d6f6b15eb54c596bbf068ea8da` on `codex/cash-loading-20261129`. Source publication and hosted deployment have not happened. The confirmed compact-controls website remains live. See [batch guidance and verification](cash-loading-batch-2026-11-29.md).

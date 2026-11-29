@@ -1,3 +1,19 @@
+## 29 November — shared fast reader and refresh locally connected; feed amendment in progress
+
+Local frozen website/API candidate **f34bb12982b7089d42e56f88a8b22cf1dd00c25a**, branch **codex/prepared-reporting-20261129**, is not published or deployed. Default-off prepared reporting now serves monthly/range financial facts, independent dated cash, customer/Plan dependencies and the existing deterministic CFO briefing/comparison without reconstructing raw financial history. Original financial engines, page designs and public contracts remain.
+
+Completed verification: **238** complete synthetic-domain checks; **15** API/startup checks; **23** current-control browser regression scenarios; actual prepared services in **20 fresh monthly page loads plus the shared week across five pages and reload**; **6** genuine PostgreSQL two-session/scoped-role concurrency checks; full workspace typechecks and all three builds. Exact full two-year monthly/range/Cash/Plan/CFO equality, approved corrections, source appends, earlier dependency withdrawal, stale versions and access denial pass. Obsolete browser tests were updated for owner-approved compact date controls, without product changes.
+
+Local prepared browser warm headline medians were approximately **203–282 ms**, with zero raw financial reconstruction and reporting requests settled between samples. These are disposable database/loopback/intercepted transport observations, **not staging speed**. All local browsers/previews and native test clusters are closed.
+
+**Release gate:** actual read-only feed/catalogue preflight confirms the existing daily feed pins source triggers and forbids unexpected writer privileges. Installing the schema alone would make its preflight refuse. A separate isolated exact-current-feed source is being amended and tested in parallel: narrow preparation capability, exact admission/private binding, and bounded after-append refresh. No new service/login/credential is proposed; exact scope and native role/protocol proof must pass before approval. Do not install or activate piecemeal.
+
+Existing staging stays on **8e7b2b1**. No live writes/grants/provider/feed/model/deployment/spending changes. Next: finish the feed compatibility proof, freeze its exact source, and present one concrete coordinated staging package with rollback and signed-in speed acceptance.
+
+[Prepared reporting implementation guidance](prepared-reporting-2026-11-29.md). Private independent report and all-stream evidence: work/review/prepared-reports-20261129/INDEPENDENT-IMPLEMENTATION-REVIEW.md.
+
+---
+
 ## 29 November — all-five-page prepared reporting: first offline batch complete
 
 Owner agreed to apply prepared expensive results across Scout, Profit, Growth & Marketing, Cash and Plan; keep cheap ratios and interactive scenarios dynamic. Three parallel specialists completed the audit, design and independent acceptance, followed by isolated compiler/storage preparation.

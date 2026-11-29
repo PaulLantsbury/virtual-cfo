@@ -1,3 +1,13 @@
+## 29 November — focused Cash and loading-speed batch in progress
+
+Resumed against the latest handover and verified staging still runs the restored compact-controls release. Three independent lanes are active: weekly Cash source/calculation correction, measured loading-speed improvement, and independent all-five-page acceptance. The existing live website stays unchanged while source fixes are prepared.
+
+Initial review identifies a missing test seam: prior positive Cash browser fixtures supplied fields absent from the canonical published supplemental payload. Confirm the precise contract failure against the isolated synthetic records, repair the calculation without weakening source checks, and test the real generated-data-to-browser path. Separately measure duplicate/sequential reads and prepare bounded overlap/request reuse with company/date/user isolation and clear loading states. Do not turn performance work into unchecked bulk prefetching or stale result reuse.
+
+Release gates: independent exact 28 September–4 October 2026 Cash acceptance, whole-month/multi-month/Custom regression, all five pages and rapid selection/navigation safety; typechecks/build; then one exact reviewed staging package for approval. No database writes/permissions, provider/feed/AI activation or extra spending are included.
+
+---
+
 ## Next-session priority — faster metric loading
 
 Owner reports that metrics load very slowly. Investigate this alongside the remaining Cash reporting blocker before expanding prototype scope.

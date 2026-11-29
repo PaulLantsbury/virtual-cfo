@@ -2,12 +2,14 @@
 import {initialiseReviewRuntime,reviewDatabase} from '../shopify/review-runtime.mjs';
 import {createHistoryService} from './history-reader.mjs';
 import {createSupplementalService} from './supplemental-reader.mjs';
-export function attachHistoryReader(runtime,database,auth,{enabled=false,createReader=createHistoryService}={}){
+export function attachHistoryReader(runtime,database,auth,{enabled=false,preparedReporting=false,createReader=createHistoryService}={}){
+ if(preparedReporting&&!enabled)throw Error('Reviewed financial history is required for prepared reporting');
  if(!enabled)return runtime;
  if(typeof database?.transaction!=='function'||typeof auth?.auth?.getUser!=='function')throw Error('Verified server reporting dependencies required');
- return {...runtime,historyService:createReader(database,auth)};
+ return {...runtime,historyService:createReader(database,auth,{preparedReporting})};
 }
-export async function initialiseHistoryReportingRuntime(config,factories,{enabled=false,supplementalEnabled=false,supplementalValidators={}}={}){
+export async function initialiseHistoryReportingRuntime(config,factories,{enabled=false,supplementalEnabled=false,preparedReporting=false,supplementalValidators={}}={}){
+ if(preparedReporting&&!enabled)throw Error('Reviewed financial history is required for prepared reporting');
  if(supplementalEnabled&&!enabled)throw Error('Reviewed financial history is required for supplemental reporting');
  if(!enabled)return initialiseReviewRuntime(config,factories);
  let database,auth;
@@ -15,6 +17,6 @@ export async function initialiseHistoryReportingRuntime(config,factories,{enable
   createPool:options=>{const pool=factories.createPool(options);database=reviewDatabase(pool);return pool;},
   createAuthClient:(...args)=>{auth=factories.createAuthClient(...args);return auth;}
  });
- try{const linked=attachHistoryReader(runtime,database,auth,{enabled:true});return supplementalEnabled?{...linked,supplementalService:createSupplementalService(database,auth,{validators:supplementalValidators})}:linked;}
+ try{const linked=attachHistoryReader(runtime,database,auth,{enabled:true,preparedReporting});return supplementalEnabled?{...linked,supplementalService:createSupplementalService(database,auth,{validators:supplementalValidators,preparedReporting})}:linked;}
  catch(error){await runtime.close();throw error;}
 }

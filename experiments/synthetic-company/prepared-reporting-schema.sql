@@ -23,17 +23,30 @@ CREATE TABLE finance_history_v2.prepared_months(
  source_generation bigint NOT NULL CHECK(source_generation>0),body jsonb NOT NULL,
  body_hash text NOT NULL CHECK(body_hash ~ '^[a-f0-9]{64}$'),prepared_at timestamptz NOT NULL,
  PRIMARY KEY(store_id,currency,edition,date_from,financial_version,formula_version,allocation_version,source_generation),
+ UNIQUE(store_id,source_generation,date_from),
  CHECK(date_from=date_trunc('month',date_from)::date AND date_to=(date_from+interval '1 month - 1 day')::date),
  CHECK(pg_column_size(body)<=4194304),
  CHECK(jsonb_typeof(body)='object' AND body->>'contract'='prepared-history-financial-month-v1'),
- CHECK(body ?& ARRAY['contract','scope','financialVersionId','salesRevision','costRevision','sourceGeneration','edition','formulaVersion','allocationMethod','classificationPolicy','preparedAt','sourceAsOf','monthly','daily']),
+ CHECK(body ?& ARRAY['contract','scope','financialVersionId','salesRevision','costRevision','sourceGeneration','edition','formulaVersion','allocationMethod','classificationPolicy','preparedAt','sourceAsOf','monthly','daily','cfoEvidence','rangeEvidence','analysisEvidence']),
  CHECK(jsonb_typeof(body->'scope')='object' AND (body->'scope') ?& ARRAY['storeId','currency','from','to'] AND (body->'scope')-ARRAY['storeId','currency','from','to']='{}'::jsonb),
- CHECK(body-ARRAY['contract','scope','financialVersionId','salesRevision','costRevision','sourceGeneration','edition','formulaVersion','allocationMethod','classificationPolicy','preparedAt','sourceAsOf','monthly','daily']='{}'::jsonb),
+ CHECK(body-ARRAY['contract','scope','financialVersionId','salesRevision','costRevision','sourceGeneration','edition','formulaVersion','allocationMethod','classificationPolicy','preparedAt','sourceAsOf','monthly','daily','cfoEvidence','rangeEvidence','analysisEvidence']='{}'::jsonb),
  CHECK(((body->'scope'->>'storeId')::uuid=store_id AND body->'scope'->>'currency'=currency AND (body->'scope'->>'from')::date=date_from AND (body->'scope'->>'to')::date=date_to) IS TRUE),
  CHECK(((body->>'financialVersionId')::uuid=financial_version AND body->>'edition'=edition AND body->>'formulaVersion'=formula_version AND body->>'allocationMethod'=allocation_version) IS TRUE),
  CHECK((jsonb_typeof(body->'sourceGeneration')='string' AND body->>'sourceGeneration'=source_generation::text AND (body->>'preparedAt')::timestamptz=prepared_at) IS TRUE),
+ CHECK(jsonb_typeof(body->'analysisEvidence')='object'),
+ CHECK(jsonb_typeof(body->'cfoEvidence')='object' AND jsonb_typeof(body->'rangeEvidence')='object'),
  CHECK(jsonb_typeof(body->'monthly')='object' AND jsonb_typeof(body->'daily')='array' AND jsonb_array_length(body->'daily')=date_to-date_from+1)
 );
+CREATE TABLE finance_history_v2.prepared_sets(
+ store_id uuid NOT NULL REFERENCES public.stores(id),source_generation bigint NOT NULL CHECK(source_generation>0),
+ body jsonb NOT NULL,set_hash text NOT NULL CHECK(set_hash ~ '^[a-f0-9]{64}$'),prepared_at timestamptz NOT NULL,
+ PRIMARY KEY(store_id,source_generation),
+ CHECK(pg_column_size(body)<=131072),
+ CHECK((body->>'contract'='prepared-history-financial-set-v1' AND (body->>'storeId')::uuid=store_id AND body->>'currency'='GBP' AND body->>'sourceGeneration'=source_generation::text AND jsonb_typeof(body->'sourceGeneration')='string' AND jsonb_typeof(body->'months')='array' AND jsonb_array_length(body->'months') BETWEEN 1 AND 120) IS TRUE),
+ CHECK(body ?& ARRAY['contract','storeId','currency','edition','sourceGeneration','months'] AND body-ARRAY['contract','storeId','currency','edition','sourceGeneration','months']='{}'::jsonb)
+);
+ALTER TABLE finance_history_v2.prepared_sets ENABLE ROW LEVEL SECURITY;
+CREATE POLICY prepared_set_member_read ON finance_history_v2.prepared_sets FOR SELECT USING(EXISTS(SELECT 1 FROM public.store_memberships m WHERE m.store_id=prepared_sets.store_id AND m.user_id=nullif(current_setting('night_scout.profit_user_id',true),'')::uuid));
 ALTER TABLE finance_history_v2.source_generations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE finance_history_v2.prepared_months ENABLE ROW LEVEL SECURITY;
 CREATE POLICY prepared_generation_member_read ON finance_history_v2.source_generations FOR SELECT USING(EXISTS(SELECT 1 FROM public.store_memberships m WHERE m.store_id=source_generations.store_id AND m.user_id=nullif(current_setting('night_scout.profit_user_id',true),'')::uuid));
@@ -85,10 +98,22 @@ DECLARE current_generation bigint;
 BEGIN
  SELECT generation INTO current_generation FROM finance_history_v2.source_generations WHERE store_id=NEW.store_id FOR UPDATE;
  IF current_generation IS NULL OR current_generation<>NEW.source_generation THEN RAISE EXCEPTION 'Prepared source generation changed'; END IF;
+ IF EXISTS(SELECT 1 FROM finance_history_v2.prepared_sets WHERE store_id=NEW.store_id AND source_generation=NEW.source_generation) THEN RAISE EXCEPTION 'Prepared set already sealed'; END IF;
  RETURN NEW;
 END$$;
+CREATE FUNCTION finance_history_v2.guard_prepared_set() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog AS $$
+DECLARE current_generation bigint; actual jsonb;
+BEGIN
+ SELECT generation INTO current_generation FROM finance_history_v2.source_generations WHERE store_id=NEW.store_id FOR UPDATE;
+ IF current_generation IS NULL OR current_generation<>NEW.source_generation THEN RAISE EXCEPTION 'Prepared source generation changed'; END IF;
+ SELECT jsonb_agg(jsonb_build_object('from',date_from::text,'to',date_to::text,'versionId',financial_version::text,'bodyHash',body_hash) ORDER BY date_from) INTO actual FROM finance_history_v2.prepared_months WHERE store_id=NEW.store_id AND source_generation=NEW.source_generation;
+ IF actual IS NULL OR actual<>NEW.body->'months' THEN RAISE EXCEPTION 'Prepared complete set does not match stored months'; END IF;
+ RETURN NEW;
+END$$;
+CREATE TRIGGER prepared_set_generation BEFORE INSERT ON finance_history_v2.prepared_sets FOR EACH ROW EXECUTE FUNCTION finance_history_v2.guard_prepared_set();
+CREATE TRIGGER prepared_set_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON finance_history_v2.prepared_sets FOR EACH STATEMENT EXECUTE FUNCTION finance_history_v2.reject_change();
 CREATE TRIGGER prepared_month_generation BEFORE INSERT ON finance_history_v2.prepared_months FOR EACH ROW EXECUTE FUNCTION finance_history_v2.guard_prepared_month();
 CREATE TRIGGER prepared_month_immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON finance_history_v2.prepared_months FOR EACH STATEMENT EXECUTE FUNCTION finance_history_v2.reject_change();
-REVOKE ALL ON finance_history_v2.source_generations,finance_history_v2.prepared_months FROM PUBLIC;
-REVOKE ALL ON FUNCTION finance_history_v2.bump_prepared_generation(),finance_history_v2.guard_prepared_month(),finance_history_v2.guard_source_generation() FROM PUBLIC;
+REVOKE ALL ON finance_history_v2.source_generations,finance_history_v2.prepared_months,finance_history_v2.prepared_sets FROM PUBLIC;
+REVOKE ALL ON FUNCTION finance_history_v2.bump_prepared_generation(),finance_history_v2.guard_prepared_month(),finance_history_v2.guard_source_generation(),finance_history_v2.guard_prepared_set() FROM PUBLIC;
 COMMIT;

@@ -1,3 +1,4 @@
+import {readPreparedFinancialMonthInTransaction} from './prepared-financial-reader.mjs';
 /** Proposed member-authorised supplemental snapshot reader. No schema, grants or writes. */
 import {reviewerAuthenticator} from '../shopify/reviewer-auth.mjs';
 import {validProfitScope} from '../financial-v1/profit-reporting-service.mjs';
@@ -101,7 +102,8 @@ export function validPlanSupplementMonths(scope,months){
  }
  return true;
 }
-export function createSupplementalService(db,supabase,{now=()=>new Date(),validators={},readHistory=readHistoryInTransaction}={}){
+export function createSupplementalService(db,supabase,{now=()=>new Date(),validators={},readHistory=readHistoryInTransaction,preparedReporting=false}={}){
+ if(preparedReporting===true)readHistory=readPreparedFinancialMonthInTransaction;
  const member=async(tx,storeId,userId)=>{
   await tx.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
   await tx.query("SELECT set_config('night_scout.profit_user_id',$1,true)",[userId]);

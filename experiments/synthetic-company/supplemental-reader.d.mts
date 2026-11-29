@@ -8,4 +8,4 @@ export type PlanSupplementResult={contract:'reviewed-plan-supplements-v1';scope:
 export interface SupplementalReadService {read(scope:HistoryScope,authorization:string,selection:HistoryVersionSelection,kind:SupplementalKind):Promise<SupplementalResult>;readPlan(scope:{storeId:string;currency:'GBP'},authorization:string,months:PlanSupplementMonth[]):Promise<PlanSupplementResult>}
 export function validPlanSupplementMonths(scope:unknown,months:unknown):boolean;
 export function supplementalDigest(body:unknown):string;
-export function createSupplementalService(database:any,auth:any,options?:{now?:()=>Date;validators?:Partial<Record<SupplementalKind,(payload:any,financial:any)=>boolean>>;readHistory?:(tx:any,scope:HistoryScope,options:any)=>Promise<any>}):SupplementalReadService;
+export function createSupplementalService(database:any,auth:any,options?:{now?:()=>Date;preparedReporting?:boolean;validators?:Partial<Record<SupplementalKind,(payload:any,financial:any)=>boolean>>;readHistory?:(tx:any,scope:HistoryScope,options:any)=>Promise<any>}):SupplementalReadService;

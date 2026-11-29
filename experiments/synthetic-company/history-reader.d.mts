@@ -6,4 +6,4 @@ export interface HistoryReadService {
  analyze(scope:HistoryScope,authorization:string,selection:HistoryVersionSelection):Promise<any>;
  available(scope:{storeId:string;currency:string},authorization:string):Promise<any>;
 }
-export function createHistoryService(database:any,auth:any,options?:{now?:()=>Date}):HistoryReadService;
+export function createHistoryService(database:any,auth:any,options?:{now?:()=>Date;preparedReporting?:boolean}):HistoryReadService;

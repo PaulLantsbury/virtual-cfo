@@ -1,3 +1,5 @@
+import {readPreparedFinancialMonthInTransaction,readPreparedHistoryAnalysisInTransaction} from './prepared-financial-reader.mjs';
+import {readPreparedHistoryRangePart} from './prepared-range-evidence.mjs';
 import {createHistoryCfoAnalysis} from './history-cfo-analysis.mjs';
 import {readHistoryRangeInTransaction,validHistoryRangeScope,validatedHistoryDaily} from './history-range-reader.mjs';
 import {createHistoryCfoBriefing} from './history-cfo-evidence.mjs';
@@ -123,16 +125,17 @@ export async function readHistoryAnalysisInTransaction(tx,scope,{selection,now=(
 }
 
 const member=async(tx,scope,user)=>{await tx.query("SELECT set_config('night_scout.profit_user_id',$1,true)",[user.id]);if((await tx.query('SELECT store_id FROM public.store_memberships WHERE store_id=$1 AND user_id=$2',[scope.storeId,user.id])).rows.length!==1)throw Error('History store membership required');};
-export function createHistoryService(db,supabase,{now=()=>new Date()}={}){return {
+export function createHistoryService(db,supabase,{now=()=>new Date(),preparedReporting=false}={}){const readMonth=preparedReporting===true?readPreparedFinancialMonthInTransaction:readHistoryInTransaction;return {
  async range(scope,authorization,selection){
   if(!validHistoryRangeScope(scope))throw Error('Valid historical range required');
   const user=await reviewerAuthenticator(supabase,authorization)();
   return db.transaction(async tx=>{
    await tx.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');await member(tx,scope,user);
-   const witnesses=new Map(),daily=new Map(),key=(s,v)=>`${s.from}:${s.to}:${v}`;
+   const witnesses=new Map(),daily=new Map(),prepared=new Map(),key=(s,v)=>`${s.from}:${s.to}:${v}`;
    return readHistoryRangeInTransaction(tx,scope,{now,selection,
-    readMonth:(connection,full,options)=>readHistoryInTransaction(connection,full,{...options,captureValidatedSources:witness=>{daily.set(key(full,options.selection.versionId),validatedHistoryDaily(witness.report,full,options.selection.versionId));if(full.from<scope.from||full.to>scope.to)witnesses.set(key(full,options.selection.versionId),witness);}}),
+    readMonth:(connection,full,options)=>readMonth(connection,full,{...options,capturePreparedSources:record=>{prepared.set(key(full,options.selection.versionId),record);daily.set(key(full,options.selection.versionId),record.daily);},captureValidatedSources:witness=>{daily.set(key(full,options.selection.versionId),validatedHistoryDaily(witness.report,full,options.selection.versionId));if(full.from<scope.from||full.to>scope.to)witnesses.set(key(full,options.selection.versionId),witness);}}),
     readDaily:(full,selected)=>daily.get(key(full,selected.versionId))??[],
+    ...(preparedReporting===true?{readPreparedPart:(full,selected,part)=>readPreparedHistoryRangePart(prepared.get(key(full,selected.versionId)),part)}:{}),
     readSlice:async(connection,full,selected,part)=>{
      const witness=witnesses.get(key(full,selected.versionId));
      ensure(witness&&part.storeId===full.storeId&&part.currency===full.currency&&part.from>=full.from&&part.to<=full.to&&part.from<=part.to,'Validated constituent month required before slicing');
@@ -146,12 +149,12 @@ export function createHistoryService(db,supabase,{now=()=>new Date()}={}){return
  async read(scope,authorization,selection){
   if(!validProfitScope(scope))throw Error('Complete history month required');
   const user=await reviewerAuthenticator(supabase,authorization)();
-  return db.transaction(async tx=>{await tx.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');await member(tx,scope,user);return readHistoryInTransaction(tx,scope,{now,selection});});
+  return db.transaction(async tx=>{await tx.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');await member(tx,scope,user);return readMonth(tx,scope,{now,selection});});
  },
  async analyze(scope,authorization,selection){
   if(!validProfitScope(scope)||!selection)throw Error('Complete selected history month required');
   const user=await reviewerAuthenticator(supabase,authorization)();
-  return db.transaction(async tx=>{await tx.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');await member(tx,scope,user);return readHistoryAnalysisInTransaction(tx,scope,{now,selection});});
+  return db.transaction(async tx=>{await tx.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');await member(tx,scope,user);return (preparedReporting===true?readPreparedHistoryAnalysisInTransaction:readHistoryAnalysisInTransaction)(tx,scope,{now,selection});});
  },
  async available(scope,authorization){
   if(!scope||Object.keys(scope).sort().join(',')!=='currency,storeId'||scope.currency!=='GBP'||typeof scope.storeId!=='string')throw Error('Invalid history availability scope');

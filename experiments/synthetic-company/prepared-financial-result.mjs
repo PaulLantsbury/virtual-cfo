@@ -7,6 +7,9 @@ import {profitEvidenceDigest as digest} from '../financial-v1/profit-evidence-re
 import {HISTORY_EDITION,HISTORY_FORMULA,historySourceAsOf,historyToday} from './history-context.mjs';
 import {MONTHLY_COST_ALLOCATION_METHOD} from '../financial-v1/monthly-cost-allocation.mjs';
 import {SYNTHETIC_PAYROLL_ALLOCATION_POLICY} from './history-range-reader.mjs';
+import {prepareHistoryCfoEvidence,validatePreparedHistoryCfoEvidence} from './history-cfo-evidence.mjs';
+import {validatePreparedRangeEvidence} from './prepared-range-evidence.mjs';
+import {validatePreparedHistoryCfoAnalysisEvidence} from './prepared-cfo-analysis.mjs';
 
 export const PREPARED_FINANCIAL_CONTRACT='prepared-history-financial-month-v1';
 export const PREPARED_FINANCIAL_MAX_BYTES=1024*1024;
@@ -14,14 +17,14 @@ const DAY=86400000;
 const SALES=['grossProductSales','discounts','originalOrders','netProductSales','netShipping','productRefundExVat','productRefundVat','shippingRefundExVat','shippingRefundVat','cashRefunded'];
 const COMPONENTS=['cogs','variableCosts','advertising','overheadIncludingDA','depreciationAmortisation'];
 const MONTH=['state','contract','versionId','snapshotId','metadata','scope','sales','components','profit','report','salesRevision','costRevision'];
-const TOP=['contract','scope','financialVersionId','salesRevision','costRevision','sourceGeneration','edition','formulaVersion','allocationMethod','classificationPolicy','preparedAt','sourceAsOf','monthly','daily','bodyHash'];
+const TOP=['contract','scope','financialVersionId','salesRevision','costRevision','sourceGeneration','edition','formulaVersion','allocationMethod','classificationPolicy','preparedAt','sourceAsOf','monthly','daily','cfoEvidence','rangeEvidence','analysisEvidence','bodyHash'];
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const exact=(x,keys)=>object(x)&&Object.keys(x).sort().join(',')===[...keys].sort().join(',');
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x);
 const revision=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!x.startsWith('0000')&&Number.isFinite(Date.parse(x+'T12:00:00Z'))&&new Date(x+'T12:00:00Z').toISOString().slice(0,10)===x;
 const utc=x=>typeof x==='string'&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x;
-const generation=x=>typeof x==='string'&&/^(0|[1-9]\d{0,18})$/.test(x)&&BigInt(x)<=9223372036854775807n;
+const generation=x=>typeof x==='string'&&/^[1-9]\d{0,18}$/.test(x)&&BigInt(x)<=9223372036854775807n;
 const ensure=(x,message)=>{if(!x)throw Error(message);};
 const same=(a,b)=>digest(a)===digest(b);
 const safe=x=>{ensure(Number.isSafeInteger(x),'Prepared amounts/counts must be integer pence');return x;};
@@ -68,17 +71,20 @@ function checkedBody(record,now){
  }
  for(const k of SALES)ensure(sum(rows.map(r=>r.sales[k]))===m.sales[k],'Prepared daily sales do not conserve month');
  for(const k of COMPONENTS)ensure(sum(rows.map(r=>r.components[k]))===m.components[k],'Prepared daily costs do not conserve month');
+ ensure(validatePreparedHistoryCfoEvidence(record.cfoEvidence,m),'Prepared CFO fact proof differs');
+ ensure(validatePreparedRangeEvidence(record.rangeEvidence,s,m.versionId),'Prepared range proof differs');
+ ensure(validatePreparedHistoryCfoAnalysisEvidence(record.analysisEvidence,m,record.sourceGeneration),'Prepared analysis proof differs');
  const {bodyHash,...body}=record;ensure(revision(bodyHash)&&bodyHash===digest(body),'Prepared body hash');
  return record;
 }
 /** Pure compiler. It does not establish generation authority or publish a result.
  * CFO wording is deliberately not copied: only the canonical financial facts are
  * retained, so a later reader must regenerate time-sensitive briefing/status. */
-export function compilePreparedFinancialMonth({monthly,daily,sourceGeneration,preparedAt},{now=new Date()}={}){
- const input=jsonCopy({monthly,daily,sourceGeneration,preparedAt});
+export function compilePreparedFinancialMonth({monthly,daily,rangeEvidence,analysisEvidence,sourceGeneration,preparedAt},{now=new Date()}={}){
+ const input=jsonCopy({monthly,daily,rangeEvidence,analysisEvidence,sourceGeneration,preparedAt});
  ensure(object(input.monthly),'Canonical monthly response required');
  const m=Object.fromEntries(MONTH.map(k=>[k,input.monthly[k]]));
- const body={contract:PREPARED_FINANCIAL_CONTRACT,scope:m.scope,financialVersionId:m.versionId,salesRevision:m.salesRevision,costRevision:m.costRevision,sourceGeneration:input.sourceGeneration,edition:HISTORY_EDITION,formulaVersion:HISTORY_FORMULA,allocationMethod:MONTHLY_COST_ALLOCATION_METHOD,classificationPolicy:SYNTHETIC_PAYROLL_ALLOCATION_POLICY,preparedAt:input.preparedAt,sourceAsOf:m.metadata?.sourceAsOf,monthly:m,daily:input.daily};
+ const body={contract:PREPARED_FINANCIAL_CONTRACT,scope:m.scope,financialVersionId:m.versionId,salesRevision:m.salesRevision,costRevision:m.costRevision,sourceGeneration:input.sourceGeneration,edition:HISTORY_EDITION,formulaVersion:HISTORY_FORMULA,allocationMethod:MONTHLY_COST_ALLOCATION_METHOD,classificationPolicy:SYNTHETIC_PAYROLL_ALLOCATION_POLICY,preparedAt:input.preparedAt,sourceAsOf:m.metadata?.sourceAsOf,monthly:m,daily:input.daily,cfoEvidence:prepareHistoryCfoEvidence(input.monthly),rangeEvidence:input.rangeEvidence,analysisEvidence:input.analysisEvidence};
  const record=jsonCopy({...body,bodyHash:digest(body)});checkedBody(record,now);return freeze(record);
 }
 /** Shape/integrity and exact expected binding only. A future authorised reader

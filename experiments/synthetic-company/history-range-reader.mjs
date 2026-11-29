@@ -115,8 +115,8 @@ export function validatedHistoryDaily(witness,full,versionId){
 
 /** Trusted callbacks must return validated current monthly reports and hash-checked
  * actual-date slices with the same selected correction overlays. */
-export async function readHistoryRangeInTransaction(tx,scope,{selection,now=()=>new Date(),readMonth,readSlice,readDaily}={}){
- if(!validHistoryRangeScope(scope)||typeof readMonth!=='function'||typeof readSlice!=='function')return unavailable('Invalid historical range selection');
+export async function readHistoryRangeInTransaction(tx,scope,{selection,now=()=>new Date(),readMonth,readSlice,readDaily,readPreparedPart}={}){
+ if(!validHistoryRangeScope(scope)||typeof readMonth!=='function'||(typeof readSlice!=='function'&&typeof readPreparedPart!=='function'))return unavailable('Invalid historical range selection');
  const months=checkedSelection(scope,selection),clock=now();
  if(!months||!Number.isFinite(+clock)||scope.to>=historyToday(clock))return unavailable('Complete selected monthly sources are required for this range');
  try{
@@ -137,6 +137,12 @@ export async function readHistoryRangeInTransaction(tx,scope,{selection,now=()=>
   for(const {m,full,chosen,report}of verified){
    const part={...scope,from:scope.from>m.from?scope.from:m.from,to:scope.to<m.to?scope.to:m.to};
    if(part.from===m.from&&part.to===m.to){parts.push({sales:report.sales,components:report.components,datedOverhead:report.components.overheadIncludingDA});continue;}
+   if(typeof readPreparedPart==='function'){
+    const prepared=await readPreparedPart(full,chosen,part);
+    ensure(prepared?.sales&&prepared.components&&Number.isSafeInteger(prepared.datedOverhead)&&Array.isArray(prepared.portions)&&prepared.cashDatedPortion,'Prepared dated range slice unavailable');
+    portions.push(...prepared.portions);cashDatedPortions.push(prepared.cashDatedPortion);
+    parts.push({sales:prepared.sales,components:prepared.components,datedOverhead:prepared.datedOverhead});allocated=true;continue;
+   }
    const slice=await readSlice(tx,full,chosen,part,{now:()=>clock});
    ensure(slice?.sales&&slice.components,'Dated range slice unavailable');
    // The trusted adapter gives full cost witnesses without adding raw rows to

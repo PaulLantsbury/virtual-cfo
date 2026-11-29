@@ -56,3 +56,41 @@ export function createHistoryCfoBriefing({report,scope,financialVersionId,observ
   return {...wire,status:'supported',facts,investigation:{text:investigation.text,ruleIds:investigation.ruleIds}};
  }catch{return wire;}
 }
+
+/** Private preparation seam. Preserve only facts already accepted by the canonical
+ * CFO engine; no rendered page wording, raw transactions or caller advice. The
+ * canonical compiler invokes this after its full source/profit validation. */
+export function prepareHistoryCfoEvidence(monthly){
+ const b=monthly?.cfoBriefing;
+ const unavailable={contract:'prepared-history-cfo-evidence-v1',status:'unavailable'};
+ if(b?.status!=='supported')return unavailable;
+ const e={contract:'prepared-history-cfo-evidence-v1',status:'supported',scope:structuredClone(b.scope),financialVersionId:b.financialVersionId,salesRevision:b.salesRevision,costRevision:b.costRevision,observedAt:b.observedAt,engineFormulaVersion:b.engineFormulaVersion,policyVersion:b.policyVersion,facts:structuredClone(b.facts),investigation:{ruleIds:structuredClone(b.investigation?.ruleIds)}};
+ return validatePreparedHistoryCfoEvidence(e,monthly)?e:unavailable;
+}
+/** Shape/fact equivalence only. Fresh source generation and access are established
+ * by the prepared financial reader in its authorised transaction, never here. */
+export function validatePreparedHistoryCfoEvidence(e,monthly){
+ try{
+  const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join(',')===[...ks].sort().join(',');
+  if(exact(e,['contract','status'])&&e.contract==='prepared-history-cfo-evidence-v1'&&e.status==='unavailable')return true;
+  ensure(exact(e,['contract','status','scope','financialVersionId','salesRevision','costRevision','observedAt','engineFormulaVersion','policyVersion','facts','investigation'])&&e.contract==='prepared-history-cfo-evidence-v1'&&e.status==='supported');
+  ensure(e.engineFormulaVersion===PROFIT_EVIDENCE_VERSION&&e.policyVersion===POLICY_VERSION.version&&e.financialVersionId===monthly.versionId&&e.salesRevision===monthly.salesRevision&&e.costRevision===monthly.costRevision&&e.observedAt===monthly.metadata.observedAt);
+  ensure(exact(e.scope,['storeId','currency','from','to','timezone'])&&sameScope(e.scope,monthly.scope)&&e.scope.timezone===identity.timezone&&e.scope.storeId===identity.storeId&&e.scope.currency===identity.currency);
+  ensure(Array.isArray(e.facts)&&e.facts.length===keys.length);
+  for(let i=0;i<keys.length;i++){
+   const f=e.facts[i],key=keys[i],value=key==='netProductSales'||key==='netShipping'?monthly.sales[key]:monthly.profit[key];
+   ensure(exact(f,['key','value','unit','evidenceRefs','ruleIds'])&&f.key===key&&Number.isSafeInteger(value)&&f.value===value&&f.unit==='pence'&&digest(f.evidenceRefs)===digest([`history-v2:${e.financialVersionId}`])&&digest(f.ruleIds)===digest(['context','calculation','freshness']));
+  }
+  ensure(exact(e.investigation,['ruleIds'])&&digest(e.investigation.ruleIds)===digest(['calculation','ladder']));return true;
+ }catch{return false;}
+}
+/** Rebuild the existing bounded wire result from canonical engine-approved facts.
+ * This is not a new rule engine. It requires a current prepared record accepted by
+ * the private reader; the stored text is never used and current policy is checked. */
+export function createPreparedHistoryCfoBriefing(record,{now=new Date()}={}){
+ const m=record.monthly,e=record.cfoEvidence,wire={contract:'history-cfo-briefing-v1',scope:{...m.scope,timezone:identity.timezone},sourceBasis:'synthetic-local',financialVersionId:m.versionId,salesRevision:m.salesRevision,costRevision:m.costRevision,observedAt:m.metadata.observedAt,engineFormulaVersion:PROFIT_EVIDENCE_VERSION,policyVersion:POLICY_VERSION.version,status:'unavailable',facts:[],investigation:null};
+ if(!validatePreparedHistoryCfoEvidence(e,m)||e.status!=='supported'||!Number.isFinite(+now)||m.scope.to>=historyToday(now)||Date.parse(e.observedAt)>+now)return wire;
+ // Same fixed investigation under the pinned canonical policy; there are no
+ // causal, commercial or time-relative claims and no model-generated wording.
+ return {...wire,status:'supported',facts:structuredClone(e.facts),investigation:{text:['Check the underlying sales and classified costs before attributing a cause. These figures alone do not establish which action will improve results.'],ruleIds:[...e.investigation.ruleIds]}};
+}

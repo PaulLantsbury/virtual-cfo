@@ -8,6 +8,8 @@ import {MONTHLY_COST_ALLOCATION_METHOD} from '../financial-v1/monthly-cost-alloc
 import {SYNTHETIC_PAYROLL_ALLOCATION_POLICY,validatedHistoryDaily} from './history-range-reader.mjs';
 import {createHistoryRehearsal,importHistory} from './history-rehearsal.mjs';
 import {readHistoryInTransaction} from './history-reader.mjs';
+import {prepareHistoryRangeEvidence} from './prepared-range-evidence.mjs';
+import {preparePreparedHistoryCfoAnalysis,unavailablePreparedHistoryCfoAnalysis} from './prepared-cfo-analysis.mjs';
 const now=new Date('2026-11-29T12:00:00.000Z');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const id='00000000-0000-4000-8000-000000000001',store='d7500000-0000-4000-8000-000000000009';
@@ -22,7 +24,9 @@ function fictional(){
  const sales={...sums('sales'),aov:{value:1000,reason:null},discountRate:{value:100/1100,reason:null},hasActivity:true,hasRefundActivity:false};
  const components=sums('components'),profit=profitBridge({...sales,...components});
  const monthly={state:'supported',contract:'history-v2-proposal',scope,versionId:id,snapshotId:id,metadata:{edition:HISTORY_EDITION,versionId:id,anchor:'2024-01-01',sourceAsOf:historySourceAsOf(scope.to),observedAt:'2026-11-01T12:00:00.000Z',formulaVersion:HISTORY_FORMULA,sourceBasis:'synthetic-local',verification:'canonical-source-revision-only'},sales,components,profit,report:{sales,components,profit},salesRevision:'a'.repeat(64),costRevision:'b'.repeat(64),cfoBriefing:{text:'Do not freeze this wording'}};
- return {monthly,daily,sourceGeneration:'42',preparedAt:now.toISOString()};
+ const accounts={bank:0,processor:0,inventory:0,supplier_payable:0,accrued_payable:0,vat_control:0,net_payable:0,payroll_liability:0};
+ const rangeEvidence={contract:'prepared-history-range-witness-v1',scope,versionId:id,payrollTotals:{salary:0,employer:0,pension:0},daily:daily.map(r=>({date:r.date,datedOverheadIncludingDA:r.components.overheadIncludingDA,hasActivity:true,hasRefundActivity:false,accounts:{...accounts}}))};
+ return {monthly,daily,rangeEvidence,analysisEvidence:unavailablePreparedHistoryCfoAnalysis(),sourceGeneration:'42',preparedAt:now.toISOString()};
 }
 const compile=x=>compilePreparedFinancialMonth(x,{now});
 const expected=r=>Object.fromEntries(['scope','financialVersionId','salesRevision','costRevision','sourceGeneration','edition','formulaVersion','allocationMethod','classificationPolicy'].map(k=>[k,r[k]]));
@@ -68,10 +72,10 @@ test('a changed stored body is rejected even after an attacker recomputes its di
  const extra=clone(r);extra.extra='untrusted';assert.equal(validatePreparedFinancialMonth(extra,e,{now}),false);
 });
 test('timestamps and generations have exact bounded representation and closed horizons',()=>{
- for(const change of [x=>x.sourceGeneration='042',x=>x.sourceGeneration='-1',x=>x.sourceGeneration='9223372036854775808',x=>x.sourceGeneration=42,x=>x.preparedAt='2026-11-30T12:00:00.000Z',x=>x.preparedAt='2024-02-01T00:00:00.000Z',x=>x.preparedAt='2026-11-29',x=>x.monthly.metadata.observedAt='2026-12-01T12:00:00.000Z',x=>x.monthly.metadata.observedAt='2024-02-01T12:00:00.000Z']){
+ for(const change of [x=>x.sourceGeneration='0',x=>x.sourceGeneration='042',x=>x.sourceGeneration='-1',x=>x.sourceGeneration='9223372036854775808',x=>x.sourceGeneration=42,x=>x.preparedAt='2026-11-30T12:00:00.000Z',x=>x.preparedAt='2024-02-01T00:00:00.000Z',x=>x.preparedAt='2026-11-29',x=>x.monthly.metadata.observedAt='2026-12-01T12:00:00.000Z',x=>x.monthly.metadata.observedAt='2024-02-01T12:00:00.000Z']){
   const x=fictional();change(x);assert.throws(()=>compile(x));
  }
- for(const g of ['0','9223372036854775807']){const x=fictional();x.sourceGeneration=g;assert.equal(compile(x).sourceGeneration,g);}
+ for(const g of ['1','9223372036854775807']){const x=fictional();x.sourceGeneration=g;assert.equal(compile(x).sourceGeneration,g);}
 });
 test('bounded plain JSON rejects accessors, hidden data, cycles and unsafe amounts',()=>{
  let accessed=false;const x=fictional();Object.defineProperty(x.daily[0].sales,'netProductSales',{enumerable:true,get(){accessed=true;return 1;}});assert.throws(()=>compile(x));assert.equal(accessed,false);
@@ -90,10 +94,10 @@ test('actual generated canonical month and validated daily output compile withou
   await importHistory(h,{from:'2026-01-01',asOf:'2026-02-02'});
   const seal=(await h.db.query("SELECT snapshot_id FROM finance_history_v2.seals WHERE store_id=$1 AND date_from='2026-01-01'",[h.storeId])).rows[0];
   assert.ok(seal,'Actual generator provides a January seal');
-  const scope={storeId:h.storeId,currency:'GBP',from:'2026-01-01',to:'2026-01-31'};let daily;
-  const monthly=await h.db.transaction(async tx=>readHistoryInTransaction(tx,scope,{now:()=>now,selection:{edition:HISTORY_EDITION,versionId:seal.snapshot_id},captureValidatedSources:({report})=>{daily=validatedHistoryDaily(report,scope,seal.snapshot_id);}}));
+  const scope={storeId:h.storeId,currency:'GBP',from:'2026-01-01',to:'2026-01-31'};let daily,rangeEvidence,witness;
+  const monthly=await h.db.transaction(async tx=>readHistoryInTransaction(tx,scope,{now:()=>now,selection:{edition:HISTORY_EDITION,versionId:seal.snapshot_id},captureValidatedSources:({report})=>{witness=report;daily=validatedHistoryDaily(report,scope,seal.snapshot_id);rangeEvidence=prepareHistoryRangeEvidence(report,scope,seal.snapshot_id,daily);}}));
   assert.equal(monthly.state,'supported');assert.equal(daily.length,31);
-  const r=compile({monthly,daily,sourceGeneration:'1',preparedAt:now.toISOString()});
+  const r=compile({monthly,daily,rangeEvidence,analysisEvidence:preparePreparedHistoryCfoAnalysis({current:{report:witness,scope,financialVersionId:seal.snapshot_id,observedAt:monthly.metadata.observedAt},sourceGeneration:'1',now}),sourceGeneration:'1',preparedAt:now.toISOString()});
   assert.equal(validatePreparedFinancialMonth(r,expected(r),{now}),true);
   const {cfoBriefing,...facts}=monthly;assert.deepEqual(r.monthly,facts);assert.deepEqual(r.daily,daily);
   for(const k of ['ebitda','operatingProfit','grossProfit','contribution'])assert.equal(r.daily.reduce((s,d)=>s+d.profit[k],0),monthly.profit[k]);

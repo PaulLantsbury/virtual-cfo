@@ -25,7 +25,7 @@ async function fixture(options,run){
  await context.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url()),json=(data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
   if(url.origin===origin&&url.pathname.startsWith('/api/')){
-   options.requests?.push(url.pathname);
+   options.requests?.push(url.pathname); options.details?.push({path:url.pathname,query:Object.fromEntries(url.searchParams)});
    assert.equal(request.method(),'GET','Fixture backend accepts reads only');
    if(url.pathname==='/api/history-reporting/months')return json(url.searchParams.get('storeId')===store?listing:{...listing,storeId:otherStore,months:[]});
    if(url.pathname==='/api/supplemental-reporting/plan-baseline'){
@@ -34,7 +34,7 @@ async function fixture(options,run){
    }
    const item=months.find(m=>m.month.selection.period.from===url.searchParams.get('from'));
    if(!item||url.searchParams.get('storeId')!==store||url.searchParams.get('versionId')!==item.month.selection.versionId)return json({state:'unavailable'},409);
-   if(url.pathname==='/api/history-reporting')return json(item.response);
+   if(url.pathname==='/api/history-reporting')return json(options.wrongVersion?{...item.response,versionId:'unadvertised-version',snapshotId:'unadvertised-version'}:item.response);
    if(url.pathname==='/api/supplemental-reporting'){
     if(options.failSupplementOnce===item.month.selection.period.from){
      options.failSupplementOnce=null;
@@ -58,155 +58,94 @@ async function fixture(options,run){
   await run(page,context);assert.deepEqual(errors,[]);
  }finally{await context.close();await browser.close();}
 }
-test('DISPOSABLE: Marketing exact earlier-month comparison and legacy optional activity gaps',async()=>fixture({legacy:true},async page=>{
- await page.goto(origin+'/new-marketing');await page.getByLabel('Growth reviewed month',{exact:true}).selectOption('2025-03-01');await page.getByLabel('Growth evidence version',{exact:true}).selectOption('version-2');
- await page.getByLabel('Growth comparison month',{exact:true}).selectOption('2025-02-01');await page.getByLabel('Growth comparison evidence version',{exact:true}).selectOption('version-1');
- await page.getByText('Earlier reviewed month: 2025-02-01–2025-02-28',{exact:false}).first().waitFor();
- await page.locator('.gm-tabs button').filter({hasText:'Retention'}).click();
- await page.getByText('Customer activity breakdown unavailable for this previously published summary.',{exact:false}).waitFor();
- assert.ok(await page.getByRole('region',{name:'Reviewed customer activity comparison'}).count());
- assert.ok(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1),'390px has no page overflow');
-}));
-test('DISPOSABLE: Plan discloses a failed constituent and restores the baseline after retry',async()=>fixture({failSupplementOnce:'2025-02-01'},async page=>{
- await page.goto(origin+'/plan');await page.getByLabel('Plan reviewed month',{exact:true}).selectOption('2025-03-01');await page.getByLabel('Plan evidence version',{exact:true}).selectOption('version-2');
- const failure=page.getByRole('alert').filter({hasText:'A matched acquisition source could not be read.'});
- await failure.waitFor();
- assert.equal(await page.getByLabel('Bring existing customers back',{exact:false}).count(),0);
- const evidence=page.locator('#plan-evidence');
- await evidence.getByText('Explore the Numbers · baseline sources and recovery',{exact:true}).click();
- const sourceRow=evidence.getByRole('row').filter({hasText:'2025-02-01–2025-02-28'});
- await sourceRow.getByText('Accepted financial month',{exact:true}).waitFor();
- await sourceRow.getByText('The matched acquisition source could not be read.',{exact:false}).waitFor();
- assert.ok(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1),'390px has no page overflow with source evidence expanded');
- const retryBox=await failure.getByRole('button',{name:'Retry acquisition sources'}).boundingBox();
- assert.ok(retryBox&&retryBox.x>=0&&retryBox.x+retryBox.width<=390,'Mobile recovery button stays inside the viewport');
- if(process.env.NIGHT_SCOUT_SCREENSHOT_DIR)await page.screenshot({path:process.env.NIGHT_SCOUT_SCREENSHOT_DIR+'/mobile-plan-evidence.png',fullPage:true});
- await failure.getByRole('button',{name:'Retry acquisition sources'}).click();
- const repeat=page.getByRole('checkbox',{name:'Bring existing customers back'});
- await repeat.waitFor();
- assert.equal(await repeat.isDisabled(),true);
-}));
-test('DISPOSABLE: Plan preserves paid-first population and blocks unsupported repeat lever',async()=>fixture({},async page=>{
- await page.goto(origin+'/plan');await page.getByLabel('Plan reviewed month',{exact:true}).selectOption('2025-03-01');await page.getByLabel('Plan evidence version',{exact:true}).selectOption('version-2');
- const repeat=page.getByRole('checkbox',{name:'Bring existing customers back'});await repeat.waitFor();assert.equal(await repeat.isDisabled(),true);
- await page.getByText('Other orders include organic first, guest and unknown orders',{exact:false}).waitFor();
- assert.equal(await page.getByText('2.00% becomes',{exact:false}).count(),0,'No unsourced absolute conversion baseline');
- assert.ok(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1),'390px has no page overflow');
-}));
 
+// Owner-approved compact controls replaced the old Month/Evidence-version
+// pickers. Source versions remain exact API bindings, not user-facing choices.
+const controls=page=>page.getByRole('region',{name:'Reporting controls',exact:true});
+const period=(page,name)=>controls(page).getByRole('button',{name,exact:true});
+async function selectMonth(page,from='2025-03-01',to='2025-03-31'){
+ await controls(page).waitFor();await period(page,'Custom').click();
+ await page.getByLabel('Custom start date',{exact:true}).fill(from);await page.getByLabel('Custom end date',{exact:true}).fill(to);
+ await page.getByRole('button',{name:'Apply dates',exact:true}).click();await page.waitForLoadState('networkidle');
+}
+async function noVersionChoice(page){
+ for(const control of await page.getByRole('combobox',{name:/evidence version/i}).all())assert.equal(await control.isVisible(),false,'Source versions are not user-facing choices');
+}
+const nav=page=>page.getByRole('navigation',{name:'Main navigation'});
 const handoff=()=>new URLSearchParams({reviewStore:store,reviewFrom:'2025-03-01',reviewTo:'2025-03-31',reviewVersion:'version-2',compareFrom:'2025-02-01',compareTo:'2025-02-28',compareVersion:'version-1'});
-const control=(page,label)=>page.getByRole('combobox',{name:new RegExp('^'+label+'(?:$|\\s)')});
-async function expectValue(page,label,value){await page.waitForFunction(({label,value})=>{const labels=[...document.querySelectorAll('label')];const l=labels.find(l=>l.textContent?.trim().startsWith(label));return l?.querySelector('select')?.value===value;},{label,value});assert.equal(await control(page,label).inputValue(),value);}
-test('DISPOSABLE: Profit handoff restores distinct exact scopes after async availability; explicit clearing stays cleared',async()=>fixture({},async page=>{
- await page.goto(origin+'/profit-engine?'+handoff());
- await expectValue(page,'Reporting month','2025-03-01');await expectValue(page,'Evidence version','version-2');
- await page.locator('.np-comparison-controls summary').click();
- await expectValue(page,'Comparison month','2025-02-01');await expectValue(page,'Comparison evidence version','version-1');
- await page.locator('.np-period-caption').filter({hasText:'2025-03-01 – 2025-03-31'}).waitFor();
- await control(page,'Reporting month').selectOption('');
- await expectValue(page,'Reporting month','');await expectValue(page,'Evidence version','');
- await page.getByRole('button',{name:'Per order',exact:true}).click();
- await expectValue(page,'Reporting month','');await page.getByText('No supported month selected.',{exact:false}).waitFor();
-}));
-test('DISPOSABLE: foreign company and absent exact handoff version never select substitute evidence',async()=>fixture({},async page=>{
- for(const change of [p=>p.set('reviewStore',otherStore),p=>p.set('reviewVersion','unadvertised-version')]){
-  const params=handoff();change(params);await page.goto(origin+'/profit-engine?'+params);
-  await control(page,'Reporting month').locator('option[value="2025-03-01"]').waitFor({state:'attached'});
-  await expectValue(page,'Reporting month','');await expectValue(page,'Evidence version','');
-  await page.getByText('No supported month selected.',{exact:false}).waitFor();
- }
-}));
-test('DISPOSABLE: company switch and return cannot replay original URL handoff',async()=>fixture({secondStore:true},async page=>{
- await page.goto(origin+'/profit-engine?'+handoff());await expectValue(page,'Reporting month','2025-03-01');await expectValue(page,'Evidence version','version-2');
- await page.getByRole('combobox',{name:'Active store'}).selectOption(otherStore);
- await expectValue(page,'Reporting month','');await page.getByText('No supported month selected.',{exact:false}).waitFor();
- await page.getByRole('combobox',{name:'Active store'}).selectOption(store);
- await control(page,'Reporting month').locator('option[value="2025-03-01"]').waitFor({state:'attached'});
- await expectValue(page,'Reporting month','');await expectValue(page,'Evidence version','');
-}));
 
-test('DISPOSABLE: duplicate or incomplete-calendar URL contexts show warnings and select no substitute',async()=>fixture({},async page=>{
- for(const change of [p=>p.append('reviewFrom','2025-03-01'),p=>p.set('reviewFrom','2025-03-02'),p=>p.set('reviewTo','2025-03-30'),p=>p.append('compareVersion','version-1')]){
-  const p=handoff();change(p);await page.goto(origin+'/profit-engine?'+p);
-  await control(page,'Reporting month').locator('option[value="2025-03-01"]').waitFor({state:'attached'});
-  await expectValue(page,'Reporting month','');await expectValue(page,'Evidence version','');
-  await page.getByRole('alert').filter({hasText:'linked reporting context is unavailable'}).waitFor();
- }
-}));
-test('DISPOSABLE: unavailable comparison never prevents valid current context or picks another earlier version',async()=>fixture({},async page=>{
- const p=handoff();p.set('compareVersion','missing-version');await page.goto(origin+'/profit-engine?'+p);
- await expectValue(page,'Reporting month','2025-03-01');await expectValue(page,'Evidence version','version-2');await page.locator('.np-comparison-controls summary').click();
- await expectValue(page,'Comparison month','');await expectValue(page,'Comparison evidence version','');await page.getByRole('alert').filter({hasText:'linked earlier-month comparison is unavailable'}).waitFor();
-}));
-test('DISPOSABLE: Marketing receives current link context only; comparison remains explicit page choice',async()=>fixture({},async page=>{
- await page.goto(origin+'/new-marketing?tab=retention&'+handoff());
- await page.waitForFunction(()=>document.querySelector('[aria-label="Growth reviewed month"]')?.value==='2025-03-01');assert.equal(await page.getByLabel('Growth reviewed month',{exact:true}).inputValue(),'2025-03-01');
- assert.equal(await page.getByLabel('Growth evidence version',{exact:true}).inputValue(),'version-2');assert.equal(await page.getByLabel('Growth comparison month',{exact:true}).inputValue(),'');assert.equal(await page.getByLabel('Growth comparison evidence version',{exact:true}).inputValue(),'');
- await page.getByText('No connected comparison selected',{exact:false}).first().waitFor();
-}));
-test('DISPOSABLE: Plan and explicit fictional Profit mode cannot inherit a verified URL baseline',async()=>fixture({},async page=>{
- await page.goto(origin+'/plan?'+handoff());await page.getByLabel('Plan reviewed month',{exact:true}).locator('option[value="2025-03-01"]').waitFor({state:'attached'});assert.equal(await page.getByLabel('Plan reviewed month',{exact:true}).inputValue(),'');
- await page.getByRole('heading',{name:'Choose the historical baseline ending month.'}).waitFor();
- await page.goto(origin+'/profit-engine?'+handoff());await expectValue(page,'Reporting month','2025-03-01');
- const sample=page.getByRole('button',{name:/sample/i}).first();await sample.click();await page.locator('.np-sample-unlinked').waitFor();
- assert.equal(await control(page,'Reporting month').count(),0,'Explicit sample mode has no reviewed reporting selector');await page.getByText('Sample nonnegative flows only.',{exact:false}).first().waitFor();
-}));
-
-
-test('DISPOSABLE: desktop Profit keeps exact evidence and Explore the Numbers visible',async()=>fixture({viewport:{width:1440,height:1000}},async page=>{
- await page.goto(origin+'/profit-engine?'+handoff());await expectValue(page,'Reporting month','2025-03-01');await expectValue(page,'Evidence version','version-2');
- await page.getByRole('link',{name:'Explore the Numbers ↓',exact:true}).click();
- assert.equal(new URL(page.url()).hash,'#np-linked-evidence');
- await page.locator('#np-linked-evidence').waitFor();
- assert.ok(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1),'Desktop has no page overflow');
- if(process.env.NIGHT_SCOUT_SCREENSHOT_DIR)await page.screenshot({path:process.env.NIGHT_SCOUT_SCREENSHOT_DIR+'/desktop-profit-evidence.png',fullPage:true});
-}));
-test('DISPOSABLE: supported Profit alias retains exact context and fragment while inert markers are filtered',async()=>fixture({},async page=>{
- const p=handoff();p.set('acceptance','release');
- await page.goto(origin+'/new-profit?'+p+'#np-linked-evidence');await expectValue(page,'Reporting month','2025-03-01');await expectValue(page,'Evidence version','version-2');
- const url=new URL(page.url());assert.equal(url.pathname,'/profit-engine');assert.equal(url.hash,'#np-linked-evidence');assert.equal(url.searchParams.has('acceptance'),false);
- for(const [key,value] of handoff())assert.equal(url.searchParams.get(key),value);
- await page.locator('.np-comparison-controls summary').click();await expectValue(page,'Comparison month','2025-02-01');await expectValue(page,'Comparison evidence version','version-1');
-}));
-test('DISPOSABLE: legacy Plan aliases keep fixed destination precedence',async()=>fixture({},async page=>{
- for(const [alias,tab,legacy] of [['/opportunities','opportunities',null],['/scenario-lab','planner','1']]){
-  const p=handoff();p.set('tab','wrong');p.set('legacy','0');p.set('acceptance','release');await page.goto(origin+alias+'?'+p+'#plan-evidence');
-  await page.waitForURL(url=>url.pathname==='/plan');const url=new URL(page.url());assert.equal(url.searchParams.get('tab'),tab);assert.equal(url.searchParams.get('legacy'),legacy);assert.equal(url.searchParams.has('acceptance'),false);assert.equal(url.hash,'#plan-evidence');
-  for(const [key,value] of handoff())assert.equal(url.searchParams.get(key),value);
- }
-}));
-test('DISPOSABLE: authenticated non-member sees no protected reporting or substitute values',async()=>{
- const requests=[];await fixture({nonMember:true,requests},async page=>{
-  for(const path of ['/dashboard','/profit-engine?'+handoff(),'/plan','/new-cash-control']){
-   await page.goto(origin+path);await page.getByRole('heading',{name:'Your account is not linked to a store yet'}).waitFor();assert.equal(await page.getByRole('combobox',{name:'Active store'}).count(),0);
-  }
-  assert.deepEqual(requests,[],'No reporting requests before member access');
+test('DISPOSABLE: Marketing compact custom month binds its selected source and preserves legacy activity gaps',async()=>{
+ const details=[];await fixture({legacy:true,details},async page=>{
+  await page.goto(origin+'/new-marketing');await selectMonth(page);await noVersionChoice(page);
+  await page.locator('.gm-tabs button').filter({hasText:'Retention'}).click();
+  await page.getByText('Checked new and repeat revenue breakdown',{exact:true}).click();
+  await page.getByText('Customer activity breakdown unavailable for this previously published summary.',{exact:false}).waitFor();
+  assert.ok(details.some(r=>r.path==='/api/history-reporting'&&r.query.from==='2025-03-01'&&r.query.versionId==='version-2'));
+  assert.ok(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1),'390px has no page overflow');
  });
 });
-test('DISPOSABLE INVESTIGATION: two-tab exact URL context and shared store preference after revalidation',async()=>fixture({secondStore:true},async(page,context)=>{
- await page.goto(origin+'/profit-engine?'+handoff());await expectValue(page,'Reporting month','2025-03-01');await expectValue(page,'Evidence version','version-2');await page.locator('.np-comparison-controls summary').click();await expectValue(page,'Comparison month','2025-02-01');
- const second=await context.newPage();await second.goto(origin+'/profit-engine');await second.getByRole('combobox',{name:'Active store'}).waitFor();
- await expectValue(second,'Reporting month','');await expectValue(page,'Reporting month','2025-03-01');
- console.log('CROSS_TAB after second tab opens',JSON.stringify(await page.locator('.np-comparison-controls').evaluate(el=>({open:el.open,values:[...el.querySelectorAll('select')].map(s=>s.value)}))));
- await page.locator('.np-comparison-controls').evaluate(el=>{el.open=true});await expectValue(page,'Comparison month','2025-02-01');
- await second.getByRole('combobox',{name:'Active store'}).selectOption(otherStore);await expectValue(second,'Reporting month','');
- assert.equal(await page.getByRole('combobox',{name:'Active store'}).inputValue(),store);await page.locator('.np-comparison-controls').evaluate(el=>{el.open=true});await expectValue(page,'Comparison month','2025-02-01');
- // Explicit page reload revalidates membership and the shared store preference.
- // This is a controlled observation, not a promise of cross-tab persistence.
- await page.reload();await page.getByRole('combobox',{name:'Active store'}).waitFor();assert.equal(await page.getByRole('combobox',{name:'Active store'}).inputValue(),otherStore);await expectValue(page,'Reporting month','');
- await page.getByText('No supported month selected.',{exact:false}).waitFor();await second.close();
+test('DISPOSABLE: Plan failed constituent retains disabled workspace and recovers through its explicit retry',async()=>fixture({failSupplementOnce:'2025-02-01'},async page=>{
+ await page.goto(origin+'/plan');await selectMonth(page);
+ const retry=page.getByRole('button',{name:'Retry acquisition sources',exact:true});await retry.waitFor();
+ assert.equal(await page.getByRole('spinbutton',{name:'Monthly profit target · EBITDA (your assumption)'}).isDisabled(),true);
+ await retry.click();await page.getByText(/based on reviewed evidence 1 Jan 2025/).waitFor();
+ assert.equal(await page.getByRole('checkbox',{name:'Bring existing customers back',exact:true}).isDisabled(),true);
+ await noVersionChoice(page);
 }));
-
-// Investigation only: log local page-state behavior rather than define a new
-// persistence contract. Signed-in hosted cause remains unconfirmed.
-test('DISPOSABLE INVESTIGATION: manually selected comparison is inspected across a second tab',async()=>fixture({},async(page,context)=>{
- await page.goto(origin+'/profit-engine');await control(page,'Reporting month').locator('option[value="2025-03-01"]').waitFor({state:'attached'});
- await control(page,'Reporting month').selectOption('2025-03-01');await control(page,'Evidence version').selectOption('version-2');await page.locator('.np-comparison-controls summary').click();await control(page,'Comparison month').selectOption('2025-02-01');await control(page,'Comparison evidence version').selectOption('version-1');
- const snapshot=()=>page.locator('body').evaluate(()=>({store:document.querySelector('[aria-label="Active store"]')?.value,selectors:[...document.querySelectorAll('.np-controls select')].map(s=>s.value),comparisonOpen:document.querySelector('.np-comparison-controls')?.open}));
- const before=await snapshot();const second=await context.newPage();await second.goto(origin+'/profit-engine');await second.getByRole('combobox',{name:'Active store'}).waitFor();await page.getByRole('combobox',{name:'Active store'}).waitFor();
- const after=await snapshot();console.log('CROSS_TAB manual-selection investigation',JSON.stringify({before,after}));
- assert.equal(after.store,store,'Opening same-session tab must not introduce foreign company evidence');
- await page.locator('.np-comparison-controls').evaluate(el=>{el.open=true});
- const current=await control(page,'Reporting month').inputValue(),comparison=await control(page,'Comparison month').inputValue();
- assert.ok(['','2025-03-01'].includes(current),'No substitute current month');assert.ok(['','2025-02-01'].includes(comparison),'No substitute comparison month');await second.close();
+test('DISPOSABLE: Plan preserves paid-first population and does not invent repeat or conversion inputs',async()=>fixture({},async page=>{
+ await page.goto(origin+'/plan');await selectMonth(page);await page.getByText(/based on reviewed evidence 1 Jan 2025/).waitFor();
+ assert.equal(await page.getByRole('checkbox',{name:'Bring existing customers back',exact:true}).isDisabled(),true);
+ await page.getByText('Other orders include organic first, guest and unknown orders',{exact:false}).waitFor();
+ assert.equal(await page.getByText('2.00% becomes',{exact:false}).count(),0);
+ assert.ok(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1));
 }));
+test('DISPOSABLE: exact custom dates and display choices remain shared across all five pages and reload',async()=>fixture({viewport:{width:1440,height:1000}},async page=>{
+ await page.goto(origin+'/profit-engine');await selectMonth(page);await period(page,'Per order').click();
+ for(const name of ['Scout’s View','Growth & Marketing','Cash Control','Plan','Profit Engine']){
+  await nav(page).getByRole('link',{name,exact:true}).click();await controls(page).waitFor();
+  assert.equal(await page.getByLabel('Custom start date',{exact:true}).inputValue(),'2025-03-01');
+  assert.equal(await page.getByLabel('Custom end date',{exact:true}).inputValue(),'2025-03-31');
+  assert.equal(await period(page,'Per order').getAttribute('aria-pressed'),'true');await noVersionChoice(page);
+ }
+ await page.reload();await controls(page).waitFor();assert.equal(await page.getByLabel('Custom start date',{exact:true}).inputValue(),'2025-03-01');
+}));
+test('DISPOSABLE: an exact-version response mismatch never becomes a supported Profit figure',async()=>fixture({wrongVersion:true},async page=>{
+ await page.goto(origin+'/profit-engine');await selectMonth(page);
+ await page.getByText('No example figures have been used to fill the gap.',{exact:false}).waitFor();
+ assert.equal(await page.getByText('THE CFO VIEW · AWAITING FIGURES',{exact:true}).count(),1);
+ assert.equal(await page.locator('.np-sample-unlinked').count(),0);await noVersionChoice(page);
+}));
+test('DISPOSABLE: switching companies cannot retain the original protected Plan result',async()=>fixture({secondStore:true},async page=>{
+ await page.goto(origin+'/plan');await selectMonth(page);await page.getByText(/based on reviewed evidence 1 Jan 2025/).waitFor();
+ await page.getByRole('combobox',{name:'Active store'}).selectOption(otherStore);
+ await page.waitForLoadState('networkidle');assert.equal(await page.getByText(/based on reviewed evidence 1 Jan 2025/).count(),0);
+ assert.equal(await page.getByRole('spinbutton',{name:'Monthly profit target · EBITDA (your assumption)'}).isDisabled(),true);
+}));
+test('DISPOSABLE: desktop Profit keeps details accessible without the removed headline jump button',async()=>fixture({viewport:{width:1440,height:1000}},async page=>{
+ await page.goto(origin+'/profit-engine');await selectMonth(page);
+ assert.equal(await page.getByRole('link',{name:'Explore the Numbers ↓',exact:true}).count(),0);
+ await page.locator('#np-linked-evidence').waitFor({state:'attached'});
+ assert.ok(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1));
+}));
+test('DISPOSABLE: Profit alias retains context and fragment while filtering inert release markers',async()=>fixture({},async page=>{
+ const p=handoff();p.set('acceptance','release');await page.goto(origin+'/new-profit?'+p+'#np-linked-evidence');
+ await page.waitForURL(url=>url.pathname==='/profit-engine');const url=new URL(page.url());
+ assert.equal(url.hash,'#np-linked-evidence');assert.equal(url.searchParams.has('acceptance'),false);
+ for(const [key,value]of handoff())assert.equal(url.searchParams.get(key),value);await noVersionChoice(page);
+}));
+test('DISPOSABLE: legacy Plan aliases keep their fixed destination precedence',async()=>fixture({},async page=>{
+ for(const [alias,tab,legacy]of [['/opportunities','opportunities',null],['/scenario-lab','planner','1']]){
+  const p=handoff();p.set('tab','wrong');p.set('legacy','0');p.set('acceptance','release');await page.goto(origin+alias+'?'+p+'#plan-evidence');
+  await page.waitForURL(url=>url.pathname==='/plan');const url=new URL(page.url());
+  assert.equal(url.searchParams.get('tab'),tab);assert.equal(url.searchParams.get('legacy'),legacy);assert.equal(url.searchParams.has('acceptance'),false);assert.equal(url.hash,'#plan-evidence');
+  for(const [key,value]of handoff())assert.equal(url.searchParams.get(key),value);
+ }
+}));
+test('DISPOSABLE: authenticated nonmember sees no protected reporting or substitute values on any page',async()=>{
+ const requests=[];await fixture({nonMember:true,requests},async page=>{
+  for(const path of ['/dashboard','/profit-engine?'+handoff(),'/new-marketing','/plan','/new-cash-control']){
+   await page.goto(origin+path);await page.getByRole('heading',{name:'Your account is not linked to a store yet'}).waitFor();assert.equal(await page.getByRole('combobox',{name:'Active store'}).count(),0);
+  }
+  assert.deepEqual(requests,[]);
+ });
+});

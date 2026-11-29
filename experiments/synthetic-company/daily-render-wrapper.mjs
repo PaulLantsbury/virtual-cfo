@@ -76,15 +76,26 @@ export async function verifyRenderBindingDelivery({stage=stageRenderMountedBindi
  }finally{try{await staged.cleanup();}catch{/* An owner-only leftover must not mask a validation error. */}}
 }
 /** Disabled returns before any secret operation, temporary copy or operator import. */
-export async function renderDailyCli(argv=process.argv.slice(2),{stage=stageRenderMountedBinding,invoke=async args=>(await import('./daily-operator.mjs')).dailyOperatorCli(args),readBinding=async path=>(await import('./daily-operator.mjs')).readPrivateOperatorBinding(path)}={}){
+export async function renderDailyCli(argv=process.argv.slice(2),{stage=stageRenderMountedBinding,invoke=async args=>(await import('./daily-operator.mjs')).dailyOperatorCli(args),readBinding=async path=>(await import('./daily-operator.mjs')).readPrivateOperatorBinding(path),refresh=async options=>(await import('./daily-prepared-refresh.mjs')).refreshAfterDailyReceipt(options),initialize=async options=>(await import('./daily-prepared-refresh.mjs')).initializePreparedReporting(options)}={}){
+ if(argv.includes('--initialize-prepared')){
+  ensure(argv.length===1,'prepared-initialization-is-a-separate-purpose');const staged=await stage();
+  try{return await initialize({binding:await readBinding(staged.path)});}finally{try{await staged.cleanup();}catch{}}
+ }
  if(argv.includes('--verify-delivery')){ensure(argv.length===1,'delivery-verification-is-a-separate-purpose');return verifyRenderBindingDelivery({stage,readBinding});}
- let enabled=false,recurring=false,mode='inspect';
- for(const arg of argv){if(arg==='--enabled')enabled=true;else if(arg==='--recurring')recurring=true;else if(arg==='--mode=inspect')mode='inspect';else if(arg==='--mode=append')mode='append';else ensure(false,'unsupported-render-wrapper-option');}
+ let enabled=false,recurring=false,refreshPrepared=false,mode='inspect';
+ for(const arg of argv){if(arg==='--enabled')enabled=true;else if(arg==='--recurring')recurring=true;else if(arg==='--refresh-prepared')refreshPrepared=true;else if(arg==='--mode=inspect')mode='inspect';else if(arg==='--mode=append')mode='append';else ensure(false,'unsupported-render-wrapper-option');}
  if(!enabled)return {state:'disabled',mode,connections:0};
+ ensure(!refreshPrepared||(recurring&&mode==='append'),'prepared-refresh-requires-recurring-append');
  const staged=await stage();
- try{return await invoke(['--enabled',...(recurring?['--recurring']:[]),'--mode='+mode,'--binding-file='+staged.path]);}
+ try{
+  const binding=refreshPrepared?await readBinding(staged.path):null;
+  if(refreshPrepared)ensure(binding.appendApproved===true&&binding.expected?.preparedRefresh?.role==='daily_prepared_refresh'&&binding.expected.preparedRefresh.reviewAccepted===true,'reviewed-prepared-refresh-binding-required');
+  const receipt=await invoke(['--enabled',...(recurring?['--recurring']:[]),'--mode='+mode,'--binding-file='+staged.path]);
+  if(!refreshPrepared||receipt?.mode!=='append'||!['committed-reconciled','already-recorded-inspect'].includes(receipt.state))return receipt;
+  return {...receipt,preparedRefresh:await refresh({binding,receipt})};
+ }
  finally{try{await staged.cleanup();}catch{/* Keep an original operator/uncertain outcome; a retained copy is still owner-only. */}}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- renderDailyCli().then(result=>process.stdout.write(JSON.stringify(result)+'\n')).catch(error=>{process.stderr.write(JSON.stringify({state:'render-daily-stopped',errorClass:error.operatorErrorClass??'render-binding-stage-refused',mutationAttempted:error.mutationAttempted===true})+'\n');process.exitCode=1;});
+ renderDailyCli().then(result=>process.stdout.write(JSON.stringify(result)+'\n')).catch(error=>{process.stderr.write(JSON.stringify({state:'render-daily-stopped',errorClass:error.operatorErrorClass??'render-binding-stage-refused',mutationAttempted:error.mutationAttempted===true,...(error.preparedPurpose?{purpose:error.preparedPurpose,financialPublicationKnown:error.financialPublicationKnown===true,preparedPublicationAttempted:error.preparedPublicationAttempted===true,preparedOutcomeUnknown:error.preparedOutcomeUnknown===true}:{})})+'\n');process.exitCode=1;});
 }

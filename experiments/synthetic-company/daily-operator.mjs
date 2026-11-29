@@ -7,7 +7,7 @@ import {createRequire} from 'node:module';
 import {addDays,date} from './generator.mjs';
 import {RESERVED_SYNTHETIC_IDENTITY as identity} from './staging-payload.mjs';
 import {validateDailyProgramme,selectReviewedDay} from './daily-programme.mjs';
-import {prepareStatisticsCatalogQuery,validateDailyPreflightWithStatistics} from './daily-statistics-compatibility.mjs';
+import {preparePreparedCatalogQuery,validatePreparedDailyPreflight,validatePreparedRefreshExpected,PREPARED_REFRESH_ROLE} from './daily-prepared-preflight.mjs';
 export const OPERATOR_PURPOSE='night-scout-synthetic-daily-operator-v1';
 export const operatorSessionRole=binding=>binding.connection.role??binding.connection.user;
 export const OPERATOR_LIMITS=Object.freeze({connectionMs:5000,lockMs:5000,statementMs:60000,queryMs:65000,processMs:120000,idleTransactionMs:10000});
@@ -48,7 +48,7 @@ export function validateOperatorBinding(binding){
  ensure(!binding.expected?.managementRole||binding.expected.managementRole.name!==sessionRole,'runtime-login-cannot-be-management-administrator');
  ensure(c.host.startsWith('/')?c.ssl===false:c.ssl?.rejectUnauthorized===true&&ownKeys(c.ssl,['rejectUnauthorized','ca']),'verified-tls-or-private-socket-required');
  ensure(binding.expected&&new Set([binding.expected.callerRole,binding.expected.ownerRole,binding.expected.schemaOwner]).size===3&&[binding.expected.callerRole,binding.expected.ownerRole,binding.expected.schemaOwner].every(v=>typeof v==='string'&&v.length>0)&&sessionRole!==binding.expected.ownerRole&&sessionRole!==binding.expected.schemaOwner&&sessionRole!==binding.expected.callerRole,'runtime-login-must-not-be-owner-or-invoker');
- ensure(binding.expected.memberships?.length===1&&binding.expected.memberships[0].role===binding.expected.callerRole&&binding.expected.memberships[0].member===sessionRole&&binding.expected.memberships[0].adminOption===false&&binding.expected.memberships[0].inheritOption===false&&binding.expected.memberships[0].setOption===true,'exact-reviewed-login-membership-required');
+ const prepared=binding.expected.preparedRefresh;ensure(prepared===undefined||validatePreparedRefreshExpected(prepared),'exact-reviewed-prepared-refresh-capability-required');const allowedRoles=prepared?[binding.expected.callerRole,PREPARED_REFRESH_ROLE]:[binding.expected.callerRole];ensure(binding.expected.memberships?.length===allowedRoles.length&&allowedRoles.every(role=>binding.expected.memberships.filter(m=>m.role===role&&m.member===sessionRole&&m.adminOption===false&&m.inheritOption===false&&m.setOption===true).length===1),'exact-reviewed-login-membership-required');
  return binding;
 }
 export async function readPrivateOperatorBinding(path){
@@ -95,9 +95,9 @@ export async function operateDaily({enabled=false,mode='inspect',binding,recurri
  const initial=(await client.query(IDENTITY_SQL)).rows[0];ensure(initial?.session_role===operatorSessionRole(binding)&&initial.current_role===operatorSessionRole(binding)&&initial.server_version>=170000&&initial.server_version<180000,'exact-reviewed-pg17-login-required');
  await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');transaction=true;
  const sql=await readFile(new URL('./daily-capability-preflight.sql',import.meta.url),'utf8');
- const catalogQuery=await prepareStatisticsCatalogQuery(sql,binding.expected);
+ const catalogQuery=await preparePreparedCatalogQuery(sql,binding.expected);
  const captured=(await client.query(catalogQuery.sql,catalogQuery.values)).rows[0];
- const preflight=validateDailyPreflightWithStatistics(captured?.preflight,binding.expected,captured?.statistics_preflight);if(preflight.state!=='catalog-ready-for-separate-approval'){const error=new Error('candidate-catalog-or-membership-preflight-blocked');error.operatorFindings=preflight.findings;throw error;}
+ const preflight=validatePreparedDailyPreflight(captured?.preflight,binding.expected,captured?.statistics_preflight,captured?.prepared_preflight);if(preflight.state!=='catalog-ready-for-separate-approval'){const error=new Error('candidate-catalog-or-membership-preflight-blocked');error.operatorFindings=preflight.findings;throw error;}
  await client.query("SELECT set_config('role',$1,false)",[binding.expected.callerRole]);
  const effective=(await client.query(IDENTITY_SQL)).rows[0];ensure(effective?.current_role===binding.expected.callerRole&&effective.session_role===operatorSessionRole(binding),'restricted-effective-invoker-required');
  const stamp=clockContext((await client.query(OPERATOR_CLOCK_SQL)).rows[0]);
@@ -116,7 +116,7 @@ export async function operateDaily({enabled=false,mode='inspect',binding,recurri
  if(receipt.state==='committed-reconciled'){await client.query('COMMIT');transaction=false;return {state:'already-recorded-inspect',mode,day,mutationAttempted:false,publication:receipt.publication??null,inspectedAt:receipt.inspectedAt??null,receiptRunId:receipt.receipt?.runId??null};}
  await client.query('COMMIT');transaction=false;
  await client.query('BEGIN READ WRITE');transaction=true;
- const currentCatalog=(await client.query(catalogQuery.sql,catalogQuery.values)).rows[0];ensure(validateDailyPreflightWithStatistics(currentCatalog?.preflight,binding.expected,currentCatalog?.statistics_preflight).state==='catalog-ready-for-separate-approval','candidate-changed-before-dispatch');
+ const currentCatalog=(await client.query(catalogQuery.sql,catalogQuery.values)).rows[0];ensure(validatePreparedDailyPreflight(currentCatalog?.preflight,binding.expected,currentCatalog?.statistics_preflight,currentCatalog?.prepared_preflight).state==='catalog-ready-for-separate-approval','candidate-changed-before-dispatch');
  const fresh=clockContext((await client.query(OPERATOR_CLOCK_SQL)).rows[0]);ensure(!expired&&fresh.day===stamp.day&&fresh.londonDay===stamp.londonDay&&fresh.inWindow,'server-cutoff-changed-before-dispatch');
  if(selected){const checked=(await client.query(INSPECT_SQL,[day])).rows[0]?.result;ensure(['committed-reconciled','absent-review-before-retry'].includes(checked?.state)&&checked.materialSha256===selected.materialSha256&&checked.reviewRef===selected.reviewRef,'reviewed-material-changed-before-dispatch');verifyProgramme(checked.programme,binding,checked.state,mode);if(checked.state==='committed-reconciled'){await client.query('COMMIT');transaction=false;return {state:'already-recorded-inspect',mode,day,mutationAttempted:false,publication:checked.publication??null,inspectedAt:checked.inspectedAt??null,receiptRunId:checked.receipt?.runId??null};}}
  appendAttempted=true;const result=(await client.query(APPEND_SQL,[binding.expectedThrough,day])).rows[0]?.result;

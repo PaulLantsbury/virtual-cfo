@@ -45,3 +45,25 @@ test('uncloneable responses reject every consumer safely and release queue capac
  const settled=await results;assert.ok(settled.every(item=>item.status==='rejected'&&item.reason.message==='The reporting response could not be shared safely.'));
  assert.equal(await queue('next','token',signal(),async()=>42),42);
 });
+
+test('current cash/baseline requests pass queued chart history without exceeding two active requests',async()=>{
+ const queue=createReviewedReadQueue(),gates=Array.from({length:5},control),started=[];
+ const run=n=>async()=>{started.push(n);return gates[n].promise;};
+ const runningA=queue('history-a','token',signal(),run(0),'background');
+ const runningB=queue('history-b','token',signal(),run(1),'background');
+ const chartC=queue('history-c','token',signal(),run(2),'background');
+ const chartD=queue('history-d','token',signal(),run(3),'background');
+ const selected=queue('selected-cash','token',signal(),run(4),'current');
+ await tick();assert.deepEqual(started,[0,1]);gates[0].resolve(null);await runningA;await tick();assert.deepEqual(started,[0,1,4]);
+ gates[4].resolve(null);await selected;await tick();assert.deepEqual(started,[0,1,4,2]);
+ gates[1].resolve(null);gates[2].resolve(null);await tick();gates[3].resolve(null);await Promise.all([runningB,chartC,chartD]);
+});
+
+test('current subscriber promotes an identical queued background read, still using one request and isolated results',async()=>{
+ const queue=createReviewedReadQueue(1),busy=control(),started=[];
+ const head=queue('busy','token',signal(),()=>busy.promise,'background');
+ const earlier=queue('earlier-chart','token',signal(),async()=>{started.push('earlier');return 1;},'background');
+ const history=queue('selected-month','token',signal(),async()=>{started.push('selected');return {n:2};},'background');
+ const selected=queue('selected-month','token',signal(),async()=>{throw Error('Must deduplicate');},'current');
+ busy.resolve(null);await head;const [a,b]=await Promise.all([history,selected]);assert.deepEqual(started.slice(0,1),['selected']);assert.notEqual(a,b);await earlier;
+});

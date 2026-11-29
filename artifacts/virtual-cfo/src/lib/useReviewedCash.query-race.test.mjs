@@ -82,7 +82,7 @@ function fixture({replaceSelectedSnapshot=false}={}) {
   assert.ok(cashSupplementView(envelope.payload,cashFinancialContext(months[index]),now));
   return {ok:true,json:async()=>envelope};
  };
- deps['./reviewedReportingRequest']={reviewedReportingRequest:(...args)=>reviewedReportingRequest(...args,fetcher)};
+ deps['./reviewedReportingRequest']={reviewedReportingRequest:(path,query,signal,userId,getSession,_fetcher,priority)=>reviewedReportingRequest(path,query,signal,userId,getSession,fetcher,priority)};
  const {useReviewedCash}=loadSource('./useReviewedCash.ts',deps,{URLSearchParams});
  return {current,query,counts,requests,run:()=>useReviewedCash(history),execute:()=>options.queryFn({signal:new AbortController().signal})};
 }

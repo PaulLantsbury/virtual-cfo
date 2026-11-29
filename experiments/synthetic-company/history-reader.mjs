@@ -73,13 +73,14 @@ async function historyReadContext(tx,scope,{now=()=>new Date(),selection,request
   const store=requestContext?requestContext.store:(await tx.query('SELECT currency_code,timezone FROM public.stores WHERE id=$1',[scope.storeId])).rows[0];
   const fail=reason=>({state:'unavailable',reason,contract:'history-v2-proposal'});
   if(!contract||contract.profile!=='uk-gifts-v2'||contract.edition!==HISTORY_EDITION||contract.currency!==scope.currency||contract.timezone!=='Europe/London'||contract.anchor>scope.from||contract.through<scope.to||store?.currency_code!==scope.currency||store?.timezone!=='Europe/London')return fail('History edition/scope unavailable');
-  const {rows:coverage}=await tx.query("SELECT *,date_from::text scope_from,date_to::text scope_to FROM finance_history_v2.coverage WHERE store_id=$1 AND date_from=$2 AND date_to=$3 AND kind='month'",[scope.storeId,scope.from,scope.to]);
+  const snapshot=requestContext?.monthRows?.get(scope.from+':'+scope.to);
+  const coverage=snapshot?snapshot.coverage:(await tx.query("SELECT *,date_from::text scope_from,date_to::text scope_to FROM finance_history_v2.coverage WHERE store_id=$1 AND date_from=$2 AND date_to=$3 AND kind='month'",[scope.storeId,scope.from,scope.to])).rows;
   if(coverage.length!==1)return fail('Exact month coverage unavailable');
-  const {rows:seals}=await tx.query('SELECT * FROM finance_history_v2.seals WHERE store_id=$1 AND date_from=$2 AND date_to=$3',[scope.storeId,scope.from,scope.to]);
+  const seals=snapshot?snapshot.seals:(await tx.query('SELECT * FROM finance_history_v2.seals WHERE store_id=$1 AND date_from=$2 AND date_to=$3',[scope.storeId,scope.from,scope.to])).rows;
   if(seals.length!==1)return fail('Sealed history unavailable');
   const c=coverage[0],base=seals[0];
   if(c.source_hash!==digest(c.source_manifest)||base.coverage_id!==c.coverage_id||digest(base.source_manifest)!==c.source_hash||c.source_manifest.profile!==contract.profile||c.source_manifest.scope.storeId!==scope.storeId||c.source_manifest.scope.from!==scope.from||c.source_manifest.scope.to!==scope.to||c.source_manifest.scope.currency!==scope.currency)return fail('Coverage/seal authority mismatch');
-  const version=await resolveHistorySelection(tx,scope,base,selection);if(!version)return fail('Explicit selected history version required');
+  const version=await resolveHistorySelection(snapshot?.tx??tx,scope,base,selection);if(!version)return fail('Explicit selected history version required');
   const seal=version.seal,m=seal.source_manifest,clock=now();
   if(m.edition!==HISTORY_EDITION||m.anchor!==contract.anchor||m.formulaVersion!==HISTORY_FORMULA||m.sourceBasis!=='synthetic-local'||m.timezone!==contract.timezone||m.sourceAsOf!==historySourceAsOf(scope.to)||!Number.isFinite(Date.parse(m.observedAt))||Date.parse(m.observedAt)<Date.parse(m.sourceAsOf)||Date.parse(m.observedAt)>+clock||scope.to>=historyToday(clock))return fail('History metadata/horizon invalid');
   return {state:'resolved',contract,c,base,version,seal,m};
@@ -162,10 +163,30 @@ export function createHistoryService(db,supabase,{now=()=>new Date()}={}){return
    if(!contract)return response;
    // Reuse only immutable request-local context inside this authenticated read-only snapshot.
    const store=(await tx.query('SELECT currency_code,timezone FROM public.stores WHERE id=$1',[scope.storeId])).rows[0];
-   const requestContext={contract,store};
    const alternativesByPeriod=new Map();
    for(const v of (await tx.query('SELECT version_id,date_from::text,date_to::text FROM finance_history_v2.correction_versions WHERE store_id=$1 ORDER BY version_id',[scope.storeId])).rows){const key=v.date_from+':'+v.date_to;if(!alternativesByPeriod.has(key))alternativesByPeriod.set(key,[]);alternativesByPeriod.get(key).push(v);}
-   const rows=(await tx.query('SELECT s.snapshot_id,s.date_from::text,s.date_to::text,h.version_id FROM finance_history_v2.seals s LEFT JOIN finance_history_v2.version_heads h USING(store_id,date_from,date_to) WHERE s.store_id=$1 ORDER BY s.date_from',[scope.storeId])).rows;
+   const rows=(await tx.query('SELECT s.*,s.date_from::text,s.date_to::text,h.version_id FROM finance_history_v2.seals s LEFT JOIN finance_history_v2.version_heads h USING(store_id,date_from,date_to) WHERE s.store_id=$1 ORDER BY s.date_from',[scope.storeId])).rows;
+   // All metadata stays inside this already member-checked repeatable-read
+   // transaction. Batch transport only: the same month/version validators run
+   // below, and correction ancestry still reads its original approval proofs.
+   const coverageRows=(await tx.query("SELECT *,date_from::text scope_from,date_to::text scope_to FROM finance_history_v2.coverage WHERE store_id=$1 AND kind='month'",[scope.storeId])).rows;
+   const heads=(await tx.query('SELECT *,date_from::text scope_from,date_to::text scope_to FROM finance_history_v2.version_heads WHERE store_id=$1',[scope.storeId])).rows;
+   const previousSelections=(await tx.query('SELECT selection_id,previous_version_id FROM finance_history_v2.correction_selections WHERE store_id=$1',[scope.storeId])).rows;
+   const invalidations=(await tx.query('SELECT snapshot_id FROM finance_history_v2.invalidations WHERE snapshot_id=ANY($1)',[rows.map(row=>row.snapshot_id)])).rows;
+   const monthRows=new Map();
+   for(const row of rows){
+    const from=row.date_from,to=row.date_to;
+    const cachedTx={query:async(sql,args)=>{
+     if(sql==='SELECT * FROM finance_history_v2.version_heads WHERE store_id=$1 AND date_from=$2 AND date_to=$3'&&args[0]===scope.storeId&&args[1]===from&&args[2]===to)return {rows:heads.filter(head=>head.scope_from===from&&head.scope_to===to)};
+     if(sql==='SELECT selection_id FROM finance_history_v2.correction_selections WHERE store_id=$1 AND previous_version_id=$2'&&args[0]===scope.storeId)return {rows:previousSelections.filter(selection=>selection.previous_version_id===args[1])};
+     if(sql==='SELECT snapshot_id FROM finance_history_v2.invalidations WHERE snapshot_id=$1'&&args[0]===row.snapshot_id)return {rows:invalidations.filter(invalid=>invalid.snapshot_id===args[0])};
+     return tx.query(sql,args);
+    }};
+    const key=from+':'+to,prior=monthRows.get(key);
+    const seals=prior?[...prior.seals,row]:[row];
+    monthRows.set(key,{coverage:coverageRows.filter(c=>c.scope_from===from&&c.scope_to===to),seals,tx:cachedTx});
+   }
+   const requestContext={contract,store,monthRows};
    for(const row of rows){const period={...scope,from:row.date_from,to:row.date_to},chosen=row.version_id||row.snapshot_id;
     const result=await historyReadContext(tx,period,{now,requestContext,selection:{edition:HISTORY_EDITION,versionId:chosen}});if(result.state!=='resolved')continue;
     const alternatives=alternativesByPeriod.get(period.from+':'+period.to)||[];

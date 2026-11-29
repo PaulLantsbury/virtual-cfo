@@ -1,4 +1,4 @@
-import {reviewedReadQueue} from './reviewedReadQueue.ts';
+import {reviewedReadQueue,type ReviewedReadPriority} from './reviewedReadQueue.ts';
 /** Deliberately bounded failure information: never retain response bodies,
  * credentials, URLs or session errors in user-facing exceptions. */
 export class ReviewedReportingRequestError extends Error {
@@ -10,7 +10,7 @@ export class ReviewedReportingRequestError extends Error {
  }
 }
 type SessionResult={data:{session:null|{user:{id:string};access_token:string}},error:unknown};
-export async function reviewedReportingRequest(path:string,query:Record<string,string>,signal:AbortSignal,userId:string|null,getSession:()=>Promise<SessionResult>,fetcher:typeof fetch=fetch):Promise<any>{
+export async function reviewedReportingRequest(path:string,query:Record<string,string>,signal:AbortSignal,userId:string|null,getSession:()=>Promise<SessionResult>,fetcher:typeof fetch=fetch,priority:ReviewedReadPriority='current'):Promise<any>{
  signal.throwIfAborted();
  let session:SessionResult;
  try{session=await getSession();}catch{signal.throwIfAborted();throw new ReviewedReportingRequestError('session');}
@@ -25,7 +25,7 @@ export async function reviewedReportingRequest(path:string,query:Record<string,s
   catch{sharedSignal.throwIfAborted();throw new ReviewedReportingRequestError('transport');}
   if(!response.ok)throw new ReviewedReportingRequestError('http',response.status);
   try{return await response.json();}catch{sharedSignal.throwIfAborted();throw new ReviewedReportingRequestError('response');}
- });
+ },priority);
 }
 /** A cached successful response is deliberately hidden while rechecking. That
  * transient absence is loading, not failed financial-source validation. */

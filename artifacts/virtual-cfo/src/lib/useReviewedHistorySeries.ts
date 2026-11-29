@@ -1,3 +1,4 @@
+import type {ReviewedReadPriority} from './reviewedReadQueue';
 import {reviewedReportingRequest} from './reviewedReportingRequest';
 import {useQuery} from '@tanstack/react-query';
 import {supabase} from './supabase';
@@ -6,7 +7,7 @@ import {resolveHistoryMonthVersion} from './reportingMonth';
 import {readReviewedSeries, reviewedSeriesSelections} from './reviewedHistorySeries';
 
 /** Uses the explicit page month/version; never chooses a reporting month or fills a source gap. */
-export function useReviewedHistorySeries(history:ReturnType<typeof useReviewedHistory>, count=12){
+export function useReviewedHistorySeries(history:ReturnType<typeof useReviewedHistory>, count=12,priority:ReviewedReadPriority='background'){
  const anchor=history.anchorMonth?.selection;
  const complete=history.rangeMode&&anchor?history.months.filter(m=>m.to<=history.selection.period.to).at(-1):null;
  const seriesAnchor=history.rangeMode?(complete&&anchor?{...anchor,period:{from:complete.from,to:complete.to},versionId:resolveHistoryMonthVersion(complete).versionId}:null):anchor;
@@ -16,7 +17,7 @@ export function useReviewedHistorySeries(history:ReturnType<typeof useReviewedHi
   queryKey:['new-reviewed-series',history.userId,history.storeId,history.selection.edition,history.selection.anchor,selections],
   enabled,retry:false,placeholderData:undefined,staleTime:0,
   queryFn:({signal})=>readReviewedSeries(selections,async selection=>{
-   return reviewedReportingRequest('/api/history-reporting',{storeId:selection.storeId,currency:selection.currency,edition:selection.edition,from:selection.period.from,to:selection.period.to,versionId:selection.versionId},signal,history.userId,()=>supabase.auth.getSession());
+   return reviewedReportingRequest('/api/history-reporting',{storeId:selection.storeId,currency:selection.currency,edition:selection.edition,from:selection.period.from,to:selection.period.to,versionId:selection.versionId},signal,history.userId,()=>supabase.auth.getSession(),undefined,priority);
   },signal),
  });
  const supported=enabled&&query.isSuccess&&!query.isFetching&&!query.isError;

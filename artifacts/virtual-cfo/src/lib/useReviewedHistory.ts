@@ -32,7 +32,10 @@ export function useReviewedHistory({handoffRole='none',choiceRole=handoffRole===
  const current=choice.userId===userId&&choice.storeId===storeId&&choice.from===sharedMonth&&(handoff.current.phase!=='applied'||reviewNavigationOwnership.allows(navigationKey,userId,storeId));
  const request=(path:string,query:Record<string,string>,signal:AbortSignal)=>reviewedReportingRequest(path,query,signal,userId,()=>supabase.auth.getSession());
  const available=useQuery({queryKey:['new-reviewed-months',userId,storeId,HISTORY_EDITION],enabled:!!userId&&!!storeId,retry:false,placeholderData:undefined,queryFn:({signal})=>request('/api/history-reporting/months',{storeId,currency:'GBP',edition:HISTORY_EDITION},signal)});
- const availability=available.isSuccess&&!available.isFetching&&!available.isError?available.data:null;
+ // Keep the same-key scheduling snapshot during refresh, but the output guards
+ // below still hide every figure until availability revalidates. Emptying this
+ // snapshot cancels matching report requests and restarts the whole waterfall.
+ const availability=available.isSuccess&&!available.isError?available.data:null;
  const anchor=typeof availability?.anchor==='string'?availability.anchor:'';
  const months=historyAvailableMonths(availability,{storeId,currency:'GBP',timezone:'Europe/London',edition:HISTORY_EDITION,anchor});
  useEffect(()=>{

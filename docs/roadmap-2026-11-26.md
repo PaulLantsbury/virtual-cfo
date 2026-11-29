@@ -1,3 +1,15 @@
+## 29 November — Plan fix live; next priority fast prepared reporting across all five pages
+
+Approved exact **8e7b2b146d57f75a228150b51d2506c86808c18f** published to codex/plan-loading-20261129 and live at 16:08 UTC. Signed-in checks confirmed Plan models £25,575.24 (August–October baseline) and £18,915.05 (July–September baseline for the historical week), period reset withholding, shared dates and weekly Cash/Profit totals. Growth financial ratios and Scout weekly briefing checked. No scenario saved. Browser left Last month / Monthly / Total / None. Existing deployment settings unchanged.
+
+Plan observed readiness around 35 and 34 seconds for October and 23 seconds for the historical week, including UI/control overhead; server batch requests 15.478 / 13.499 / 14.231 seconds, all HTTP 200. Better than earlier roughly 45–50 seconds, but **still too slow**. Background chart completion was not fully timed; no claim every source or chart is complete. No permission/database/provider/feed/AI/spending changes. Screenshot and exact private evidence: work/review/plan-loading-20261129/live-plan-verified.jpg and APPROVAL.md.
+
+**Owner-agreed next goal across all five pages:** prepare expensive historical calculations when source data is published/refreshed, store versioned results, and serve them using lightweight current-version checks. These are derived records, not manually hardcoded figures. Reuse existing snapshots/summaries first. Keep simple ratios and interactive Plan assumptions in the page where appropriate. A source correction or withdrawal must invalidate dependent results; stale or unauthorised results must never be served as current.
+
+Focused parallel batch started: page/read-path audit; minimal prepared-result and invalidation design; independent speed/accuracy acceptance. Restrict work to this loading goal, no provider/AI/features redesign. Prepare source changes and offline proof autonomously once design is reconciled; bring any storage, publication, permission, feed/refresh or hosted change as one concrete reviewed package before applying. Target fast selected figures first, loading charts separately; measure rather than promise an unverified latency.
+
+---
+
 ## 29 November — Plan loading fix ready; exact release approval pending
 
 Focused backend, frontend and independent-testing agents completed the Plan-only batch. Exact local candidate **8e7b2b146d57f75a228150b51d2506c86808c18f**, intended new source branch **codex/plan-loading-20261129**, is not yet published or deployed. Working staging remains **f333fb5f3f20f67104042d4d2da6ea7db484bd22**.

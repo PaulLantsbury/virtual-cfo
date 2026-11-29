@@ -1,3 +1,19 @@
+## 29 November — Cash fix and loading improvements independently verified; staging approval next
+
+Focused calculation, loading and independent-testing lanes completed exact local candidate `4cef2883e47a40d6f6b15eb54c596bbf068ea8da` on `codex/cash-loading-20261129`. Source publication and hosted deployment have not happened. The confirmed compact-controls website remains live. See [batch guidance and verification](cash-loading-batch-2026-11-29.md).
+
+The weekly Cash defect is demonstrated: the old composer required private control-balance fields deliberately omitted by published summaries. Read-only checks confirmed the actual affected summaries match that limited contract. The fix uses verified monthly bank/processor roll-forwards and canonical dated movements without adding fields or weakening financial checks. Independent two-year disposable SQL plus actual serialized summary composition now passes the exact failed week and three other whole/partial periods. The failed week has bank £283,874.48 and operating cash used £28,923.94, with EBITDA £2,115.62 and operating profit £2,069.80; monthly results remain unchanged.
+
+Loading work shares identical concurrent reads and overlaps independent reads through a two-active-request queue, with exact user/scope/credential isolation, independent response copies, cancellation and no completed result cache or automatic retries. Controlled Plan scheduling reduced fifteen requests to twelve and roughly halved artificial-delay time; this is not a hosted performance promise. Signed-in observations of the unchanged site confirm noticeable delays. Initial selected-report server validation remains unchanged; do not claim all pages preload or that headline loading is solved before hosted measurement.
+
+Release checks pass: 49 focused client checks, 12 API checks, one actual two-year SQL regression covering four periods, 19 unique browser cases (18 existing plus one actual-source all-five-page case), full workspace typechecks and all three builds. Independent source review found no blocker. Browser tests cover shared/reverse edits/reload/company isolation, weekly/multi-month/Custom, missing data, loading, per-order rules and manual recovery. Obsolete month-label and global placeholder-count expectations were corrected to the current period label and independent component readiness; missing Cash still remains a dash without inventing a bridge.
+
+Next decision: approve exact source publication to the named new branch and one staging website release with signed-in acceptance/rollback. Check the failed week first, then the five pages, whole/month/custom correctness and measured loading. Stop and restore the confirmed website on failure. Keep the already approved deployment-overlap connection allowance unchanged. No database writes/settings/access/password changes, provider/feed/model activation, production or spending are included.
+
+All implementation/review agents and the local preview are stopped while awaiting release approval. After successful range/calculation acceptance, resume the guarded ChatGPT wording milestone as separately agreed, preserving the rule-based default until approved. Provider work stays separate. No other prototype scope has been added.
+
+---
+
 ## 29 November — focused Cash and loading-speed batch in progress
 
 Resumed against the latest handover and verified staging still runs the restored compact-controls release. Three independent lanes are active: weekly Cash source/calculation correction, measured loading-speed improvement, and independent all-five-page acceptance. The existing live website stays unchanged while source fixes are prepared.

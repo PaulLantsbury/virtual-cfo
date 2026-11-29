@@ -1,3 +1,22 @@
+## 29 November — measured loading fixes independently checked; exact release approval next
+
+Local candidate `f333fb5f3f20f67104042d4d2da6ea7db484bd22` is frozen on `codex/loading-critical-path-20261129` (15 source/test/guidance files). It is not published or deployed. Working staging remains `4cef2883e47a40d6f6b15eb54c596bbf068ea8da`, including the accepted weekly Cash correction. See [the measured loading guidance](loading-critical-path-2026-11-29.md).
+
+Confirmed mechanisms and prepared remedies:
+- The two-year availability catalogue made 127 database round trips; request-local metadata batching reduces that to 11 with identical output, inside the same authorised read-only repeatable-read transaction. Original version/correction/invalidation validators remain. No cross-request cache or new permission.
+- Same-key availability refresh previously cancelled and restarted a financial read. Actual hook/query replay changes two reads/one cancellation to one read/no cancellation. The internal scheduling snapshot remains, but displayed figures stay hidden until authority revalidates. Withdrawn/failed/new-version/different-user/company checks still refuse or rebind.
+- Selected figures and Plan's baseline now precede queued background history. The two-active core reporting limit remains; separate default-off status endpoints may overlap. No active request is interrupted and no completed-result cache or weaker freshness policy is added.
+
+Verification passes: 53 client checks, 12 API checks, 12 backend availability/correction/access checks, 19 independent browser scenarios, full workspace typechecks and all three builds. An additional independent eight-case SQL sweep confirms actual two-year Cash/journal values and restricted access (some correction cases overlap). Independent review found no blocker. All five page readiness/numeric or unsupported states, controls, refresh/new-version/withdrawal/error/company safety were checked.
+
+Controlled twelve-month browser timings with artificial 100 ms responses show earlier selected Cash (1,005→421 ms), Plan (1,224→974 ms), Profit and Growth headlines; Scout cold reload did not improve (407→435 ms). These are single local scheduling observations, not hosted speed. The backend batching gain is not represented by fixed-delay HTTP fixtures. Existing observed staging catalogue median was 3,175 ms; financial and range reconstruction still have their existing costs. Do not promise every page loads faster or apply these percentages to staging.
+
+Next decision: exact publication to the named new branch and one staging website/API release, then actual client/health and signed-in accuracy/speed checks across all five pages. Compare explicit visible headline readiness separately from later history completion and server timings; record mixed results honestly. Preserve weekly/multi-month/Custom Cash and source safeguards. Retain/restore the confirmed working site on acceptance failure and stop; no deployment retry under the same approval.
+
+All agents, temporary browsers and local previews are stopped. No database write/schema/grant/password/setting, provider/feed/model, production or spending changes occurred. AI wording remains the next milestone after reliable calculation/performance acceptance; no unrelated scope was added. No owner action is required except the concrete hosted-release decision if proceeding.
+
+---
+
 ## 29 November — second focused loading batch in progress
 
 The working weekly/Custom Cash release remains live and unchanged. Three lanes are active: backend query/validation profiling, frontend scheduling/refetch profiling, and independent speed plus accuracy testing across all five pages. Scope is restricted to measured prototype loading bottlenecks; no provider/feed/AI work or infrastructure changes.

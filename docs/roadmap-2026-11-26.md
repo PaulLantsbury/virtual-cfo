@@ -1,3 +1,17 @@
+## 29 November — all-five-page prepared reporting: first offline batch complete
+
+Owner agreed to apply prepared expensive results across Scout, Profit, Growth & Marketing, Cash and Plan; keep cheap ratios and interactive scenarios dynamic. Three parallel specialists completed the audit, design and independent acceptance, followed by isolated compiler/storage preparation.
+
+Local exact source **db44452f8929f93ca52744515cb6144bd5f59362**, branch **codex/prepared-reporting-20261129**, contains five files and is **not published or deployed**. Independent final combined **15 tests pass**: nine compiler/contract cases and six disposable database cases, including existing schema installation and actual generated data compiler→SQL→validator roundtrip. This does not claim the complete two-year/five-page fast path is implemented. Source design issues found and fixed: nested scope validation, shared-store metadata trigger side effects. Staging remains verified **8e7b2b1**.
+
+**Next focused batch:** shared member-authorised fast reader using current generation/exact versions/live currency-timezone; compact dated cash data; full-history/range/Plan equality; genuine two-connection race; atomic complete-set publication and coordinated restricted writer/daily-feed refresh. Reuse existing summaries, no duplicate engines or page-specific caches. Proposed warm selected-figure target median 3 seconds / max 5 in a small controlled sample must be measured, not promised.
+
+**Do not install the schema alone:** source writer capability/feed compatibility is not finished; guards without it would block approved writes. No live changes, grants, provider/feed/AI actions, spending or source publication occurred in this preparation. No staging approval requested until a complete exact reviewed package exists. All agents finished.
+
+[Prepared reporting guidance](prepared-reporting-2026-11-29.md). Private independent assessment: work/review/prepared-reports-20261129/INDEPENDENT-ACCEPTANCE.md. This loading goal takes priority over deferred AI/provider/design expansion within this batch.
+
+---
+
 ## 29 November — Plan fix live; next priority fast prepared reporting across all five pages
 
 Approved exact **8e7b2b146d57f75a228150b51d2506c86808c18f** published to codex/plan-loading-20261129 and live at 16:08 UTC. Signed-in checks confirmed Plan models £25,575.24 (August–October baseline) and £18,915.05 (July–September baseline for the historical week), period reset withholding, shared dates and weekly Cash/Profit totals. Growth financial ratios and Scout weekly briefing checked. No scenario saved. Browser left Last month / Monthly / Total / None. Existing deployment settings unchanged.

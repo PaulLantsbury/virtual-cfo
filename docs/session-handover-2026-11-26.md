@@ -1,3 +1,21 @@
+## 29 November — loading release LIVE; catalogue faster, deeper checks still slow
+
+Owner-approved exact source `f333fb5f3f20f67104042d4d2da6ea7db484bd22` is published on `codex/loading-critical-path-20261129` and live on staging. Actual browser build, startup, health and unchanged service configuration were verified. No rollback was needed. The previously accepted weekly Cash fix remains intact.
+
+Live server observations show a concrete catalogue gain: earlier available-month requests (five samples) had median 3,175 ms, range 2,943–4,414 ms; the new release (nine samples) had median 946 ms, range 406–5,937 ms. These are small, different observational samples, not a controlled paired benchmark or a whole-site percentage. There was a slower outlier; do not promise every request completes within a second. The source-level 127→11 database-call reduction is independently verified.
+
+Signed-in hosted acceptance passed across Scout, Profit, Growth, Cash and Plan for the shared 28 September–4 October week. Financial results and expected unsupported partial customer measures remained honest. Weekly Profit: sales £14,058.02, turnover £14,643.98, EBITDA £2,115.62 and 389 orders. Weekly Cash: bank £283,874.48, operating cash −£28,923.94, with the allocation-to-dated-cash bridge preserved. Scout's paragraph and Cash figures agreed; Growth completed without an alert; Plan completed its July–September baseline without looking past the selected historical end.
+
+Additional preservation checks passed: August–October sales £172,800/EBITDA £23,364.15, operating cash £23,919.86/bank £301,632.59; Custom 29 September–3 October bank £285,864.27/operating cash −£29,467.70/EBITDA £1,873.43. Final October Cash after a page reload retained bank £301,632.59, operating cash −£22,290.26 and EBITDA £10,592.05. Date controls carried between pages and reverse preset edits. Left Last month / Monthly / Total / None; no plan saved.
+
+**Overall loading is improved but not finished.** Observed financial headlines appeared around six to seven seconds, monthly/weekly Cash around thirteen to fourteen seconds, and Plan's full baseline by roughly forty-seven seconds in the sampled run. These include UI-control/focus/visibility effects and are not strict performance benchmarks. The released catalogue and scheduling fixes do not remove the cost of detailed financial reconstruction or customer-cost verification. Do not mark the entire loading milestone complete.
+
+Next focused performance target: profile Plan's remaining acquisition/first-order-cost proof path and detailed monthly/range reconstruction, with currentness/access/correction checks preserved. Seek demonstrated redundant work before more batching or request-local reuse; avoid broad result caches, weaker freshness, more concurrency or infrastructure upgrades without a reviewed reason. Continue independent before/after correctness and visible-readiness testing. The guarded ChatGPT wording milestone remains after reliability/performance acceptance, or a separate owner-directed prioritisation decision; current rule-based wording stays default.
+
+See [the source/testing record](loading-critical-path-2026-11-29.md). Local independent gates remain 53 client, 12 API, 12 backend, 19 browser cases plus the independent eight-case SQL sweep (overlapping correction coverage); builds/typechecks passed. Hosted checks do not certify every unsupported metric or provider. No database/schema/write/grant/password/settings changes, provider/feed/model actions, production changes or additional spending occurred. Linked branch, automatic deployment setting, commands, plan and connection allowance are unchanged. All agents/previews are stopped; no unattended task started. No owner action is needed for this completed release.
+
+---
+
 ## 29 November — measured loading fixes independently checked; exact release approval next
 
 Local candidate `f333fb5f3f20f67104042d4d2da6ea7db484bd22` is frozen on `codex/loading-critical-path-20261129` (15 source/test/guidance files). It is not published or deployed. Working staging remains `4cef2883e47a40d6f6b15eb54c596bbf068ea8da`, including the accepted weekly Cash correction. See [the measured loading guidance](loading-critical-path-2026-11-29.md).

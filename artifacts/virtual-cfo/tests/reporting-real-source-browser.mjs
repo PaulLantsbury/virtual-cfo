@@ -1,3 +1,4 @@
+import {HISTORY_EDITION} from '../src/lib/v11/history-supported.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {fixture,origin} from './cfo-comparison-browser-fixture.mjs';
@@ -15,6 +16,7 @@ await fixture({viewport:{width:1440,height:1000},forbiddenRequests:[]},async(pag
   if(url.pathname==='/api/history-reporting/months')return json(data.listing);
   if(url.pathname==='/api/history-reporting/range')return json(data.ranges.find(r=>r.scope.from===from&&r.scope.to===to)??{state:'unavailable'},data.ranges.some(r=>r.scope.from===from&&r.scope.to===to)?200:503);
   if(url.pathname==='/api/history-reporting')return json(data.monthly.find(r=>r.scope.from===from&&r.scope.to===to)??{state:'unavailable'});
+  if(url.pathname==='/api/supplemental-reporting/plan-baseline')return json({contract:'reviewed-plan-supplements-v1',scope:{storeId:url.searchParams.get('storeId'),currency:url.searchParams.get('currency')},edition:HISTORY_EDITION,months:JSON.parse(url.searchParams.get('months')).map(selection=>({selection,result:{state:'unavailable'}}))});
   if(url.pathname==='/api/supplemental-reporting')return json(data.supplements.find(r=>r.scope.from===from&&r.scope.to===to&&r.kind===url.searchParams.get('kind'))??{state:'unavailable'});
   return json({state:'unavailable'},503);
  });

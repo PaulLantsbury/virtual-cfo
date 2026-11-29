@@ -1,3 +1,4 @@
+import {planBrowserEnvelope} from './plan-baseline-browser.fixture.mjs';
 // Isolated local browser acceptance: fictional GET-only responses; all external calls blocked.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,6 +31,7 @@ async function scenario(options,run){
     if(options.delayFrom===from)await new Promise(resolve=>setTimeout(resolve,350));
     const raw=browserRangeResponse(from,to);return json(options.supplements&&raw.state==='supported'?attachPartialCash(raw):raw);
    }
+   if(url.pathname==='/api/supplemental-reporting/plan-baseline')return json(planBrowserEnvelope(url,rangeMonths,m=>options.supplements&&m?browserSupplement(m,'acquisition',rangeMonths.indexOf(m)):{state:'unavailable'}));
    const m=rangeMonths.find(m=>m.month.selection.period.from===from&&m.month.selection.period.to===to&&m.month.selection.versionId===url.searchParams.get('versionId'));
    if(url.pathname==='/api/history-reporting')return json(m?.response??{state:'unavailable'},m?200:409);
    if(url.pathname==='/api/history-reporting/analysis')return json({state:'unavailable'},503);

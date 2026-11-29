@@ -1,3 +1,4 @@
+import {planBrowserEnvelope,acquisitionBrowserResult} from './plan-baseline-browser.fixture.mjs';
 // Disposable local fixtures. All external traffic is mocked/blocked by the existing harness.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,6 +21,10 @@ async function scenario(options,run){
    const req=route.request(),url=new URL(req.url());assert.equal(url.origin,origin);assert.equal(req.method(),'GET');
    const item=months.find(m=>m.month.selection.period.from===url.searchParams.get('from'));
    const json=(data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
+   if(url.pathname==='/api/supplemental-reporting/plan-baseline'){
+    if(options.pending?.kind==='acquisition'&&JSON.parse(url.searchParams.get('months')??'[]').some(m=>m.from===options.pending.from))await options.pending.wait;
+    return json(planBrowserEnvelope(url,months,item=>acquisitionBrowserResult(item)));
+   }
    if(!item||url.searchParams.get('versionId')!==item.month.selection.versionId)return json({state:'unavailable'},409);
    if(options.pending&&url.searchParams.get('kind')===options.pending.kind&&url.searchParams.get('from')===options.pending.from)await options.pending.wait;
    if(url.searchParams.get('kind')==='cash')return options.missingCash?json({state:'unavailable'},503):json(cashFixtures.find(m=>m.item===item).raw);

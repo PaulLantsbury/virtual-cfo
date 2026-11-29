@@ -1,3 +1,4 @@
+import {planBrowserEnvelope,acquisitionBrowserResult} from './plan-baseline-browser.fixture.mjs';
 // DISPOSABLE FIXTURES ONLY. Run against a loopback frontend built with
 // VITE_SUPABASE_URL=https://night-scout-test.invalid and a fictional anon key.
 // New isolated headless browser context; never attaches to a user's browser.
@@ -27,6 +28,10 @@ async function fixture(options,run){
    options.requests?.push(url.pathname);
    assert.equal(request.method(),'GET','Fixture backend accepts reads only');
    if(url.pathname==='/api/history-reporting/months')return json(url.searchParams.get('storeId')===store?listing:{...listing,storeId:otherStore,months:[]});
+   if(url.pathname==='/api/supplemental-reporting/plan-baseline'){
+    if(options.failSupplementOnce&&JSON.parse(url.searchParams.get('months')??'[]').some(m=>m.from===options.failSupplementOnce)){options.failSupplementOnce=null;return json({state:'unavailable'},503);}
+    return json(planBrowserEnvelope(url,months,item=>acquisitionBrowserResult(item,options.legacy)));
+   }
    const item=months.find(m=>m.month.selection.period.from===url.searchParams.get('from'));
    if(!item||url.searchParams.get('storeId')!==store||url.searchParams.get('versionId')!==item.month.selection.versionId)return json({state:'unavailable'},409);
    if(url.pathname==='/api/history-reporting')return json(item.response);

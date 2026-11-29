@@ -92,32 +92,80 @@ async function validateMatureFinancialDependencies(tx,payload,kind,scope,selecti
  * return strict boolean true; absent/asynchronous validators never authorise data.
  * readHistory override exists for isolated tests; runtime defaults to canonical read
  * in the SAME member-scoped repeatable-read transaction as the supplemental row. */
+export function validPlanSupplementMonths(scope,months){
+ if(!exact(scope,'storeId,currency')||scope.currency!=='GBP'||!Array.isArray(months)||months.length!==3)return false;
+ for(let i=0;i<months.length;i++){
+  const month=months[i];
+  if(!exact(month,'from,to,versionId')||!validProfitScope({...scope,from:month.from,to:month.to})||!validHistorySelection({edition:HISTORY_EDITION,versionId:month.versionId}))return false;
+  if(i){const [year,number]=months[i-1].from.split('-').map(Number),next=number===12?`${String(year+1).padStart(4,'0')}-01-01`:`${String(year).padStart(4,'0')}-${String(number+1).padStart(2,'0')}-01`;if(month.from!==next)return false;}
+ }
+ return true;
+}
 export function createSupplementalService(db,supabase,{now=()=>new Date(),validators={},readHistory=readHistoryInTransaction}={}){
- return {async read(scope,authorization,selection,kind){
-  if(!validProfitScope(scope)||scope.currency!=='GBP'||!validHistorySelection(selection)||!['cash','acquisition'].includes(kind))throw Error('Exact supplemental month, version and kind required');
-  const user=await reviewerAuthenticator(supabase,authorization)();
-  return db.transaction(async tx=>{
-   await tx.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
-   await tx.query("SELECT set_config('night_scout.profit_user_id',$1,true)",[user.id]);
-   const members=await tx.query('SELECT store_id FROM public.store_memberships WHERE store_id=$1 AND user_id=$2',[scope.storeId,user.id]);
-   if(members.rows.length!==1)throw Error('Supplemental store membership required');
-   try{
-    const clock=now();
-    if(!Number.isFinite(+clock)||typeof validators[kind]!=='function')return unavailable();
-    const financial=await readHistory(tx,scope,{now:()=>clock,selection});
-    if(!financialMatches(financial,scope,selection))return unavailable();
-    const {rows}=await tx.query(`SELECT snapshot_id,store_id,date_from::text scope_from,date_to::text scope_to,kind,financial_version,sales_revision,cost_revision,body,body_hash,observed_at,invalidated FROM finance_review_supplement_v1.snapshots WHERE store_id=$1 AND date_from=$2::date AND date_to=$3::date AND kind=$4 AND financial_version=$5 LIMIT 2`,[scope.storeId,scope.from,scope.to,kind,selection.versionId]);
-    if(rows.length!==1||!rowMatches(rows[0],scope,selection,kind,financial,clock))return unavailable();
-    // Validator cannot mutate the read snapshot or change the returned payload.
-    const payload=structuredClone(rows[0].body.payload),financialCopy=structuredClone(financial);
-    if(!await validateMatureFinancialDependencies(tx,payload,kind,scope,selection,financial,clock,readHistory))return unavailable();
-    const validation=validators[kind](structuredClone(payload),financialCopy);
-    if(validation!==true){if(validation instanceof Promise)void validation.catch(()=>{});return unavailable();}
-    return {state:'supported',...structuredClone(rows[0].body),snapshotId:rows[0].snapshot_id};
-   }catch{
-    // No row bodies, provider/account details, SQL text or low-level errors escape.
-    return unavailable();
-   }
-  });
- }};
+ const member=async(tx,storeId,userId)=>{
+  await tx.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+  await tx.query("SELECT set_config('night_scout.profit_user_id',$1,true)",[userId]);
+  const members=await tx.query('SELECT store_id FROM public.store_memberships WHERE store_id=$1 AND user_id=$2',[storeId,userId]);
+  if(members.rows.length!==1)throw Error('Supplemental store membership required');
+ };
+ const readWithin=async(tx,scope,selection,kind,clock,financialReader)=>{
+  try{
+   if(!Number.isFinite(+clock)||typeof validators[kind]!=='function')return unavailable();
+   const financial=await financialReader(tx,scope,{now:()=>clock,selection});
+   if(!financialMatches(financial,scope,selection))return unavailable();
+   const {rows}=await tx.query(`SELECT snapshot_id,store_id,date_from::text scope_from,date_to::text scope_to,kind,financial_version,sales_revision,cost_revision,body,body_hash,observed_at,invalidated FROM finance_review_supplement_v1.snapshots WHERE store_id=$1 AND date_from=$2::date AND date_to=$3::date AND kind=$4 AND financial_version=$5 LIMIT 2`,[scope.storeId,scope.from,scope.to,kind,selection.versionId]);
+   if(rows.length!==1||!rowMatches(rows[0],scope,selection,kind,financial,clock))return unavailable();
+   // Validator cannot mutate the read snapshot or change the returned payload.
+   const payload=structuredClone(rows[0].body.payload),financialCopy=structuredClone(financial);
+   if(!await validateMatureFinancialDependencies(tx,payload,kind,scope,selection,financial,clock,financialReader))return unavailable();
+   const validation=validators[kind](structuredClone(payload),financialCopy);
+   if(validation!==true){if(validation instanceof Promise)void validation.catch(()=>{});return unavailable();}
+   return {state:'supported',...structuredClone(rows[0].body),snapshotId:rows[0].snapshot_id};
+  }catch{
+   // No row bodies, provider/account details, SQL text or low-level errors escape.
+   return unavailable();
+  }
+ };
+ return {
+  async read(scope,authorization,selection,kind){
+   if(!validProfitScope(scope)||scope.currency!=='GBP'||!validHistorySelection(selection)||!['cash','acquisition'].includes(kind))throw Error('Exact supplemental month, version and kind required');
+   const user=await reviewerAuthenticator(supabase,authorization)();
+   return db.transaction(async tx=>{
+    await member(tx,scope.storeId,user.id);
+    try{return await readWithin(tx,scope,selection,kind,now(),readHistory);}catch{return unavailable();}
+   });
+  },
+  async readPlan(scope,authorization,months){
+   if(!validPlanSupplementMonths(scope,months))throw Error('Exactly three contiguous complete Plan months and versions required');
+   // Own the bounded request across authentication and database awaits.
+   [scope,months]=structuredClone([scope,months]);
+   const user=await reviewerAuthenticator(supabase,authorization)();
+   return db.transaction(async tx=>{
+    await member(tx,scope.storeId,user.id);const clock=now(),financialReads=new Map();let contextPromise;
+    const commonContext=()=>contextPromise??=(async()=>({
+     contract:(await tx.query('SELECT *,date_from::text anchor,through_day::text through FROM finance_history_v2.contracts WHERE store_id=$1',[scope.storeId])).rows[0],
+     store:(await tx.query('SELECT currency_code,timezone FROM public.stores WHERE id=$1',[scope.storeId])).rows[0],
+    }))();
+    // Only full canonical reads in THIS member-scoped repeatable-read snapshot
+    // may be reused. Neither a browser nor another request supplies this map.
+    // Failed reads are also retained locally: this is not an automatic retry.
+    const readFinancial=async(readTx,boundScope,options)=>{
+     if(readTx!==tx)throw Error('Plan financial snapshot differs');
+     const key=JSON.stringify([boundScope.storeId,boundScope.currency,boundScope.from,boundScope.to,options.selection.edition,options.selection.versionId]);
+     if(boundScope.storeId!==scope.storeId||boundScope.currency!==scope.currency)throw Error('Plan financial company differs');
+     if(!financialReads.has(key))financialReads.set(key,Promise.resolve().then(async()=>{
+      // The trusted canonical reader already supports request-local common
+      // metadata. Reuse it only inside this snapshot, never for a different
+      // company, and preserve its per-month authority/source validation.
+      const input=readHistory===readHistoryInTransaction?{...options,requestContext:await commonContext()}:options;
+      return readHistory(tx,boundScope,input);
+     }));
+     return structuredClone(await financialReads.get(key));
+    };
+    const results=[];
+    for(const month of months){const boundScope={...scope,from:month.from,to:month.to},selection={edition:HISTORY_EDITION,versionId:month.versionId};results.push({selection:{...month},result:await readWithin(tx,boundScope,selection,'acquisition',clock,readFinancial)});}
+    return {contract:'reviewed-plan-supplements-v1',scope:{...scope},edition:HISTORY_EDITION,months:results};
+   });
+  },
+ };
 }

@@ -1,3 +1,17 @@
+## 29 November — approved read-only feed diagnostic completed; configuration restored
+
+The single approved diagnostic and tested delivery amendment ran once, read-only. It terminated within its limit and reported **no mutation attempted**. The blocker is an exact protection fingerprint mismatch on all ten monitored history tables. This is distinct from a database outage or failed financial write. The underlying change still needs a full structural comparison before accepting new safety fingerprints.
+
+Both approved configuration-only deployments completed on the unchanged existing feed source. The original command, linked branch, automatic-deploy-off setting and schedule were restored and live-verified. No manual financial append, catch-up, cancellation, database/access change or website release occurred. The diagnostic approvals are consumed; no repeat is authorised.
+
+Independent reviewers are tracing the mismatch against previously approved customer-read protections and the original feed contract. Preserve those approved restrictions. Do not remove policies, weaken safety checks or pin arbitrary observed catalogue values. Prepare any necessary private-binding/repair amendment and missed-day scope for separate review.
+
+The two fast-report candidates remain exact local/unpublished **f34bb12982b7089d42e56f88a8b22cf1dd00c25a** (website/API) and **3ea6a2a951cf1ecd30723cccf9b2e1a2c3150db0** (isolated feed). Their completed local verification remains valid; signed-in hosted speed/accuracy acceptance awaits coordinated approval and installation. Existing website remains **8e7b2b1** and accepted synthetic history remains through **26 November**.
+
+Private result/handover: work/review/prepared-reports-20261129/READONLY-DIAGNOSTIC-RESULT.md. [Implementation guidance](prepared-reporting-2026-11-29.md).
+
+---
+
 ## 29 November — fast reporting implementation complete locally; existing feed diagnosis gates release
 
 Two exact, separate candidates are frozen and unpublished: website/API **f34bb12982b7089d42e56f88a8b22cf1dd00c25a** on **codex/prepared-reporting-20261129**, and isolated existing-feed amendment **3ea6a2a951cf1ecd30723cccf9b2e1a2c3150db0** on **codex/prepared-feed-20261129**. Do not merge the isolated feed branch into the website branch. The default-off shared reader and atomic refresh cover all five pages, using the agreed financial calculations and dated cash rules.

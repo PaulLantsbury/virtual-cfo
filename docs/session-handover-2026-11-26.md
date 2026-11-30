@@ -1,3 +1,15 @@
+## 30 November — first mechanically valid private Cash wording result reviewed; default retained
+
+The owner approved and completed the one-request Cash-only evaluation on **88fc39c9bdb7199a70f8651b465c2c8c36f85ad0**. One HTTP200 response completed in3.238seconds; the133-character explanation passed mechanical checks and was preserved privately. The approval is consumed. The exclusive0600 receipt, exact fictional October facts/binding, unchanged application-owned financial paragraph and private composition were independently verified. No key was read by agents and no further API request was made. The owner confirmed today's API data-sharing settings unchanged before launch.
+
+**Independent AGENT meaning and usefulness review:** in this single sample the explanation stayed within the approved investigation theme and introduced no new figure, causal diagnosis, date, forecast or unsuitable business action. This does not establish general model safety or satisfy owner HUMAN approval for publication. Both reviewers judged that it repeats the existing cash/profit distinction and the same payment-record review, lengthening the paragraph without material editorial benefit. **Recommendation: retain the existing default; no website adoption.** Actual generated words and private context remain in the local owner comparison/receipt, not this public document. No rejected candidate arose in this attempt.
+
+**What is demonstrated:** one fixed fictional Cash case can pass through the restricted owner-run request, application-owned facts, mechanical checks, private storage and independent agent review. This is not five-page AI acceptance, live Supabase-to-model integration, real-customer consent, scheduled generation, production safety or a hosted release. All previous trial records remain preserved and all their approvals remain consumed.
+
+**Next priority:** stop generic prompt retries. Prepare interpretation from agreed, period-specific findings and permitted next checks so future wording adds a useful explanation of what matters rather than repeating the existing paragraph. Preserve server ownership of amounts, dates and financial conclusions, missing-data rules, explicit uncertainty, current defaults and owner review. Evaluate the actual paragraph against clarity and usefulness before any separately approved website preview; if it adds no value, keep deterministic text. No further owner Terminal action is needed for this completed trial.
+
+No website/source publication, database/access/provider/feed change or new resource/billing setup occurred. The separate November display build amendment remains a pending hosted-release decision.
+
 ## 30 November — Cash-owned facts and private explanation batch complete offline
 
 **Status: prepared and independently reviewed, not live.** The preceding typed-slot trial returned HTTP200 then Cash/direction-mismatch; all prior trial approvals are consumed and original receipts/helpers stay preserved. The exact rejected words remain unknown. No further model request or key access occurred in this batch.

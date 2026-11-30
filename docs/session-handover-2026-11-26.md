@@ -1,3 +1,16 @@
+## 30 November — next parallel prototype batch in progress
+
+Owner requested cash/customer coverage first, with AI wording developed independently in parallel and separate independent testing of both. No new hosted data, provider collection, model call, permission change or release is authorised by preparation.
+
+- **Cash/customer lane:** prepare dated synthetic observations beyond October against verified financial history through 29 November. November is open: do not fabricate a month-end seal, payroll cost, full-month acquisition economics or mature customer cohort. Keep the 48 accepted closed-month summaries unchanged. Design a scoped current-period path for supported actual cash/customer/session activity, with exact source binding and fast reads; prepare ongoing-update scope separately if not fully tested in this batch.
+- **AI wording lane:** prepare plain-English five-page paragraphs from approved checked facts and advice rules. Current deterministic briefing remains default/fallback. Previous private trials did not establish an improvement or authorise hosted AI. No expired trial approval may be reused; any new finite model trial or website activation needs a concrete package.
+- **Independent tester:** separate numerical oracles and adversarial cases for cash reconciliation, dates, incomplete-month coverage, customer denominators/cohort maturity, AI factual support and fallback. Review actual source, not merely author-reported checks.
+- **Coordinator:** preserve the newly released fast reader, shared controls and page designs; integrate only accepted changes, keep release packages separate, record remaining limitations and bring exact approvals when reviewable. The next ordinary scheduled append-plus-refresh remains awaiting its first overnight receipt.
+
+The existing working staging release remains unchanged while these packages are prepared.
+
+---
+
 ## 30 November — coordinated feed repair and faster reporting released
 
 This checkpoint supersedes the earlier cleanup-timeout stop. The owner-approved single cleanup retry succeeded. Synthetic history for **27–29 November** is committed and independently verified; temporary recovery access is removed and original administrator permissions restored. No financial publication was repeated.

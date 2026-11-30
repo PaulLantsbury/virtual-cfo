@@ -13,6 +13,7 @@ export default function PrivateCashCommentary(){
   <header><p className="private-cash-eyebrow">NIGHT SCOUT · PRIVATE LOCAL PREVIEW</p><h1>Cash commentary review</h1><p>Application-written explanation from checked reporting records. This is not ChatGPT-written or approved customer advice.</p></header>
   <aside className="private-cash-notice"><strong>Private draft · not approved</strong><p>The normal Cash briefing stays unchanged. No model request, supplier action or payment is made here.</p></aside>
   <section className="private-cash-controls" aria-label="Private commentary selection"><label htmlFor="private-cash-month">Month</label><input id="private-cash-month" type="month" value={month} onChange={e=>{setMonth(e.target.value);setChoice({storeId,month:e.target.value,ids:[]});}}/><p>This first preview covers October 2026 compared with September 2026. Other months stay blank; no earlier paragraph is substituted.</p></section>
+  {!result.windowOpen&&<p role="status">This temporary private review has ended. The draft is no longer displayed.</p>}
   {result.loading&&<p role="status">Checking the selected records…</p>}
   {!scope&&<p role="status">Choose a complete month.</p>}
   {result.error&&<section role="alert"><p>The private commentary is not available for this selection. The records or your access could not be checked; an earlier paragraph is not substituted.</p><button onClick={result.retry}>Check again</button></section>}

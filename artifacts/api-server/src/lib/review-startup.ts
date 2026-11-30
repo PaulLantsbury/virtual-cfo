@@ -1,3 +1,4 @@
+import {hostedCashReviewEnabled} from '../../../../experiments/synthetic-company/cash-insight-hosted-window.mjs';
 import pg from 'pg';
 import {validateCashPayload,validateAcquisitionPayload} from '../../../../experiments/synthetic-company/supplemental-validators.mjs';
 import {createClient} from '@supabase/supabase-js';
@@ -10,5 +11,5 @@ export async function startReviewRuntime(env:NodeJS.ProcessEnv){
   authUrl:env.NIGHT_SCOUT_REVIEW_AUTH_URL??'',
   publishableKey:env.NIGHT_SCOUT_REVIEW_PUBLIC_KEY??'',
   databaseUrl:env.NIGHT_SCOUT_REVIEW_DATABASE_URL??'',
- },{createPool:options=>new pg.Pool(options),createAuthClient:(url,key,options)=>createClient(url,key,options)},{enabled:env.NIGHT_SCOUT_HISTORY_ENABLED==='true',supplementalEnabled:env.NIGHT_SCOUT_SUPPLEMENTAL_ENABLED==='true',preparedReporting:env.NIGHT_SCOUT_PREPARED_REPORTING_ENABLED==='true',cashInsightPreviewEnabled:env.NIGHT_SCOUT_CASH_INSIGHT_PREVIEW_ENABLED==='true',supplementalValidators:{cash:validateCashPayload,acquisition:validateAcquisitionPayload}});
+ },{createPool:options=>new pg.Pool(options),createAuthClient:(url,key,options)=>createClient(url,key,options)},{enabled:env.NIGHT_SCOUT_HISTORY_ENABLED==='true',supplementalEnabled:env.NIGHT_SCOUT_SUPPLEMENTAL_ENABLED==='true',preparedReporting:env.NIGHT_SCOUT_PREPARED_REPORTING_ENABLED==='true',cashInsightPreviewEnabled:hostedCashReviewEnabled(env.RENDER_EXTERNAL_HOSTNAME),supplementalValidators:{cash:validateCashPayload,acquisition:validateAcquisitionPayload}});
 }

@@ -1,3 +1,4 @@
+import {hostedCashReviewEnabled,cashReviewTimeActive} from '../../../experiments/synthetic-company/cash-insight-hosted-window.mjs';
 import {lazy,Suspense} from 'react';
 import { Switch, Route, Redirect, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -36,7 +37,7 @@ import CfoAlerts from "@/pages/cfo-alerts";
 import XeroCallback from "@/pages/xero-callback";
 import V11Preview from "./v11-preview";
 
-const PrivateCashCommentary=import.meta.env.DEV&&import.meta.env.VITE_CASH_INSIGHT_PREVIEW==='true'?lazy(()=>import('./pages/private-cash-commentary')):null;
+const PrivateCashCommentary=((import.meta.env.DEV&&import.meta.env.VITE_CASH_INSIGHT_PREVIEW==='true'&&cashReviewTimeActive())||hostedCashReviewEnabled(window.location.hostname))?lazy(()=>import('./pages/private-cash-commentary')):null;
 
 const queryClient = new QueryClient({
   defaultOptions: {

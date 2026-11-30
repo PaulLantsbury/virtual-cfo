@@ -1,0 +1,1 @@
+export const CASH_REVIEW_HOST:string;export const CASH_REVIEW_START:number;export const CASH_REVIEW_END:number;export function cashReviewTimeActive(now?:number):boolean;export function hostedCashReviewEnabled(hostname:unknown,now?:number):boolean;

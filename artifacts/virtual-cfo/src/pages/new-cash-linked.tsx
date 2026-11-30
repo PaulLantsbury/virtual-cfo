@@ -1,3 +1,4 @@
+import {useObservedSupplement} from '@/lib/useObservedSupplement';
 import {missingFigureLabel} from '@/lib/reportingDisplayStatus';
 import {ConnectedReportingControls} from '@/components/ConnectedReportingControls';
 import {AppLayout} from '@/components/layout/AppLayout';
@@ -20,15 +21,16 @@ const missing=[
 
 /** Existing member-authorised evidence only. Profit is never substituted for cash. */
 export default function NewCashLinked({onSample}:{onSample:()=>void}){
- const h=useReviewedHistory({handoffRole:'current'}),m=h.month,sources=useReviewedCash(h);
+ const h=useReviewedHistory({handoffRole:'current'}),m=h.month,sources=useReviewedCash(h),observed=useObservedSupplement(h);
  const missingLabel=missingFigureLabel({loading:h.loading||h.loadingMonths||sources.loading,error:!!h.error||!!sources.error,hasMonth:!!m});
  return <AppLayout showMonitoring={false}><div className="cash-demo new-profit nc-linked">
   <header className="nc-header"><div><span className="nc-eyebrow">NIGHT SCOUT · CASH DECISIONS</span><h1>Cash Control</h1><p>Are sales and profit turning into cash—and what needs attention?</p></div></header>
-  <div className="nc-notice"><div><strong>{sources.current?'Checked synthetic cash records · selected period':missingLabel}</strong><p>Missing figures show their source requirement. Cash appears only after separate dated bank and working-capital records reconcile to the exact financial evidence version. Historical synthetic cash is not a current bank feed.</p></div></div>
+  <div className="nc-notice"><div><strong>{sources.current||observed.current?'Checked synthetic cash records · selected period':missingLabel}</strong><p>{observed.current&&!sources.current?'Dated bank movements reconcile to the observed synthetic journal. Complete month costs and a profit-to-cash bridge are not established by this source.':'Missing figures show their source requirement. Closed-month cash requires matching financial and working-capital records.'} Historical synthetic cash is not a current bank feed.</p></div></div>
   <ConnectedReportingControls history={h} monthLabel="Cash reference month"/><p className="nc-note">Cash balances and movements stay in total pounds; the Amounts selection does not divide bank cash by orders.</p>
   {(h.loadingMonths||h.loading)&&<p role="status">Loading…</p>}
   {h.error&&<p role="alert">{h.error} <button onClick={h.retry}>Retry evidence check</button></p>}
-  <CashSourceFigures sources={sources} history={h}/>
+  {observed.error&&<p role="alert">{observed.error} <button onClick={observed.retry}>Retry observed activity</button></p>}
+  <CashSourceFigures sources={sources} history={h} observed={observed.current} observedLoading={observed.loading}/>
   <CashReviewedProfitHistory history={h} cashMonths={sources.months} cashLoading={sources.loading||sources.loadingWindow}/>
   <section className="nc-section"><div className="nc-section-title"><span>03</span><div><p>FROM INSIGHT TO ACTION</p><h2>Your CFO cash review plan</h2></div></div><div className="nc-verdict"><div><h2>Check the cause, then the payment date.</h2><p>Historical cash movements help identify what to review. They do not establish a saving, a future payment date or cash available to spend.</p></div></div><div className="np-landscape-plan">{[
    {id:'cash-commitments',title:'Check the next significant payments',why:'Confirm supplier, stock, tax and debt commitments before relying on the bank balance.',value:null,label:'Future cash requirement',start:'Check recorded commitments and identify missing items. This page does not maintain a forecast payment schedule.'},

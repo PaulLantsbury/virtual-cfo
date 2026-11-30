@@ -1,3 +1,5 @@
+import {createObservedSupplementService} from './observed-supplement-reader.mjs';
+import {OBSERVED_SUPPLEMENT_REVIEW} from './observed-supplement-review.mjs';
 /** Generic optional composition. Connection policy remains in the unchanged existing runtime. */
 import {initialiseReviewRuntime,reviewDatabase} from '../shopify/review-runtime.mjs';
 import {createHistoryService} from './history-reader.mjs';
@@ -8,8 +10,9 @@ export function attachHistoryReader(runtime,database,auth,{enabled=false,prepare
  if(typeof database?.transaction!=='function'||typeof auth?.auth?.getUser!=='function')throw Error('Verified server reporting dependencies required');
  return {...runtime,historyService:createReader(database,auth,{preparedReporting})};
 }
-export async function initialiseHistoryReportingRuntime(config,factories,{enabled=false,supplementalEnabled=false,preparedReporting=false,supplementalValidators={}}={}){
+export async function initialiseHistoryReportingRuntime(config,factories,{enabled=false,supplementalEnabled=false,observedSupplementEnabled=false,preparedReporting=false,supplementalValidators={}}={}){
  if(preparedReporting&&!enabled)throw Error('Reviewed financial history is required for prepared reporting');
+ if(observedSupplementEnabled&&(!enabled||!supplementalEnabled))throw Error('Reviewed supplemental reporting is required for observed reporting');
  if(supplementalEnabled&&!enabled)throw Error('Reviewed financial history is required for supplemental reporting');
  if(!enabled)return initialiseReviewRuntime(config,factories);
  let database,auth;
@@ -17,6 +20,6 @@ export async function initialiseHistoryReportingRuntime(config,factories,{enable
   createPool:options=>{const pool=factories.createPool(options);database=reviewDatabase(pool);return pool;},
   createAuthClient:(...args)=>{auth=factories.createAuthClient(...args);return auth;}
  });
- try{const linked=attachHistoryReader(runtime,database,auth,{enabled:true,preparedReporting});return supplementalEnabled?{...linked,supplementalService:createSupplementalService(database,auth,{validators:supplementalValidators,preparedReporting})}:linked;}
+ try{const linked=attachHistoryReader(runtime,database,auth,{enabled:true,preparedReporting});if(!supplementalEnabled)return linked;const service=createSupplementalService(database,auth,{validators:supplementalValidators,preparedReporting});return {...linked,supplementalService:observedSupplementEnabled?{...service,readObserved:createObservedSupplementService(database,auth,OBSERVED_SUPPLEMENT_REVIEW).read}:service};}
  catch(error){await runtime.close();throw error;}
 }

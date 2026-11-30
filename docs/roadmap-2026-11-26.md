@@ -1,3 +1,38 @@
+## 30 November — coordinated feed repair and fast-report release ready for owner decision
+
+**Preparation complete; independently reviewed; no live changes applied.** The ten-table protection comparison passed: the twenty previously approved customer policies are the only difference from the original independently verified fingerprints. Keep those protections. The working website remains **8e7b2b146d57f75a228150b51d2506c86808c18f** and synthetic history remains through **26 November**.
+
+### Exact release and verified scope
+
+- Website/API **f34bb12982b7089d42e56f88a8b22cf1dd00c25a**, proposed publication branch **codex/prepared-reporting-20261129**.
+- Final isolated feed/repair **56f2e4c0fcdd0c94828c6d144c3a9a2bbfc22da7**, proposed branch **codex/prepared-feed-repair-20261130**. Supersedes the prepared 3ea6/2a62 feed candidates; do not merge the isolated feed branch into the website.
+- Fixed bridge: **27–29 November only**, from the verified 26 November horizon, using exact existing reviewed material and real-clock expiry **17:00 London on 30 November**. Original 4 November programme baseline and 19 December ceiling remain. No ordinary manual append, fake clock, automatic retry or rolling extension.
+- Added missing explicit SELECT for the existing reporting role on three prepared tables; native member/nonmember read and write-denial checks pass. No browser grants or new company memberships.
+- Administrator SQL phases 01–06 are concretely generated and pinned. Temporary installation rights restore exact original grantor/permission state before commit. The bridge authority is retired after verified publication. Financial publication is one statement with a four-minute database limit; connector uncertainty means stop and inspect, never retry.
+- Full prospective prepared catalogue is independently derived from the proven actual baseline plus reviewed SQL changes, including the two already approved PUBLIC statistics views; no blind copying of post-install access. Final technical acceptance is recorded privately.
+
+### Independent evidence
+
+25 focused reader/feed checks, six full-history actual-date bridge checks, 20 amended-feed focused checks, ten native checks including restricted reporter access, and thirteen administrator-protocol native checks pass. Suites overlap; do not sum them into a misleading grand total. Catalogue/derivation checks and exact SQL-file hashes are independently accepted. Earlier full financial/browser/build evidence remains applicable to the unchanged website. All disposable database clusters are closed.
+
+Local warm speed observations remain **local evidence, not hosted performance acceptance**. Initial full-history preparation on existing hosted capacity is still unmeasured; timeout/OOM is a stop, not permission to retry or upgrade.
+
+### Decision and application order
+
+The concrete private **work/review/prepared-reports-20261130/OWNER-RELEASE-DECISION.md** and **FINAL-RELEASE-MANIFEST.json** cover the two exact source publications, bounded synthetic bridge, atomic prepared schema/scoped capability, existing private metadata/file-fingerprint amendment, two configuration deployments on the same feed source with one derived-only initial run, website release/enablement, conditional ordinary-programme resume and five-page acceptance. Owner approval has not yet been received. GitHub access and the existing signed-in staging administrator editor are available; no password is requested.
+
+After approval: recheck hashes/state; pause programme; bridge once; inspect durable receipts and retire temporary authority; atomically install prepared reporting; verify exact final catalogue/private delivery; initialize only generation 1/history-through 29 November; deploy/enable exact website and check figures/access/speed across all five pages; restore normal command/programme only after all gates. Preserve accepted financial records and retain compatible feed admission on later failure; restore the working website if needed. Do not blindly restore old incompatible feed pins after database guards commit.
+
+### Overnight jobs and Replit aside
+
+Read-only 30 November job inventory confirms the synthetic feed failed overnight; both Xero reader jobs have successful overnight process statuses. Latest Shopify/Xero test-writer processes exited successfully on 29 November evening. These statuses do not prove provider data acceptance; no provider job was retried or changed.
+
+Replit is not required architecturally for the current website, database or synthetic feed. **Do not cancel yet:** the Shopify nightly reader's last documented migration remains unfinished, and old provider callback choices need live checking. Replit account inventory was signed out. Verify the current Shopify reader host and replacement receipt, plus any selected callbacks, before proposing cancellation. **Roadmap action — retire the remaining Replit dependency:** confirm the Shopify reader's current host, move that remaining nightly reader to Render using a separately reviewed migration package, preserve its existing data/permission/schedule safeguards, and independently verify a genuine successful overnight import into Supabase. Then verify/update any still-selected callbacks or required private configuration, retain necessary exports, and propose cancellation of unused Replit hosting/subscription. Do not confuse the Render Shopify test writer with the reader. Record observed cost savings only after account/billing verification and cancellation approval. This is separate follow-up after the current coordinated release; no migration, cancellation, Replit setting or subscription change is authorised by this roadmap entry.
+
+**Next step:** owner decision on the exact coordinated package, then bounded execution and independent hosted checks. If permission is deferred, leave current systems unchanged. Provider/AI/production/new-service/plan changes remain excluded. The older end-of-day stop below is historical; it was superseded only for this requested preparation.
+
+---
+
 ## End of day — 29 November 2026: owner-agreed stopping point
 
 **Stop development and hosted actions for today. No overnight or unattended batch has been started.** The owner agreed to resume next session from this checkpoint; do not interpret earlier automatic-continuation instructions as permission to continue tonight.

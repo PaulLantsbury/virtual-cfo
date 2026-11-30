@@ -14,6 +14,8 @@ October amounts, the 28 September–4 October week, a five-day custom range and 
 
 An environment-setting tool unexpectedly built the unchanged old feed version during private metadata delivery. It did not run the feed. This was reconciled and recorded before the two approved exact-source configuration deployments; subsequent settings used Save only.
 
+**Coverage limit to carry forward:** the daily process updates the synthetic financial source and prepared financial reports. The 48 existing cash/acquisition monthly summaries remain the separately reviewed history through October; the daily refresh does not manufacture new monthly cash or customer summaries. Prepare any extension as a separate scoped data package, and keep unsupported later-period measures as dashes.
+
 ### Next prototype priorities
 
 1. Inspect the next existing scheduled synthetic append **and** prepared refresh; verify the horizon, current report generation and website freshness. Investigate any failure before proposing recovery; no automatic catch-up beyond existing guards.

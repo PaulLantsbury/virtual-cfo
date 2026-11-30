@@ -1,3 +1,25 @@
+## 30 November — real signed-in Cash connection passed; temporary release removed
+
+The owner approved one exact temporary website check and mandatory restoration. Exact source **2a485c018c92b28cc2e33f77217e90a5c83e19fe** was published to `codex/cash-private-check-20261130`, deployed once and live at **16:07:37 UTC**. It reused the existing restricted reporting connection and existing company membership, with no database grant or setting change.
+
+**Actual application acceptance:** the existing signed-in account, on the correct synthetic company, displayed October Cash commentary against September with zero, one and two optional explanations. The hosting logs corroborate exactly three successful preview reads and one unsigned **401** refusal. Endpoint response times were **1,269 / 637 / 703 ms**; these are endpoint timings, not full-page speed measurements. Each changed selection visibly cleared the earlier paragraph while loading.
+
+The displayed operating profit, operating cash use and the supplier/accrued-payable and provider-balance effects match the independently reconciled records. The text treats these as current-month accounting effects, not proven business causes or changes versus the previous month; explanations remain conditional things to check. Complete zero-cause accessibility text and the visually read two-cause paragraph were retained privately; the one-cause accessibility capture was capped and is not claimed as a complete verbatim record. No token/session, raw API response or private source row was captured or uploaded.
+
+**Restoration completed:** the exact previously live **f34bb12982b7089d42e56f88a8b22cf1dd00c25a** artifact was restored and live again at **16:11:16 UTC**. A fresh private-page navigation returned 404; the restored dashboard remained signed in to the correct company, preserved the October Last month selection and displayed its existing figures. Automatic deployment remains off and the linked branch is unchanged. The private preview is removed; no temporary enablement remains on the working site. The automatic 16:40 expiry was tested locally, not awaited or claimed as a live test.
+
+**Verification and limits:** independent reviewers accepted the time/host gates, before/after-read expiry, browser clearing, actual hosted-wrapper build proof and bounded execution plan before release. The wrapper proof simulated only the frozen-lock dependency-install step; the subsequent real hosted build also succeeded. Reviewers then checked the actual request counts, observed figures/wording and restoration evidence. Real nonmember-403 testing remains outstanding: no identified nonmember account was used. Unsigned refusal is not a substitute for that separate beta access test.
+
+**Safe stopping point:** the normal five-page website and existing briefing are restored. No model request, credential access, database mutation, new permission, provider/feed action, production release or new monthly spending occurred. The one-off release approval is consumed. Do not redeploy this date-expiring candidate or extend its window using the old permission. All disposable local test servers were stopped.
+
+**Next session — prototype priorities:**
+1. Review the private, real-data-connected Cash wording with the owner in plain English. It is APPLICATION-WRITTEN, not ChatGPT-authored or owner-approved advice.
+2. Prepare a permanent integration/review package from the then-current working site, porting the accepted commentary modules without retaining the temporary host/time activation. Preserve the five page designs, Plan, shared controls, source checks and fast reporting.
+3. Only after factual/wording acceptance, progress the separately guarded ChatGPT layer and broader page/period coverage, with independent tests and a concrete release decision.
+4. Complete a real nonmember-access check when an authorized test account is identified. Keep the separate November display amendment, ongoing cash/customer coverage and provider/feed workstreams at their existing recorded status; none was changed by this check.
+
+Finished within the owner's one-hour window. No owner action or further approval is needed for this completed batch.
+
 ## 30 November — Cash data connection and private preview prepared; independent tests accepted
 
 Final clean LOCAL source **637fb888159cce57e6ecc67d922bf1f30bc1dad8** is prepared on the freshly verified live website baseline **f34bb12982b7089d42e56f88a8b22cf1dd00c25a**. Three lanes completed the read-only adapter, separate local private preview and independent testing. Code has not been uploaded or deployed. The five normal pages, Plan, shared controls and existing financial calculations remain unchanged.

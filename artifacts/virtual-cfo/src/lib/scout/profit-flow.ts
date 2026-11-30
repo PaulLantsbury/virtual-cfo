@@ -1,3 +1,4 @@
+import {dateOwnerBriefing} from '../ownerBriefingPeriod.ts';
 /** Compact overview flow and factual comparison, reusing the Profit Engine guard.
  * Stored money is pence; contribution is an intermediate subtotal, not another use. */
 import {sankeyFlows,type ProfitTotals} from '../newProfitPreview.ts';
@@ -48,7 +49,7 @@ function build(current:ScoutProfitValues|null,previous:ScoutProfitValues|null,op
   headline=pp===null?'Compare contribution and profit with the earlier period.':pp>0?`Profit margin is higher vs ${label}.`:pp<0?`Profit margin is lower vs ${label}.`:`Profit margin is unchanged vs ${label}.`;
   commentary=`Marketing contribution changed by ${signed(comparison.contribution.delta,perOrder)}${unit} and EBITDA by ${signed(comparison.ebitda.delta,perOrder)}${unit} vs ${label} (${comparison.from}–${comparison.to}). ${marginText}${pp===null?'':` This compares with ${previousMargin!.toFixed(2)}%, a ${pp>0?'+':pp<0?'−':''}${Math.abs(pp).toFixed(2)} percentage-point change.`} These are arithmetic movements, not proof of cause or cash generated.`;
  }
- return {state:flows.state,reason:flows.state==='unavailable'?flows.reason:null,flows,totals:c,rows,comparison,commentary,headline,perOrder,scope:c?options.currentScope:null};
+ return {state:flows.state,reason:flows.state==='unavailable'?flows.reason:null,flows,totals:c,rows,comparison,commentary:dateOwnerBriefing(commentary,{period:c?options.currentScope:null,comparisonPeriod:p?options.previousScope:null}),headline,perOrder,scope:c?options.currentScope:null};
 }
 function reviewedPeriod(month:ReviewedMonth|null):{totals:ScoutProfitValues;scope:ScoutProfitScope}|null{
  if(!month)return null;

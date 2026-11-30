@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {financialOwnerBriefing,acquisitionOwnerBriefing,conversionOwnerBriefing,retentionOwnerBriefing,cashOwnerBriefing,planOwnerBriefing} from './ownerBriefing.ts';
+import {financialOwnerBriefing as financialBriefing,acquisitionOwnerBriefing as acquisitionBriefing,conversionOwnerBriefing as conversionBriefing,retentionOwnerBriefing as retentionBriefing,cashOwnerBriefing as cashBriefing,planOwnerBriefing as planBriefing} from './ownerBriefing.ts';
+const oct={from:'2026-10-01',to:'2026-10-31'},sep={from:'2026-09-01',to:'2026-09-30'};
+const financialOwnerBriefing=(f:any)=>financialBriefing({period:oct,comparisonPeriod:sep,...f});
+const acquisitionOwnerBriefing=(f:any)=>acquisitionBriefing({period:oct,comparisonPeriod:sep,...f});
+const conversionOwnerBriefing=(f:any)=>conversionBriefing({period:oct,comparisonPeriod:sep,...f});
+const retentionOwnerBriefing=(f:any)=>retentionBriefing({period:oct,comparisonPeriod:sep,...f});
+const cashOwnerBriefing=(f:any)=>cashBriefing({period:{from:'2026-01-01',to:'2026-01-31'},...f});
+const planOwnerBriefing=(f:any)=>planBriefing({period:{from:'2027-01-01',to:new Date(Date.UTC(2027,f.months,0)).toISOString().slice(0,10)},baselinePeriod:oct,...f});
+
 
 test('October profit and operating cash stay different and produce a bounded next check',()=>{
  const text=financialOwnerBriefing({sales:6480000,operatingProfit:1039205,ebitda:1059205,operatingCash:-2229026});

@@ -25,7 +25,7 @@ export function NewProfitLive({showSample,renderSankey,renderWaterfall}:{showSam
  const compareGet=(key:ProfitKey)=>compared[key]===null?null:perOrder?(compared.orders!==null&&compared.orders>0?compared[key]!/compared.orders:null):compared[key];
  const bridge=newProfitLiveBridge(h.month,compareAllowed?comparison.month:null,perOrder);
  const ratios=newProfitMonthRatios(h.month),priorRatios=newProfitMonthRatios(compareAllowed?comparison.month:null);
- const ownerBriefing=financialOwnerBriefing({sales:linked.sales,operatingProfit:linked.operatingProfit,ebitda:linked.ebitda,previousSales:compared.sales,previousOperatingProfit:compared.operatingProfit,previousEbitda:compared.ebitda});
+ const ownerBriefing=financialOwnerBriefing({period:h.month?h.selection.period:h.requestedRange,comparisonPeriod:compareAllowed?comparison.selection.period:null,sales:linked.sales,operatingProfit:linked.operatingProfit,ebitda:linked.ebitda,previousSales:compared.sales,previousOperatingProfit:compared.operatingProfit,previousEbitda:compared.ebitda});
  const pct=(v:number|null,loading=false)=>v===null?loading?'Loading…':'—':`${(v*100).toFixed(1)}%`;
  const aov=h.month&&h.month.originalOrders>0&&Number.isSafeInteger(h.month.originalProductSales)?h.month.originalProductSales/h.month.originalOrders:null;
  const openBreakdown=()=>{const node=document.getElementById('np-profit-breakdown');if(node instanceof HTMLDetailsElement){node.open=true;node.scrollIntoView({block:'start',behavior:'smooth'});}};

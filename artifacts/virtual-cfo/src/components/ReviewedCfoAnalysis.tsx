@@ -1,3 +1,4 @@
+import {ownerPeriodLabel} from '@/lib/ownerBriefingPeriod';
 import type {useReviewedHistory} from '@/lib/useReviewedHistory';
 import {useReviewedCfoAnalysis} from '@/lib/useReviewedCfoAnalysis';
 import {ReviewedCfoBriefing} from './ReviewedCfoBriefing';
@@ -6,7 +7,7 @@ const monthName=(s:string)=>new Intl.DateTimeFormat('en-GB',{month:'long',year:'
 export function ReviewedCfoAnalysis({history}:{history:ReturnType<typeof useReviewedHistory>}){
  const checked=useReviewedCfoAnalysis(history),view=checked.view;
  if(!history.month)return null;
- if(!view)return <><ReviewedCfoBriefing month={history.month}/><p role="status">{checked.status==='loading'?'Checking the immediately preceding month for a profit comparison…':'The immediately preceding month comparison is unavailable. The checked current-month briefing remains separate.'}</p>{checked.status!=='loading'&&<button onClick={checked.retry}>Retry checked comparison</button>}</>;
+ if(!view)return <><ReviewedCfoBriefing month={history.month}/><p role="status">{checked.status==='loading'?'Checking the immediately preceding month for a profit comparison…':`The immediately preceding month comparison is unavailable. The checked briefing for ${ownerPeriodLabel(history.month.selection.period)} remains separate.`}</p>{checked.status!=='loading'&&<button onClick={checked.retry}>Retry checked comparison</button>}</>;
  const result=view.facts.find(f=>f.key==='operatingProfit')!,focus=view.bridge.find(f=>f.key===view.focus);
  return <section className="sv-checked-briefing" aria-label="Checked financial comparison"><h5>Checked financial comparison</h5>
  <p>After costs and overheads, operating profit {result.changePence===0?'was unchanged at '+money(result.currentPence):(result.changePence>0?'increased':'decreased')+' by '+money(Math.abs(result.changePence))+' to '+money(result.currentPence)} in {monthName(view.current.selection.period.from)}.</p>

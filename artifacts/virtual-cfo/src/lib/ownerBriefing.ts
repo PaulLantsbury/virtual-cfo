@@ -1,3 +1,4 @@
+import {dateOwnerBriefing,ownerPeriodLabel,type OwnerPeriodContext} from './ownerBriefingPeriod.ts';
 /** Owner-facing wording from already checked page inputs, never a source reader.
  * Amounts are pence. Missing facts stay missing; this does not create AI advice. */
 type Value = number | null | undefined;
@@ -9,7 +10,7 @@ const movement = (n: number) => n === 0 ? 'unchanged' : `${money(Math.abs(n))} $
 const sample = (text: string, fictional?: boolean) => fictional ? `Fictional example: ${text}` : text;
 
 export type OwnerFinancialFacts = {sales:Value; operatingProfit?:Value; ebitda?:Value; previousSales?:Value; previousOperatingProfit?:Value; previousEbitda?:Value; operatingCash?:Value; sample?:boolean};
-export function financialOwnerBriefing(f: OwnerFinancialFacts): string {
+function financialOwnerBriefingCore(f: OwnerFinancialFacts): string {
  const profit=valid(f.operatingProfit)?f.operatingProfit:f.ebitda;
  const operating=valid(f.operatingProfit);
  if(!valid(f.sales)&&!valid(profit))return 'The selected financial figures are not available yet, so there is no reliable result to explain. Choose a period with checked records, or review the missing evidence. No example figures have been used to fill the gap.';
@@ -21,7 +22,7 @@ export function financialOwnerBriefing(f: OwnerFinancialFacts): string {
  return sample(first+comparison+next,f.sample);
 }
 
-export function acquisitionOwnerBriefing(f:{cac:Value;firstOrderContribution:Value;advertising?:Value;contribution?:Value;sample?:boolean}):string{
+function acquisitionOwnerBriefingCore(f:{cac:Value;firstOrderContribution:Value;advertising?:Value;contribution?:Value;sample?:boolean}):string{
  if(valid(f.cac)&&valid(f.firstOrderContribution)){
   const first=f.firstOrderContribution<0?`First-order costs exceeded revenue by ${money(-f.firstOrderContribution)} before acquisition and overheads`:`A paid customer's first order left ${money(f.firstOrderContribution)} before acquisition costs and overheads`;
   const gap=f.firstOrderContribution-f.cac;
@@ -32,7 +33,7 @@ export function acquisitionOwnerBriefing(f:{cac:Value;firstOrderContribution:Val
  return 'The matching advertising and customer records are not available for this period, so we cannot yet say whether winning customers paid off. Check the missing customer and cost evidence first. No acquisition result is inferred from sales alone.';
 }
 
-export function conversionOwnerBriefing(f:{sessions:Value;purchasingSessions:Value;aov:Value;sample?:boolean}):string{
+function conversionOwnerBriefingCore(f:{sessions:Value;purchasingSessions:Value;aov:Value;sample?:boolean}):string{
  const visits=valid(f.sessions)&&Number.isSafeInteger(f.sessions)&&f.sessions>=0?f.sessions:null;
  const purchases=valid(f.purchasingSessions)&&Number.isSafeInteger(f.purchasingSessions)&&f.purchasingSessions>=0&&visits!==null&&f.purchasingSessions<=visits?f.purchasingSessions:null;
  if(visits===null||purchases===null)return 'The matching website-visit records are missing, so order totals alone cannot tell us how well visits turned into purchases. Focus on completing the visit and purchasing-session evidence before diagnosing the website. No conversion rate has been guessed.';
@@ -40,21 +41,33 @@ export function conversionOwnerBriefing(f:{sessions:Value;purchasingSessions:Val
  return sample(`Of ${count(visits)} website visits, ${count(purchases)} included a purchase${rate}.${valid(f.aov)?` Average product order value before later refunds was ${money(f.aov)}.`:''} A larger basket or higher purchase rate does not by itself show more profit; focus on where visits drop out and check order costs before choosing a website change.`,f.sample);
 }
 
-export function retentionOwnerBriefing(f:{firstSales:Value;repeatSales:Value;sample?:boolean}):string{
+function retentionOwnerBriefingCore(f:{firstSales:Value;repeatSales:Value;sample?:boolean}):string{
  if(!valid(f.firstSales)||!valid(f.repeatSales))return 'The matching new and repeat-customer records are not available, so total sales cannot tell us whether people are coming back. Focus on completing that split and keeping unidentified purchases separate. No repeat-customer result is inferred from the total.';
  return sample(`Identified first-customer orders brought ${money(f.firstSales)} in product sales after refunds, while identified repeat orders brought ${money(f.repeatSales)}. This describes purchases in this period, not the chance that a customer will buy again; guest and unidentified sales remain separate. Focus on both sides of that mix and compare customers observed for the same length of time before judging repeat performance.`,f.sample);
 }
 
-export function cashOwnerBriefing(f:{operatingCash:Value;closingBank:Value;operatingProfit?:Value;asAt:string;sample?:boolean}):string{
+function cashOwnerBriefingCore(f:{operatingCash:Value;closingBank:Value;operatingProfit?:Value;asAt:string;sample?:boolean}):string{
  if(!valid(f.operatingCash)||!valid(f.closingBank))return 'The separate cash records are not available yet, so profit cannot tell us what happened to cash. Focus on the missing bank balances and cash movements for the selected period. No profit figure has been substituted for cash.';
- const cash=f.operatingCash<0?`Day-to-day trading used ${money(-f.operatingCash)} of cash`:f.operatingCash>0?`Day-to-day trading generated ${money(f.operatingCash)} of cash`:'Day-to-day trading neither generated nor used cash';
+ const cash=f.operatingCash<0?`Day-to-day trading used ${money(-f.operatingCash)} of cash`:f.operatingCash>0?`Day-to-day trading generated ${money(f.operatingCash)} of cash`:'Day-to-day trading neither generated nor used net cash';
  const profit=valid(f.operatingProfit)?`Operating profit before interest and tax was ${money(f.operatingProfit)}, while ${cash[0].toLowerCase()+cash.slice(1)}.`:`${cash}.`;
  const dated=/^\d{4}-\d{2}-\d{2}$/.test(f.asAt)&&Number.isFinite(Date.parse(f.asAt+'T12:00:00Z'))&&new Date(f.asAt+'T12:00:00Z').toISOString().slice(0,10)===f.asAt?new Date(f.asAt+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'the selected period end';
  return sample(`${profit} The bank balance was ${money(f.closingBank)} at ${dated}; it is not today's balance or spending headroom. Focus on the stock, customer-payment and supplier-payment movements behind the cash result before committing more cash.`,f.sample);
 }
 
-export function planOwnerBriefing(f:{baseline:Value;planned:Value;delta:Value;months:number;hasChanges:boolean}):string{
+function planOwnerBriefingCore(f:{baseline:Value;planned:Value;delta:Value;months:number;hasChanges:boolean}):string{
  if(![3,6,12].includes(f.months)||!valid(f.baseline)||!valid(f.planned)||!valid(f.delta)||Math.abs(f.planned-f.baseline-f.delta)>0.01)return 'The plan cannot be calculated from these inputs yet. Check the starting records and the highlighted assumptions before comparing changes. No previous result is retained as a forecast.';
  if(!f.hasChanges)return `No improvement has been selected yet. Under the entered assumptions, the starting path shows ${money(f.baseline)} profit before depreciation, amortisation, interest and tax (EBITDA) over ${f.months} months; this is a what-if calculation, not a forecast. Focus on one change you can test and include its costs and cash needs before relying on the result.`;
  return `Under your entered assumptions, the plan shows ${money(f.planned)} profit before depreciation, amortisation, interest and tax (EBITDA) over ${f.months} months, compared with ${money(f.baseline)} before the selected improvements. That is ${movement(f.delta)} and depends on the assumptions holding, not a promised saving or cash return. Focus on one change you can test, including its costs and cash needs.`;
 }
+
+export function financialOwnerBriefing(f:Parameters<typeof financialOwnerBriefingCore>[0]&OwnerPeriodContext):string{const compared=!!ownerPeriodLabel(f.comparisonPeriod),checked=compared?f:{...f,previousSales:null,previousOperatingProfit:null,previousEbitda:null};return dateOwnerBriefing(financialOwnerBriefingCore(checked),f,false);}
+
+export function acquisitionOwnerBriefing(f:Parameters<typeof acquisitionOwnerBriefingCore>[0]&OwnerPeriodContext):string{return dateOwnerBriefing(acquisitionOwnerBriefingCore(f),f,false);}
+
+export function conversionOwnerBriefing(f:Parameters<typeof conversionOwnerBriefingCore>[0]&OwnerPeriodContext):string{return dateOwnerBriefing(conversionOwnerBriefingCore(f),f,false);}
+
+export function retentionOwnerBriefing(f:Parameters<typeof retentionOwnerBriefingCore>[0]&OwnerPeriodContext):string{return dateOwnerBriefing(retentionOwnerBriefingCore(f),f,false);}
+
+export function cashOwnerBriefing(f:Parameters<typeof cashOwnerBriefingCore>[0]&OwnerPeriodContext):string{const checked=ownerPeriodLabel(f.period)&&f.asAt===f.period?.to?f:{...f,closingBank:null};return dateOwnerBriefing(cashOwnerBriefingCore(checked),f,false);}
+
+export function planOwnerBriefing(f:Parameters<typeof planOwnerBriefingCore>[0]&OwnerPeriodContext):string{return dateOwnerBriefing(planOwnerBriefingCore(f),f,true);}

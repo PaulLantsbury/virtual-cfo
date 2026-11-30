@@ -1,3 +1,19 @@
+## 30 November — November data committed and independently accepted; website step pending browser access
+
+The owner approved both exact packages. **Source 95f09d57977ca5620b320d8ae1e44677e729455b is published** on codex/observed-supplement-ui-20261130. The exact private storage/read-only reporting installation and **one** finite November sidecar publication succeeded. Do not repeat that publication.
+
+Independent hosted read-back passes: exactly one whole-body-equal reviewed snapshot, **29 observed days**, original generation 1/history through 29 November, **97,092-event anchored prefix**, accepted October cash opening, unchanged original 48 summaries/prepared 24 months/current marker, existing enabled finite financial programme. Restricted reporting SELECT is membership-limited; all eight browser/feed principals remain denied. Native protection/trigger expectations match. A separate actual catalogue check confirms the existing prepared protection digest is still **9bb6…** exactly; the only new ordinary inventory relation is fully denied to the feed. No feed configuration or financial records were changed.
+
+**Website remains on the working f34bb12982b7089d42e56f88a8b22cf1dd00c25a release.** Neither new display switch has been saved and no new website deployment has been attempted. The tab connection stopped responding; direct Chrome control is available but was interrupted by other browser activity. The coordinator requested a short clear browser window rather than risking the user's unrelated work. Data publication is confirmed, not uncertain; the remaining blocker is browser/settings/hosted verification.
+
+Remaining approved order, before **17:00 London today**: save only the two reviewed observed-reporting switches, deploy exact 95f09d5, verify signed-in November Scout/Cash/Growth plus five-page October regression/shared controls/access/speed, restore the prior website and disable only the new switches if checks fail. Preserve accepted immutable data. Existing approval covers this unchanged continuation; no new source, data replay or expanded scope is allowed.
+
+The separate private AI trial approval is recorded but **unused**: exact source/helper zero-request preflight passed, no key was read, no request was made and the exclusive result receipt remains absent. Current account-sharing readiness still needs its browser check, then the owner can run the prepared approved command and enter the existing key in the hidden local prompt. Do not reuse old consumed trial approvals or launch beyond today's expiry. The website's deterministic briefing remains unchanged.
+
+The finite observation coverage and all limitations in the reviewed package below remain: this does not install ongoing cash/customer new-day enrichment, extend beyond 29 November, invent complete-month costs or mature economics, or compose mixed October–November observations. Ongoing enrichment is the next separately scoped prototype priority. First genuine financial append/refresh, cold/background load and live nonmember checks remain outstanding.
+
+---
+
 ## 30 November — cash/customer and private AI packages independently reviewed; decisions pending
 
 **No new hosted changes have been applied in this batch.** Working website f34bb12982b7089d42e56f88a8b22cf1dd00c25a and the resumed finite financial feed remain intact. Three parallel lanes completed data implementation, AI evaluation preparation and independent testing. The first genuine next financial append-plus-refresh still awaits overnight verification.

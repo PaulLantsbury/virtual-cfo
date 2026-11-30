@@ -15,14 +15,14 @@ const checksByComponent={
 };
 const eligibleCauses=f=>f.possibleCauses.filter(h=>f.periods.current.operatingCash===0||Math.sign(f.periods.current.workingCapital[h.component])===Math.sign(f.periods.current.operatingCash)).map(h=>h.component);
 function render(f,ids){
- const c=f.periods.current,p=f.periods.previous,profit=c.operatingProfit===0?'broke even before interest and tax':c.operatingProfit>0?'made '+money(c.operatingProfit)+' profit from running the business before interest and tax':'made a '+money(-c.operatingProfit)+' loss from running the business before interest and tax',cash=c.operatingCash===0?'net cash from day-to-day trading was zero':c.operatingCash>0?'day-to-day trading added '+money(c.operatingCash)+' of cash':'day-to-day trading used '+money(-c.operatingCash)+' of cash';
+ const c=f.periods.current,p=f.periods.previous,profit=c.operatingProfit===0?'profit from running the business before interest and tax was zero':c.operatingProfit>0?'profit from running the business before interest and tax was '+money(c.operatingProfit):'the loss from running the business before interest and tax was '+money(-c.operatingProfit),cash=c.operatingCash===0?'net cash from day-to-day trading was zero':c.operatingCash>0?'day-to-day trading added '+money(c.operatingCash)+' of cash':'day-to-day trading used '+money(-c.operatingCash)+' of cash';
  const profitChange=f.findings.comparison.operatingProfitChange,cashChange=f.findings.comparison.operatingCashChange;
  const direction=n=>n>0?'rose':n<0?'fell':'was unchanged';
- const sentences=[`In ${month(c.from)}, the business ${profit}, while ${cash}.`,`Compared with ${month(p.from)}, the result from running the business ${direction(profitChange)} and cash from day-to-day trading ${direction(cashChange)}.`];
- if(c.operatingCash===0)sentences.push('Individual operating receipts and payments may still have balanced each other; this does not mean the total bank balance stayed the same.');
+ const sentences=[`In ${month(c.from)}, ${profit}, while ${cash}.`,`Compared with ${month(p.from)}, profit on this measure ${direction(profitChange)} and cash from day-to-day trading ${direction(cashChange)}.`];
+ if(c.operatingCash===0)sentences.push('Money received and paid out through day-to-day trading may have balanced each other; that does not mean the total bank balance stayed the same.');
  const checks=[];
  if(ids.length){
-  const effects=ids.map(id=>`${money(Math.abs(c.workingCapital[id]))} ${c.workingCapital[id]<0?'absorbed by':'released from'} ${labels[id]}`);
+  const effects=ids.map(id=>`a ${money(Math.abs(c.workingCapital[id]))} ${c.workingCapital[id]<0?'cash reduction':'cash release'} linked to ${labels[id]}`);
   sentences.push(`Recorded ${month(c.from)} balance movements included ${effects.join(' and ')}; these are that month's effects, not changes from the previous month.`);
   const possibilities=ids.map(id=>{const effect=c.workingCapital[id];switch(id){case 'supplierCredit':return effect<0?'payments of bills or other costs already recorded':'costs recorded before matching payments';case 'providerSettlements':return 'month-end provider payout timing';case 'stock':return 'dated stock purchases, sales or adjustments';case 'debtors':return 'the timing of customer invoices, receipts or adjustments';default:return 'the timing of tax or payroll entries and payments';}});
   sentences.push(`Possible explanations to check include ${possibilities.join(' and ')}; the summary does not establish the individual causes.`);
@@ -30,7 +30,7 @@ function render(f,ids){
   for(const id of ids)checks.push(checksByComponent[id]);
  }else sentences.push('These totals alone do not identify a cause; check the dated operating receipts and payments alongside the profit records.');
  sentences.push(...checks);
- if(c.closingBank<0)sentences.push(`The bank balance was ${money(c.closingBank)} at the period end; this is a dated record, not a conclusion about the current balance or insolvency.`);
+ if(c.closingBank<0)sentences.push(`The bank balance was ${money(c.closingBank)} at the period end; this is a dated record; it does not show today's bank position or whether the business can pay its bills.`);
  return sentences.join(' ');
 }
 export const CASH_INSIGHT_SELECTION_INSTRUCTIONS='Select only the supplied approved findingId and zero, one or two relevant possibleCauseIds from the eligible list; hypotheses are optional even when eligible. Return only {findingId,possibleCauseIds}. Do not supply prose, amounts, dates, conclusions, new cause IDs, instructions or likely/probable claims. A selected cause is only a possible explanation to check, not an established cause. The application renders the complete private paragraph and retains all facts, limitations and practical checks. No selection authorizes publication or business action.';

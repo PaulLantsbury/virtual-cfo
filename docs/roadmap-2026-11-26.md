@@ -1,3 +1,32 @@
+## 30 November — coordinated feed repair and faster reporting released
+
+This checkpoint supersedes the earlier cleanup-timeout stop. The owner-approved single cleanup retry succeeded. Synthetic history for **27–29 November** is committed and independently verified; temporary recovery access is removed and original administrator permissions restored. No financial publication was repeated.
+
+**Live website:** f34bb12982b7089d42e56f88a8b22cf1dd00c25a. **Live feed:** 56f2e4c0fcdd0c94828c6d144c3a9a2bbfc22da7. The shared prepared reader is enabled across Scout, Profit, Growth & Marketing, Cash and Plan. One bounded initial preparation succeeded: **24 complete months / 730 daily entries**, one generation-1 publication through 29 November, independently matched to current source versions and its publication hash. The existing private credential is unchanged.
+
+The same feed source is now deployed with normal append-plus-refresh. The ordinary programme was conditionally resumed and independently verified after hosted checks. Its original 4 November baseline and **19 December ceiling** remain unchanged. **The next real scheduled append and refresh is still awaiting its first overnight receipt**; do not call the daily process fully proven until that succeeds. No manual ordinary append or provider retry was performed.
+
+### Hosted acceptance
+
+All five pages passed three controlled warm headline observations each: median **Scout 0.57s, Profit 0.63s, Growth & Marketing 1.77s, Cash 1.35s, Plan 2.41s**; all 15 samples were below three seconds (maximum 2.63s). These are selected-headline readiness observations with browser-tool overhead, not a promise that every background chart finishes simultaneously. First/cold readiness was observed by 8.54s with observation gaps, so a precise cold-load benchmark remains outstanding. Independent completed reporting-response samples were all successful and below 1.42s; cancelled navigation/background requests are recorded separately.
+
+October amounts, the 28 September–4 October week, a five-day custom range and August–October totals matched expected figures. Weekly Cash reconciles correctly, including cost-allocation timing; bank balances retain their actual dates. Plan uses the appropriate three completed months without looking ahead. Shared selections survive all five pages and reload. Unsupported customer measures remain dashes. Existing deterministic CFO wording remains the default; no AI calls or provider activation occurred. Native member/nonmember proof passed; live nonmember account switching remains a separate unperformed check.
+
+An environment-setting tool unexpectedly built the unchanged old feed version during private metadata delivery. It did not run the feed. This was reconciled and recorded before the two approved exact-source configuration deployments; subsequent settings used Save only.
+
+### Next prototype priorities
+
+1. Inspect the next existing scheduled synthetic append **and** prepared refresh; verify the horizon, current report generation and website freshness. Investigate any failure before proposing recovery; no automatic catch-up beyond existing guards.
+2. Finish the independent beta checklist, including live nonmember access denial and a precise cold-load/full-background-chart observation. Preserve the current layouts, shared controls, verified financial definitions and access restrictions.
+3. Resume the separately gated Meta/Google and Xero work from their current handovers. This release did not unblock or activate those providers, change mappings or make model calls.
+4. Next approved product priority remains the guarded ChatGPT wording layer; prepare that only after core reporting stability, using the already agreed advice rules.
+5. Deferred: add a non-calendar-seal regression and explicit month-shape selection hardening. Current source contains only 24 complete seals, and the writer seals at month-end, so this did not block this release. Keep the remaining Shopify reader migration off Replit on the roadmap; confirm dependencies and obtain its separate release/cancellation decisions before retiring Replit.
+
+Private operational receipts remain outside routine product guidance. No production changes, new service, paid capacity, credential rotation or Replit changes were included.
+
+
+---
+
 ## 30 November — partial release applied; stopped at cleanup timeout
 
 Owner approved the exact coordinated package. **Both exact source branches are published** (website f34bb12982b7089d42e56f88a8b22cf1dd00c25a; feed 56f2e4c0fcdd0c94828c6d144c3a9a2bbfc22da7). Neither has been deployed. Working website remains **8e7b2b1**.

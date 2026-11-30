@@ -10,10 +10,10 @@ const hex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
 const keys=(value,list)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).sort().join()===list.slice().sort().join();
 function replacement(source,old,next){ensure(source.split(old).length===2,'Exact audited gap derivation marker required');return source.replace(old,next);}
 export function validateGapApproval(approval){
- ensure(keys(approval,['storeId','initialThrough','firstDay','lastDay','expiresAt','reviewRef','days']),'Exact gap approval fields required');
+ ensure(keys(approval,['storeId','programmeInitialThrough','initialThrough','firstDay','lastDay','expiresAt','reviewRef','days']),'Exact gap approval fields required');
  ensure(approval.storeId===identity.storeId,'Fixed isolated synthetic company required');
- for(const key of ['initialThrough','firstDay','lastDay'])date(approval[key]);
- ensure(approval.initialThrough>='2024-11-01'&&approval.firstDay===addDays(approval.initialThrough,1)&&approval.lastDay>=approval.firstDay,'Fixed contiguous gap range required');
+ for(const key of ['programmeInitialThrough','initialThrough','firstDay','lastDay'])date(approval[key]);
+ ensure(approval.programmeInitialThrough>='2024-11-01'&&approval.initialThrough>=approval.programmeInitialThrough&&approval.firstDay===addDays(approval.initialThrough,1)&&approval.lastDay>=approval.firstDay,'Fixed contiguous gap range required');
  ensure(typeof approval.expiresAt==='string'&&Number.isFinite(Date.parse(approval.expiresAt))&&new Date(approval.expiresAt).toISOString()===approval.expiresAt,'Exact finite expiry required');
  ensure(typeof approval.reviewRef==='string'&&/^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,199}$/.test(approval.reviewRef),'Bounded private review reference required');
  ensure(Array.isArray(approval.days)&&approval.days.length>0&&approval.days.length<=31,'One to 31 explicitly reviewed days required');
@@ -43,8 +43,8 @@ CREATE ROLE daily_gap_invoker NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS NOCREATE
 CREATE SCHEMA finance_daily_gap_v1;
 REVOKE ALL ON SCHEMA finance_daily_gap_v1 FROM PUBLIC;
 GRANT USAGE ON SCHEMA finance_daily_gap_v1 TO daily_capability_owner,daily_gap_invoker;
-CREATE TABLE finance_daily_gap_v1.approval(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),store_id uuid NOT NULL,initial_through date NOT NULL,first_day date NOT NULL,last_day date NOT NULL,expires_at timestamptz NOT NULL,review_ref text NOT NULL,days jsonb NOT NULL,enabled boolean NOT NULL DEFAULT false,CHECK(first_day=initial_through+1 AND last_day>=first_day AND last_day-first_day<31));
-INSERT INTO finance_daily_gap_v1.approval VALUES(true,${lit(a.storeId)}::uuid,${lit(a.initialThrough)}::date,${lit(a.firstDay)}::date,${lit(a.lastDay)}::date,${lit(a.expiresAt)}::timestamptz,${lit(a.reviewRef)},${lit(JSON.stringify(a.days))}::jsonb,false);
+CREATE TABLE finance_daily_gap_v1.approval(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),store_id uuid NOT NULL,programme_initial_through date NOT NULL,initial_through date NOT NULL,first_day date NOT NULL,last_day date NOT NULL,expires_at timestamptz NOT NULL,review_ref text NOT NULL,days jsonb NOT NULL,enabled boolean NOT NULL DEFAULT false,CHECK(initial_through>=programme_initial_through AND first_day=initial_through+1 AND last_day>=first_day AND last_day-first_day<31));
+INSERT INTO finance_daily_gap_v1.approval VALUES(true,${lit(a.storeId)}::uuid,${lit(a.programmeInitialThrough)}::date,${lit(a.initialThrough)}::date,${lit(a.firstDay)}::date,${lit(a.lastDay)}::date,${lit(a.expiresAt)}::timestamptz,${lit(a.reviewRef)},${lit(JSON.stringify(a.days))}::jsonb,false);
 ALTER TABLE finance_daily_gap_v1.approval ENABLE ROW LEVEL SECURITY;
 CREATE POLICY gap_owner_read ON finance_daily_gap_v1.approval FOR SELECT TO daily_capability_owner USING(true);
 GRANT SELECT ON finance_daily_gap_v1.approval TO daily_capability_owner;
@@ -58,7 +58,7 @@ DECLARE a finance_daily_gap_v1.approval%ROWTYPE;p finance_daily_v1.programme%ROW
  SELECT * INTO STRICT a FROM finance_daily_gap_v1.approval WHERE singleton;
  SELECT * INTO STRICT p FROM finance_daily_v1.programme WHERE singleton;
  clock=pg_catalog.clock_timestamp();
- IF current_setting('transaction_isolation')<>'serializable' OR NOT a.enabled OR clock>=a.expires_at OR a.last_day>=(clock AT TIME ZONE 'Europe/London')::date OR requested_day<a.first_day OR requested_day>a.last_day OR expected_through<>requested_day-1 OR a.store_id<>p.store_id OR a.initial_through<>p.initial_through OR a.last_day>p.ceiling OR p.enabled THEN RAISE EXCEPTION 'Explicit completed unexpired gap approval required; ordinary programme stays disabled';END IF;
+ IF current_setting('transaction_isolation')<>'serializable' OR NOT a.enabled OR clock>=a.expires_at OR a.last_day>=(clock AT TIME ZONE 'Europe/London')::date OR requested_day<a.first_day OR requested_day>a.last_day OR expected_through<>requested_day-1 OR a.store_id<>p.store_id OR a.programme_initial_through<>p.initial_through OR a.initial_through<a.programme_initial_through OR a.last_day>p.ceiling OR p.enabled THEN RAISE EXCEPTION 'Explicit completed unexpired gap approval required; ordinary programme stays disabled';END IF;
 END$$;
 ${append}
 CREATE FUNCTION finance_daily_gap_v1.publish_approved_gap() RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog SET lock_timeout='5s' AS $$
@@ -70,6 +70,7 @@ DECLARE a finance_daily_gap_v1.approval%ROWTYPE;p finance_daily_v1.programme%ROW
  PERFORM pg_advisory_xact_lock(hashtextextended('history-v2:'||p.store_id::text,0));
  SELECT t.through_day INTO STRICT through_day FROM finance_history_v2.contracts t WHERE store_id=p.store_id FOR UPDATE;
  IF through_day<>a.initial_through AND through_day<>a.last_day THEN RAISE EXCEPTION 'Gap requires exact initial horizon or full reconciled replay';END IF;
+ IF a.initial_through>a.programme_initial_through AND (finance_daily_v1.inspect_daily_receipt(a.initial_through)->>'state') IS DISTINCT FROM 'committed-reconciled' THEN RAISE EXCEPTION 'Existing reviewed financial prefix must reconcile';END IF;
  IF jsonb_typeof(a.days)<>'array' OR jsonb_array_length(a.days)<>a.last_day-a.first_day+1 THEN RAISE EXCEPTION 'Exact finite day manifest required';END IF;
  day=a.first_day;
  FOR r IN SELECT value FROM jsonb_array_elements(a.days) LOOP
@@ -103,7 +104,7 @@ COMMIT;
 BEGIN;
 SELECT pg_advisory_xact_lock(hashtextextended('synthetic-reviewed-daily-programme',0));
 DO $retire$ DECLARE d date;r jsonb;BEGIN
- IF NOT EXISTS(SELECT 1 FROM finance_daily_gap_v1.approval WHERE singleton AND store_id=${lit(a.storeId)}::uuid AND initial_through=${lit(a.initialThrough)}::date AND first_day=${lit(a.firstDay)}::date AND last_day=${lit(a.lastDay)}::date AND review_ref=${lit(a.reviewRef)} AND days=${lit(JSON.stringify(a.days))}::jsonb AND expires_at=${lit(a.expiresAt)}::timestamptz) THEN RAISE EXCEPTION 'Exact gap approval required before retirement';END IF;
+ IF NOT EXISTS(SELECT 1 FROM finance_daily_gap_v1.approval WHERE singleton AND store_id=${lit(a.storeId)}::uuid AND programme_initial_through=${lit(a.programmeInitialThrough)}::date AND initial_through=${lit(a.initialThrough)}::date AND first_day=${lit(a.firstDay)}::date AND last_day=${lit(a.lastDay)}::date AND review_ref=${lit(a.reviewRef)} AND days=${lit(JSON.stringify(a.days))}::jsonb AND expires_at=${lit(a.expiresAt)}::timestamptz) THEN RAISE EXCEPTION 'Exact gap approval required before retirement';END IF;
  IF NOT EXISTS(SELECT 1 FROM finance_history_v2.contracts WHERE store_id=${lit(a.storeId)}::uuid AND through_day>=${lit(a.lastDay)}::date) THEN RAISE EXCEPTION 'Committed gap horizon required before retirement';END IF;
  FOR d IN SELECT ${lit(a.firstDay)}::date+g FROM generate_series(0,${a.days.length-1}) g LOOP r=finance_daily_v1.inspect_daily_receipt(d);IF r->>'state' IS DISTINCT FROM 'committed-reconciled' THEN RAISE EXCEPTION 'Committed gap receipt required before retirement';END IF;END LOOP;
  IF EXISTS(SELECT 1 FROM pg_auth_members WHERE roleid=(SELECT oid FROM pg_roles WHERE rolname='daily_gap_invoker')) THEN RAISE EXCEPTION 'Revoke separately approved gap login membership before retirement';END IF;

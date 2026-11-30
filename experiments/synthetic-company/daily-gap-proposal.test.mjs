@@ -12,7 +12,7 @@ import {dailyTestPostgres,mkdtempTest} from './daily-test-runtime.mjs';
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const source=await readFile(new URL('./daily-capability.sql',import.meta.url),'utf8');
 const days=['2024-11-05','2024-11-06'];
-const basic=()=>({storeId:identity.storeId,initialThrough:'2024-11-04',firstDay:days[0],lastDay:days[1],expiresAt:new Date(Date.now()+86400000).toISOString(),reviewRef:'disposable gap review',days:days.map(day=>({day,materialSha256:'a'.repeat(64),sourceHash:'b'.repeat(64),reviewRef:'disposable material review'}))});
+const basic=()=>({storeId:identity.storeId,programmeInitialThrough:'2024-11-04',initialThrough:'2024-11-04',firstDay:days[0],lastDay:days[1],expiresAt:new Date(Date.now()+86400000).toISOString(),reviewRef:'disposable gap review',days:days.map(day=>({day,materialSha256:'a'.repeat(64),sourceHash:'b'.repeat(64),reviewRef:'disposable material review'}))});
 test('gap generator pins original bytes and makes only explicit private authority',()=>{
  assert.equal(hash(source),GAP_CAPABILITY_SOURCE_SHA256);const p=prepareDailyGapProposal({capabilitySql:source,approval:basic()});
  assert.equal(p.status,'private-fixed-gap-proposal-only');assert.equal(p.remoteApplied,false);assert.equal(p.activationAllowed,false);
@@ -21,7 +21,7 @@ test('gap generator pins original bytes and makes only explicit private authorit
  assert.match(p.sql,/review_ref/);assert.match(p.sql,/materialSha256/);assert.match(p.sql,/false\);/);
  assert.match(p.retirementSql,/DROP SCHEMA finance_daily_gap_v1 RESTRICT/);assert.ok(!p.retirementSql.includes('CASCADE'));assert.ok(!p.retirementSql.includes('DROP SCHEMA finance_daily_v1'));
  assert.throws(()=>prepareDailyGapProposal({capabilitySql:source+'\n',approval:basic()}),/pinned/);
- for(const edit of [a=>a.storeId='10000000-0000-4000-8000-000000000099',a=>a.firstDay='2024-11-06',a=>a.days.reverse(),a=>a.days[0].materialSha256='bad',a=>a.extra=true,a=>a.expiresAt='forever']){const a=basic();edit(a);assert.throws(()=>validateGapApproval(a));}
+ for(const edit of [a=>a.storeId='10000000-0000-4000-8000-000000000099',a=>a.firstDay='2024-11-06',a=>a.days.reverse(),a=>a.days[0].materialSha256='bad',a=>a.programmeInitialThrough='2024-11-05',a=>a.extra=true,a=>a.expiresAt='forever']){const a=basic();edit(a);assert.throws(()=>validateGapApproval(a));}
 });
 test('fixed two-day gap uses actual restricted PostgreSQL logins and real clock',{timeout:120000},async t=>{
  const {bin,share}=dailyTestPostgres(),dir=await mkdtempTest('gap-pg-'),clients=[];let started=false;
@@ -87,4 +87,13 @@ test('fixed two-day gap uses actual restricted PostgreSQL logins and real clock'
   await t.test('external retirement dependency refuses atomically without cascading deletion',async()=>{const accepted=await financialFingerprint();await admin.query('REVOKE daily_gap_invoker FROM gap_test_login');await caller.end();await admin.query('CREATE VIEW public.gap_external_dependency AS SELECT * FROM finance_daily_gap_v1.approval');await assert.rejects(admin.query(p.retirementSql),/depend/);await admin.query('ROLLBACK');assert.equal(await financialFingerprint(),accepted);assert.equal((await observer.query("SELECT to_regclass('public.gap_external_dependency') IS NOT NULL kept,to_regprocedure('finance_daily_gap_v1.publish_approved_gap()') IS NOT NULL restored")).rows[0].kept,true);assert.equal((await observer.query("SELECT to_regprocedure('finance_daily_gap_v1.publish_approved_gap()') IS NOT NULL restored")).rows[0].restored,true);await admin.query('DROP VIEW public.gap_external_dependency RESTRICT');});
   await t.test('temporary authority retirement retains financial and publication receipts',async()=>{const accepted=await financialFingerprint();await admin.query(p.retirementSql);assert.equal(await financialFingerprint(),accepted);assert.equal((await observer.query("SELECT to_regnamespace('finance_daily_gap_v1') IS NULL gone")).rows[0].gone,true);assert.equal((await admin.query("SELECT pg_get_functiondef('finance_daily_v1.append_completed_day(date,date)'::regprocedure) d")).rows[0].d,ordinaryBefore);});
  }finally{await Promise.allSettled(clients.map(c=>c.end()));if(started)execFileSync(bin+'pg_ctl',['-D',dir+'/data','-m','fast','-w','stop'],{stdio:'pipe'});}
+});
+
+test('later finite bridge preserves independent programme baseline and reconciles earlier prefix',()=>{
+ const a=basic();a.programmeInitialThrough='2024-11-01';const p=prepareDailyGapProposal({capabilitySql:source,approval:a});
+ assert.equal(p.approval.initialThrough,'2024-11-04');assert.equal(p.approval.programmeInitialThrough,'2024-11-01');
+ assert.match(p.sql,/a.programme_initial_through<>p.initial_through/);
+ assert.match(p.sql,/inspect_daily_receipt\(a.initial_through\)/);
+ assert.match(p.retirementSql,/programme_initial_through='2024-11-01'::date/);
+ assert.ok(!p.sql.includes('UPDATE finance_daily_v1.programme'));
 });

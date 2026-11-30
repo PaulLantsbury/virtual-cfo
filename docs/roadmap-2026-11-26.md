@@ -1,3 +1,21 @@
+## 30 November — partial release applied; stopped at cleanup timeout
+
+Owner approved the exact coordinated package. **Both exact source branches are published** (website f34bb12982b7089d42e56f88a8b22cf1dd00c25a; feed 56f2e4c0fcdd0c94828c6d144c3a9a2bbfc22da7). Neither has been deployed. Working website remains **8e7b2b1**.
+
+**Financial recovery completed:** exact phases 01–03 succeeded. Ordinary programme is paused. One guarded financial publication committed **27, 28 and 29 November**, advancing synthetic history through **29 November**. Three run/publication receipt pairs are present; independent bounded raw checks confirm exact reviewed source rows and counts for all five source families, plus coverage/seals/material hashes. Original contract base remains exact. Do not repeat phase 01 or 02.
+
+**Cleanup stopped:** phase 04 retirement request returned an MCP timeout. Read-back shows the temporary recovery namespace and non-login role still present with only its exact ADMIN-only creator edge; original three management edges/permissions are restored, and no other active database query was observed. No cleanup commit observed. No automatic retry performed. The original package's stop-on-failure condition is in force.
+
+Prepared schema is absent; private binding unchanged; feed settings/source unchanged; no initial derived run, website release or programme resume occurred. Financial recovery is not uncertain: the committed 29 November horizon and all three days are independently confirmed. The timed-out stage was temporary-authority cleanup, not financial publication. An additional full-history read-only hash query also hit a connector timeout; that optional extra proof is not claimed and no data mutation occurred in it.
+
+**Next decision:** private **work/review/prepared-reports-20261130/CLEANUP-DELIVERY-AMENDMENT.md** requests one cleanup-only attempt through the existing signed-in database editor using unchanged phase-04 SQL, then continuation of the unchanged approved remaining steps only if every check passes. A harmless editor SELECT succeeded, and exact cleanup text is prepared but unsubmitted. No new source, financial republication or extra dates. Original expiry remains **17:00 London today**. Further failure stops; do not bypass or silently retry.
+
+Remaining order: verify cleanup fully retired and original rights/source receipts unchanged; exact phase 05 atomic prepared installation; prospectively accepted catalogue/private metadata delivery; one generation-1/29-November derived-only initialization; exact feed/website deployments and independent five-page speed/accuracy/access checks; exact phase 06 conditional normal resume. No provider, AI, production, new-service/plan or Replit action.
+
+Private execution evidence is in **LIVE-EXECUTION-RECEIPT.json**, **LIVE-PHASE02-TRANSACTION-RECEIPT.json**, **BRIDGE-INDEPENDENT-BOUNDED-READONLY-RESULT.json** and the cleanup amendment/review under the same 30 November directory. The Replit Shopify-reader migration task below remains planned, separate and unexecuted.
+
+---
+
 ## 30 November — coordinated feed repair and fast-report release ready for owner decision
 
 **Preparation complete; independently reviewed; no live changes applied.** The ten-table protection comparison passed: the twenty previously approved customer policies are the only difference from the original independently verified fingerprints. Keep those protections. The working website remains **8e7b2b146d57f75a228150b51d2506c86808c18f** and synthetic history remains through **26 November**.

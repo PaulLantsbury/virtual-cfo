@@ -1,3 +1,11 @@
+## 30 November, 12:44 UTC — private AI trial safely stopped; no wording accepted
+
+The owner ran the approved five-case private evaluation. The local receipt records exactly one attempted request, a request-or-response failure, and a consumed approval. It ended after approximately half a second with no draft and canPublish:false. The current website briefing remains unchanged. Do not rerun or reuse this approval; preserve the private receipt and original helpers.
+
+Independent review confirms that the helper combines unsuccessful HTTP responses, connection errors, parsing failures and unexpected response shapes into one generic result. The exact cause and billed/token usage are therefore unknown; do not claim an account, key, model, schema or network fault. Offline work is preparing safe stage-specific failure reporting with simulated responses, without credentials or API calls. Any new external trial needs its own exact reviewed decision. Private payloads, drafts and account details stay out of this public handover.
+
+The November data is still verified and the accepted website restored. Corrected hosted build source70205023822763a0abd4eec7a86019ab94c0fac2 passed independent actual-wrapper checks; a separate fresh website-only release decision is pending. No repeat database publication or provider/feed change is needed.
+
 ## 30 November — November records accepted; hosted display release rejected and restoration initiated
 
 The finite synthetic cash/customer publication succeeded once and passed independent hosted verification: 1–29 November, exact reviewed body and immutable opening/prefix checks; original historical summaries and financial feed safeguards remain unchanged. Do not republish it.

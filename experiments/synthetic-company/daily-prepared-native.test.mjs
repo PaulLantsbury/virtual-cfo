@@ -31,6 +31,11 @@ test('actual daily baseline remains compatible with the isolated prepared refres
   await operator.query("CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role;CREATE ROLE night_scout_review_service NOLOGIN;CREATE SCHEMA auth;CREATE TABLE auth.users(id uuid PRIMARY KEY);CREATE TABLE public.stores(id uuid PRIMARY KEY,currency_code text,timezone text);ALTER TABLE public.stores ENABLE ROW LEVEL SECURITY;CREATE TABLE public.store_memberships(user_id uuid,store_id uuid);CREATE TABLE public.disposable_fixture_receipts(store_id uuid PRIMARY KEY,fixture_hash text NOT NULL);CREATE SCHEMA finance_v1;CREATE TABLE finance_v1.original_january(body jsonb);INSERT INTO finance_v1.original_january VALUES('{\"protected\":\"original January\"}')");
   await operator.query("INSERT INTO public.stores VALUES($1,'GBP','Europe/London'),($2,'GBP','Europe/London')",[identity.storeId,other]);
   for(const name of ['history-schema.sql','history-correction-schema.sql'])await operator.query(await readFile(new URL('./'+name,import.meta.url),'utf8'));
+  // Recreate the already established trusted reporting seam BEFORE installation,
+  // so no fixture-wide grant can accidentally supply the new prepared SELECTs.
+  await operator.query("GRANT USAGE ON SCHEMA finance_history_v2 TO night_scout_review_service;GRANT SELECT ON ALL TABLES IN SCHEMA finance_history_v2 TO night_scout_review_service;GRANT SELECT ON public.store_memberships,public.stores TO night_scout_review_service;CREATE POLICY fixture_reporter_store_read ON public.stores FOR SELECT TO night_scout_review_service USING(EXISTS(SELECT 1 FROM public.store_memberships m WHERE m.store_id=stores.id AND m.user_id=nullif(current_setting('night_scout.profit_user_id',true),'')::uuid))");
+  for(const name of ['contracts','events','orders','refunds','lines','returns','coverage','seals','runs','correction_proposals','correction_overlays','correction_versions','correction_selections','version_heads','correction_receipts'])await operator.query(`CREATE POLICY fixture_existing_reporter_member_read ON finance_history_v2.${name} FOR SELECT TO night_scout_review_service USING(EXISTS(SELECT 1 FROM public.store_memberships m WHERE m.store_id=${name}.store_id AND m.user_id=nullif(current_setting('night_scout.profit_user_id',true),'')::uuid))`);
+  await operator.query("CREATE POLICY fixture_existing_reporter_member_read ON finance_history_v2.invalidations FOR SELECT TO night_scout_review_service USING(snapshot_id IN(SELECT snapshot_id FROM finance_history_v2.seals));CREATE POLICY fixture_existing_reporter_member_read ON finance_history_v2.correction_reviews FOR SELECT TO night_scout_review_service USING(proposal_id IN(SELECT proposal_id FROM finance_history_v2.correction_proposals))");
   await operator.query(await readFile(new URL('supplemental-schema.sql',preparedRoot),'utf8'));
   h=await createHistoryRehearsal({withLoadedJanuary:false,now:clock});await importHistory(h,{from:'2024-11-01',asOf:day});
   const snapshot={};for(const name of HISTORY_TABLES)snapshot[name]=(await h.db.query(`SELECT to_jsonb(t) row FROM finance_history_v2.${name} t`)).rows.map(r=>r.row);
@@ -154,6 +159,28 @@ test('actual daily baseline remains compatible with the isolated prepared refres
    const prepared=await db.transaction(tx=>readPreparedFinancialMonthInTransaction(tx,monthly,options));assert.equal(prepared.state,'supported');assert.deepEqual(prepared,canonical);
    assert.equal((await refreshPreparedReporting(db,scope,{now:clock})).state,'unchanged');
    assert.equal(digest((await operator.query('SELECT * FROM finance_v1.original_january')).rows),original);
+  });
+  await t.test('existing reporting role reads prepared facts only for its fresh member identity and has no write/browser grants',async()=>{
+   const member='10000000-0000-4000-8000-000000000081',denied='10000000-0000-4000-8000-000000000082';
+   await operator.query('INSERT INTO public.store_memberships VALUES($1,$2)',[member,identity.storeId]);
+   await operator.query('CREATE ROLE prepared_reporter_login LOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;GRANT night_scout_review_service TO prepared_reporter_login WITH ADMIN FALSE,INHERIT FALSE,SET TRUE');
+   const reporter=await connect('prepared_reporter_login');await reporter.query('SET ROLE night_scout_review_service');
+   const {readPreparedFinancialMonthInTransaction}=await import(new URL('prepared-financial-reader.mjs',preparedRoot));
+   const version=(await operator.query('SELECT snapshot_id FROM finance_history_v2.seals WHERE store_id=$1',[identity.storeId])).rows[0].snapshot_id;
+   const scope={storeId:identity.storeId,currency:'GBP',from:'2024-11-01',to:day},options={now:clock,selection:{edition:'synthetic-history-v2-2026-11',versionId:version}};
+   await reporter.query("SELECT set_config('night_scout.profit_user_id',$1,false)",[member]);
+   await reporter.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+   const financial=await readPreparedFinancialMonthInTransaction({query:(...args)=>reporter.query(...args)},scope,options);await reporter.query('COMMIT');assert.equal(financial.state,'supported','The actual prepared SQL joins execute as the existing restricted reporting role');
+   for(const table of ['source_generations','prepared_months','prepared_sets']){
+    assert.equal((await reporter.query(`SELECT count(*)::int n FROM finance_history_v2.${table}`)).rows[0].n,1,'Member sees only its existing synthetic records');
+    assert.equal((await operator.query('SELECT has_table_privilege($1,$2,\'SELECT\') value',['night_scout_review_service','finance_history_v2.'+table])).rows[0].value,true);
+    for(const browserRole of ['anon','authenticated'])assert.equal((await operator.query('SELECT has_table_privilege($1,$2,\'SELECT\') value',[browserRole,'finance_history_v2.'+table])).rows[0].value,false,'No direct browser table grant');
+    await assert.rejects(reporter.query(`DELETE FROM finance_history_v2.${table}`),/permission denied/);
+   }
+   await assert.rejects(reporter.query("UPDATE finance_history_v2.contracts SET through_day='2028-01-01'"),/permission denied/);
+   await reporter.query("SELECT set_config('night_scout.profit_user_id',$1,false)",[denied]);
+   for(const table of ['source_generations','prepared_months','prepared_sets'])assert.equal((await reporter.query(`SELECT count(*)::int n FROM finance_history_v2.${table}`)).rows[0].n,0,'A fresh nonmember sees no prepared records');
+   await reporter.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');const blocked=await readPreparedFinancialMonthInTransaction({query:(...args)=>reporter.query(...args)},scope,options);await reporter.query('COMMIT');assert.equal(blocked.state,'unavailable');
   });
  }finally{if(h)await h.db.close();for(const c of clients.reverse())await c.end().catch(()=>{});if(started)run(bin+'/pg_ctl',['-D',dir+'/data','-m','immediate','-w','stop']);await rm(dir,{recursive:true,force:true});}
 });

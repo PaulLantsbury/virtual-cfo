@@ -11,6 +11,9 @@ CREATE ROLE daily_prepared_refresh NOLOGIN NOINHERIT NOSUPERUSER NOBYPASSRLS NOC
 ALTER POLICY prepared_generation_member_read ON finance_history_v2.source_generations TO night_scout_review_service;
 ALTER POLICY prepared_month_member_read ON finance_history_v2.prepared_months TO night_scout_review_service;
 ALTER POLICY prepared_set_member_read ON finance_history_v2.prepared_sets TO night_scout_review_service;
+-- Existing trusted reporting role reads these derived tables only through the
+-- member policies above. No browser role or source-write authority is added.
+GRANT SELECT ON finance_history_v2.source_generations,finance_history_v2.prepared_months,finance_history_v2.prepared_sets TO night_scout_review_service;
 GRANT USAGE ON SCHEMA finance_history_v2 TO daily_prepared_refresh;
 GRANT SELECT,INSERT,UPDATE(generation) ON finance_history_v2.source_generations TO daily_capability_owner;
 CREATE POLICY daily_prepared_generation_scope ON finance_history_v2.source_generations TO daily_capability_owner USING(store_id='d7500000-0000-4000-8000-000000000009'::uuid) WITH CHECK(store_id='d7500000-0000-4000-8000-000000000009'::uuid);

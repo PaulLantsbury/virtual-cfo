@@ -1,7 +1,7 @@
 /** Offline exact-source installer builder only. No database connection or apply.
  * One transaction installs generation guards and their required writer capability. */
 import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
-export const PREPARED_INSTALL_PINS=Object.freeze({core:'9431f9a0f4307d4f608b43a388335c8d11b669b024ae3e9ae707015f75f24d42',capability:'7ecfc28188e0d5c0c73523d558ea3de74693a5e7d9c60b447781dba71f55ced6'});
+export const PREPARED_INSTALL_PINS=Object.freeze({core:'9431f9a0f4307d4f608b43a388335c8d11b669b024ae3e9ae707015f75f24d42',capability:'1a64ad6a0f23d219cc1221f3a413bd80d79f0db45d28e7dae4a7d855b1f3d396'});
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const sourceTables=['contracts','events','orders','refunds','lines','returns','coverage','seals','runs','invalidations','correction_proposals','correction_reviews','correction_overlays','correction_versions','correction_selections','correction_receipts','version_heads'];
 const functions=['finance_daily_v1.append_completed_day(date,date)','finance_daily_v1.inspect_daily_receipt(date)','finance_daily_v1.validate_reviewed_day(date,jsonb)','finance_history_v2.reject_change()','finance_history_v2.guard_contract()'];

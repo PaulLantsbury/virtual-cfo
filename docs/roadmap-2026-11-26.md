@@ -1,3 +1,30 @@
+## 30 November — final batch complete: actual-date commentary live across all five pages; stop here
+
+**Current LIVE website is 536d034c9fb4d1825d05425d5b35060d5ff57e50**, published on `codex/commentary-period-labels-20261130` and deployed once under the owner's exact approval. It started at **16:32:49 UTC** and became live at **16:34:18 UTC**. This is the approved normal wording release and remains on staging; no rollback was needed. Automatic deployment stays off and the existing linked branch/settings are unchanged.
+
+**Owner's presentation decision is implemented:** commentary names the actual reporting dates in everyday English rather than saying “for the selected period”. Whole months, weekly/custom spans, multi-month ranges and year boundaries have consistent labels from matched source dates. Current and comparison dates are separate. Missing/invalid dates withhold numeric opening commentary rather than date old figures with a new request. Fixed examples retain their fictional labels and actual sample dates.
+
+Coverage includes the five primary opening paragraphs, relevant Profit chart explanations and action checks, sample driver explanations and the Scout loss headline. Generic control/help/table labels are not globally renamed. Cash flow dates stay distinct from the bank's as-at date. Plan uses actual future projection dates; its exclusive row-end boundary is converted to the last included day for display, separately from historical starting records. Figures, financial formulas, layouts, Plan assumptions and shared controls are preserved.
+
+**Verified after release through the signed-in synthetic-company session:**
+- Scout and Profit say **In October 2026**, with a checked **October 2025** comparison where present. Profit chart and discount/refund check text also name the actual period.
+- All three Growth/Marketing tabs name **October 2026** after their existing source checks finish.
+- Cash states **October 2026** for the flow and dates the bank balance **31 October 2026**, retaining the existing profit, cash-use and balance figures.
+- Plan states **December 2026 to February 2027**, separately from starting records **August to October 2026**. The shared historical Last month selection remains October, not the future scenario period.
+
+**Independent acceptance:** 26 focused regressions, 24 independent date/narrative cases, all-five-page mocked browser coverage and required type/build gates pass. A final review caught remaining secondary narrative phrases before approval; those were included in the final exact source and retested. Weekly/custom/leap/cross-year and special loss branches were verified with controlled cases, not claimed as live business observations. Actual post-release checks cover the five pages and Marketing tabs above. Independent hosting checks confirm the exact live version and unchanged deployment settings. No model call or new financial data/access/provider/feed/production/spending action occurred.
+
+**Documentation:** `owner-friendly-page-briefings-2026-11-27.md` now records the explicit-date requirement, friendly jargon-free presentation, conditional possible explanations, current presentation decisions and historical status distinctions. The core rulebook already links to that guide. The separate richer Cash explanation was successfully checked earlier today but remains application-written, privately reviewed and not the normal website briefing or owner-approved ChatGPT wording.
+
+**Safe handover / next session:**
+1. Start from **live536d034**, not f34 or any older page branch. All agents/local disposable servers for this batch are stopped; no further batch should start today.
+2. Review the retained, real-data-connected private Cash wording with the owner, using the clear everyday-English/actual-date/conditional-cause guardrails. Then prepare permanent integration from the latest site without reviving the expired temporary host/time activation.
+3. Reconcile the separate pending November cash/customer display amendment into this new live baseline before preparing any release. Deploying its old exact revision wholesale would lose these date-wording changes; it needs a newly tested combined version and its own approval.
+4. Only after factual/wording acceptance, progress the separately guarded ChatGPT wording/selection phase and wider commentary coverage. No old model approval or temporary-preview release permission may be reused.
+5. Real nonmember-access denial remains a separate beta check when an authorized test account is identified. Provider/feed and ongoing cash/customer coverage retain their separately recorded statuses; this copy batch did not change them.
+
+The owner's final-batch request is complete within the original one-hour window. **Stop after this roadmap/handover update. No further owner action or approval is needed today.**
+
 ## 30 November — real signed-in Cash connection passed; temporary release removed
 
 The owner approved one exact temporary website check and mandatory restoration. Exact source **2a485c018c92b28cc2e33f77217e90a5c83e19fe** was published to `codex/cash-private-check-20261130`, deployed once and live at **16:07:37 UTC**. It reused the existing restricted reporting connection and existing company membership, with no database grant or setting change.

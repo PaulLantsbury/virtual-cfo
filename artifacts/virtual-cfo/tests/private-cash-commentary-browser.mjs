@@ -4,7 +4,8 @@ import {fixture,origin,store,otherStore} from './cfo-comparison-browser-fixture.
 const controlPath=process.env.NIGHT_SCOUT_PRIVATE_COMMENTARY_CONTROL_PATH;
 const controls=controlPath?JSON.parse(fs.readFileSync(controlPath,'utf8')).cases:[];
 const paragraph=ids=>controls.find(c=>JSON.stringify([...c.selected].sort())===JSON.stringify([...ids].sort()))?.text||'Disposable checked October Cash paragraph for private browser testing. The totals alone do not establish a cause.';
-for(const width of [1440,390])test(`private Cash preview loading/selection/failure isolation at ${width}px`,async()=>{
+if(process.env.NIGHT_SCOUT_TEST_DEFAULT_OFF==='true')test('private preview is unavailable and makes no private request with flag off',async()=>{const requests=[];await fixture({},async page=>{await page.route('**/api/cash-insight-preview?*',async route=>{requests.push(route.request().url());await route.abort();});await page.goto(origin+'/private/cash-commentary');await page.getByRole('heading',{name:'404 Page Not Found'}).waitFor();assert.equal(await page.getByTestId('private-cash-paragraph').count(),0);});assert.deepEqual(requests,[]);});
+else for(const width of [1440,390])test(`private Cash preview loading/selection/failure isolation at ${width}px`,async()=>{
  const calls=[],forbidden=[];
  await fixture({viewport:{width,height:1000},secondStore:true,forbiddenRequests:forbidden},async(page)=>{
   let failure=false,delay=0;

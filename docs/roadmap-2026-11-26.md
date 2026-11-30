@@ -1,3 +1,32 @@
+## 30 November — cash/customer and private AI packages independently reviewed; decisions pending
+
+**No new hosted changes have been applied in this batch.** Working website f34bb12982b7089d42e56f88a8b22cf1dd00c25a and the resumed finite financial feed remain intact. Three parallel lanes completed data implementation, AI evaluation preparation and independent testing. The first genuine next financial append-plus-refresh still awaits overnight verification.
+
+### Priority data package
+
+Exact integrated local source **95f09d57977ca5620b320d8ae1e44677e729455b**, proposed branch **codex/observed-supplement-ui-20261130**, is reviewed and clean. It prepares **1–29 November** dated synthetic bank/cash movements, customer/order classifications, paid-first acquisition spending and simulated visits/conversion. Scout, Cash and Growth use those exact observations; closed-month Profit and Plan behaviour, page layouts and shared selections are preserved.
+
+A separate immutable private table and membership-limited SELECT for the existing restricted reporting role are proposed. No browser/feed grants, login, financial-source write or financial generation change. One pinned bounded publication must match all reviewed November source events, the original October cash opening, the accepted **97,092-event immutable prefix**, no correction/invalidation and initial generation 1/history through 29 November. Later valid append-only activity may preserve accepted old-period facts only while those historical prefix checks remain valid; new days are never implied.
+
+**Finite coverage is not ongoing enrichment.** The next priority after an accepted initial release is a separately reviewed cash/customer new-day publication process. It must follow the existing finite programme bounds, reconcile independently and preserve current performance; this batch does not change or expand the normal daily feed. Mixed October–November observation ranges remain unsupported rather than silently shortened. Complete costs/profit, missing before-refund AOV, first-order contribution, mature payback and the working-capital profit-to-cash bridge remain withheld unless their own evidence is supported.
+
+Focused source/database checks, independent auth/reader/HTTP/DTO/Scout cases, native PostgreSQL feed-admission and prefix tests, desktop/mobile checks, both typechecks and builds pass. Test groups overlap; no inflated combined total is claimed. New storage gains no feed/browser authority and native admission remains valid. Actual hosted correctness/access/speed remains a post-approval gate. Current default-off switches and one exact source/storage/publication/staging decision are described in the private **cash-customer-extension-20261130/OWNER-DECISION.md** package. Expiry is **17:00 London today**. Failure/uncertainty means stop and inspect, not automatic republication; retain/restore the accepted website and preserve any accepted immutable records.
+
+### Separate private AI evaluation
+
+Exact clean local source **eb470ca15e0d2c8c6179d6def6c6925dd9758036** and pinned local helpers are independently reviewed for a **new private evaluation only**. Five fixed fictional page cases, maximum three OpenAI requests, US$0.10 local allowance, expiry **17:00 London today**, hidden owner-entered existing key, stop on first failure/no retries. No API request, key access, source publication, website AI activation or billing change has occurred. Old consumed approvals are not reusable.
+
+Current deterministic wording remains the default. Each draft remains private, requires independent human semantic review and cannot automatically publish. The trial evaluates clarity rather than assuming AI is better. Growth covers Acquisition; Conversion/Retention remain deterministic. These fixed cases are not a live Supabase-to-model proof. Before any live adoption, bind actual selected Plan assumptions even when changes offset to zero, and define rounding/precision for fractional-pence per-customer ratios. Current account sharing settings must be reconciled before any approved launch if changed. The private **ai-wording-20261130/OWNER-DECISION.md** records the exact payload, model, retention, limits and reviewed one-command handoff.
+
+### Next execution order
+
+1. Owner decision on the finite November data release; recheck live baseline, then bounded installation/publication and exact staging release with independent acceptance/rollback.
+2. Separately, owner decision on the private wording evaluation; verify account readiness, then owner enters the existing key only in the hidden prompt. Review actual paragraphs for usefulness and factual safety; no live adoption implied.
+3. Prepare ongoing cash/customer enrichment, remaining mixed-period composition and any required complete-month roll-forward as separately tested scope. Do not hide these limitations behind the first publication.
+4. Verify the next existing overnight financial append and derived refresh, precise cold/background loading and live nonmember checks. Provider integrations and Replit migration remain separate recorded workstreams, not actions in these packages.
+
+---
+
 ## 30 November — next parallel prototype batch in progress
 
 Owner requested cash/customer coverage first, with AI wording developed independently in parallel and separate independent testing of both. No new hosted data, provider collection, model call, permission change or release is authorised by preparation.

@@ -1,5 +1,6 @@
+import {ownerPeriodLabel} from './ownerBriefingPeriod.ts';
 /** Deterministic commentary for synthetic design data; no live analysis or AI call. */
-import { annualisedScenarioPlan, comparisonTotals, type ComparisonBasis, type PreviewModel } from './newProfitPreview.ts';
+import { annualisedScenarioPlan, comparisonTotals, shiftDay, type ComparisonBasis, type PreviewModel } from './newProfitPreview.ts';
 export type FounderActionId = 'discount' | 'marketing' | 'cost' | 'gross-sales' | 'refunds' | 'product-costs' | 'shipping' | 'overheads';
 export type ActionMetricKey = 'gross'|'discounts'|'reversals'|'shipping'|'cogs'|'variable'|'advertising'|'cashOverheads';
 export type FounderAction = {
@@ -16,6 +17,9 @@ const unit=(value:number,orders:number)=>Number.isFinite(value)&&Number.isFinite
 const movement=(current:number,reference:number)=>({current:finite(current),reference:finite(reference),delta:finite(current-reference),pct:Number.isFinite(current)&&Number.isFinite(reference)&&reference>0?finite((current-reference)/reference*100):null});
 const money=(pence:number)=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(pence/100);
 export function buildProfitDecision(model:PreviewModel,basis:ComparisonBasis,perOrder=false){
+ const commentaryPeriod=ownerPeriodLabel(model)??'the undated example';
+ const comparisonScope=basis==='rolling'?{from:model.benchmarkFrom,to:model.benchmarkTo}:model.granularity==='weekly'?{from:shiftDay(model.from,-364),to:shiftDay(model.to,-364)}:{from:new Date(Date.UTC(Number(model.from.slice(0,4))-1,Number(model.from.slice(5,7))-1,1)).toISOString().slice(0,10),to:new Date(Date.UTC(Number(model.to.slice(0,4))-1,Number(model.to.slice(5,7)),0)).toISOString().slice(0,10)};
+ const commentaryComparison=ownerPeriodLabel(comparisonScope);
  const comparisonLabel=basis==='last-year'?'last year':model.granularity==='weekly'?'previous 12-week average':'previous 3-month average';
  const reference=comparisonTotals(model,basis),current=model.current;
  const metric=(key:'sales'|'ebitda')=>perOrder?movement(unit(current[key],current.orders)??NaN,unit(reference[key],reference.orders)??NaN):movement(current[key],reference[key]);
@@ -47,8 +51,8 @@ export function buildProfitDecision(model:PreviewModel,basis:ComparisonBasis,per
   const rangeValid=eligibleBase&&low!==null&&high!==null&&low>=0&&high>=low;
   const status:FounderAction['status']=effect===null?'unavailable':effect<0?'adverse':effect>0?'favourable':'unchanged';
   const label=key==='gross'?'Gross product sales':key==='shipping'?'Net shipping revenue':key==='discounts'?'Discount deductions':key==='reversals'?'Refunds':key==='cogs'?'Product costs':key==='variable'?'Variable costs':key==='advertising'?'Advertising':'Overheads';
-  const why=effect===null?`${label}: comparable figures are unavailable.`:effect<0?`${label} moved against profit by ${money(-effect)} in the selected period. Check the cause and the amount per order; this does not establish waste or a saving you can recover.`:effect>0?`${label} helped profit by ${money(effect)} in the selected period. Understand what worked and whether it can continue; this is not a promised further saving.`:`${label} are unchanged vs ${comparisonLabel}. No improvement is assumed.`;
-  return {...spec,title:status==='favourable'?`Understand what improved: ${label}`:spec.title,metricKey:key,status,current:a,reference:b,bridgeEffect:effect,adverseAmount:effect===null?0:Math.max(0,-effect),perOrder:{current:perCurrent,reference:perReference,delta:perDelta},annualLow:rangeValid?low:null,annualHigh:rangeValid?high:null,why};
+  const why=effect===null?`${label}: comparable figures are unavailable.`:effect<0?`${label} moved against profit by ${money(-effect)} for ${commentaryPeriod}. Check the cause and the amount per order; this does not establish waste or a saving you can recover.`:effect>0?`${label} helped profit by ${money(effect)} for ${commentaryPeriod}. Understand what worked and whether it can continue; this is not a promised further saving.`:`${label} are unchanged for ${commentaryPeriod} vs ${comparisonLabel}. No improvement is assumed.`;
+  return {...spec,title:status==='favourable'?`Understand what improved: ${label}`:spec.title,metricKey:key,status,current:a,reference:b,bridgeEffect:effect,adverseAmount:effect===null?0:Math.max(0,-effect),perOrder:{current:perCurrent,reference:perReference,delta:perDelta},annualLow:rangeValid?low:null,annualHigh:rangeValid?high:null,why:why+(commentaryComparison?` Comparison: ${basis==='rolling'?'the average over ':''}${commentaryComparison}${basis==='rolling'?', scaled to the current span':''}.`:'')};
  }).sort((a,b)=>b.adverseAmount-a.adverseAmount||(b.bridgeEffect??-Infinity)-(a.bridgeEffect??-Infinity)||specs.findIndex(s=>s.id===a.id)-specs.findIndex(s=>s.id===b.id));
  const negative=allActions.filter(item=>item.status==='adverse'),positive=allActions.filter(item=>item.status==='favourable');
  const actions=(negative.length?negative:positive.length?positive:allActions.filter(item=>item.status==='unchanged')).slice(0,3);

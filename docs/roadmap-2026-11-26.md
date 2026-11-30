@@ -1,3 +1,9 @@
+## 30 November — one-request AI diagnostic approved; owner launch pending
+
+The earlier five-page wording trial is closed after one generic request/response failure, with no draft accepted. Its approval is consumed and its private receipt and original helpers are preserved. Independent review passed all 23 offline diagnostic checks: the new copies retain the identical fixed fictional source/request, allow exactly one 15-second request with no retries, and save only sanitized category/status/allowlisted error code. The owner approved this separate diagnostic; it expires at 17:00 London today. Owner hidden-key Terminal launch is pending; the coordinator has made no further API request and has not accessed a key. Current website briefings remain unchanged. The failure's exact cause and billed usage remain unknown until actual diagnostic evidence exists.
+
+The owner separately approved this two-file routine status publication on the existing roadmap branch. The website build correction remains a separate release decision; no database republication, access, provider or feed changes are included here.
+
 ## 30 November, 12:44 UTC — private AI trial safely stopped; no wording accepted
 
 The owner ran the approved five-case private evaluation. The local receipt records exactly one attempted request, a request-or-response failure, and a consumed approval. It ended after approximately half a second with no draft and canPublish:false. The current website briefing remains unchanged. Do not rerun or reuse this approval; preserve the private receipt and original helpers.

@@ -1,4 +1,5 @@
+import type {CashInsightReportingService} from './cash-insight-reporting.mjs';
 import type {initialiseReviewRuntime} from '../shopify/review-runtime.mjs';
 import type {SupplementalReadService,SupplementalKind} from './supplemental-reader.mjs';
 import type {HistoryReadService} from './history-reader.mjs';
-export function initialiseHistoryReportingRuntime(config:Parameters<typeof initialiseReviewRuntime>[0],factories:Parameters<typeof initialiseReviewRuntime>[1],options?:{enabled?:boolean;supplementalEnabled?:boolean;preparedReporting?:boolean;supplementalValidators?:Partial<Record<SupplementalKind,(payload:any,financial:any)=>boolean>>}):Promise<Awaited<ReturnType<typeof initialiseReviewRuntime>> & {historyService?:HistoryReadService;supplementalService?:SupplementalReadService}>;
+export function initialiseHistoryReportingRuntime(config:Parameters<typeof initialiseReviewRuntime>[0],factories:Parameters<typeof initialiseReviewRuntime>[1],options?:{enabled?:boolean;supplementalEnabled?:boolean;cashInsightPreviewEnabled?:boolean;preparedReporting?:boolean;supplementalValidators?:Partial<Record<SupplementalKind,(payload:any,financial:any)=>boolean>>}):Promise<Awaited<ReturnType<typeof initialiseReviewRuntime>> & {historyService?:HistoryReadService;supplementalService?:SupplementalReadService;cashInsightService?:CashInsightReportingService}>;

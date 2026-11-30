@@ -1,0 +1,6 @@
+export type CashInsightScope={storeId:string;currency:string;from:string;to:string};
+export type CashInsightResult={state:'unavailable';contract:'cash-insight-preview-v1';reason:string;canPublish:false}|{state:'supported';contract:'cash-insight-preview-v1';scope:CashInsightScope&{timezone:'Europe/London'};verification:'member-authorised-current-selected-read-snapshot';checkedAt:string;availableCauseIds:string[];selectedCauseIds:string[];commentary:{text:string;status:'requires-human-review';canPublish:false;author:'application-rendered'}};
+export interface CashInsightReportingService{read(scope:CashInsightScope,authorization:string,options?:{possibleCauseIds:string[]}):Promise<CashInsightResult>}
+export function createCashInsightReportingService(db:any,supabase:any,options?:{enabled?:boolean;preparedReporting?:boolean;now?:()=>Date;readFinancial?:(tx:any,scope:CashInsightScope,options:any)=>Promise<any>}):CashInsightReportingService;
+export const CASH_INSIGHT_CURRENT_VERSION_SQL:string;
+export const CASH_INSIGHT_ROW_SQL:string;

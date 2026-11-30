@@ -1,3 +1,13 @@
+## 30 November — November records accepted; hosted display release rejected and restoration initiated
+
+The finite synthetic cash/customer publication succeeded once and passed independent hosted verification: 1–29 November, exact reviewed body and immutable opening/prefix checks; original historical summaries and financial feed safeguards remain unchanged. Do not republish it.
+
+Website 95f09d57977ca5620b320d8ae1e44677e729455b was deployed with the two approved switches true. Signed-in October Scout regression matched accepted figures. The new November week remained dashes and no observed-data requests were made. Independent diagnosis proved that the hosted build wrapper filters out the public display switch; this is a website build-delivery defect, not missing Supabase data. Hosted acceptance failed. Both new switches were saved false, and restoration of accepted website f34bb12982b7089d42e56f88a8b22cf1dd00c25a was initiated under the original rollback approval. Restoration completed at 12:39:45 UTC; signed-in October regression passed across all five pages: Scout sales £64,800 / EBITDA £10,592, Profit operating profit £10,392.05, Growth paid-first CAC £2.05 / POAS9.71×, Cash bank £301,632.59 / operating cash −£22,290.26, and Plan unchanged-assumption three-month baseline £25,575.24. Shared Last month selection persisted.
+
+Focused amendment 70205023822763a0abd4eec7a86019ab94c0fac2 is prepared on codex/observed-build-switch-20261130: forward only the reviewed public display boolean through the existing build allowlist, retain private-variable exclusion, and test the actual hosted build path. It needs a fresh exact-source publication/deployment decision after independent review. No repeat database installation, publication, access change, feed change or provider action is needed.
+
+The approved private five-case AI wording evaluation has passed its zero-request preflight. The existing account's three data-sharing settings were checked read-only and are disabled. Owner hidden-key Terminal execution remains pending; no key was read and no model request was made by the coordinator. Current deterministic briefings remain the default. The trial expires at 17:00 London today and must not be rerun after a receipt is created.
+
 ## 30 November — November data committed and independently accepted; website step pending browser access
 
 The owner approved both exact packages. **Source 95f09d57977ca5620b320d8ae1e44677e729455b is published** on codex/observed-supplement-ui-20261130. The exact private storage/read-only reporting installation and **one** finite November sidecar publication succeeded. Do not repeat that publication.

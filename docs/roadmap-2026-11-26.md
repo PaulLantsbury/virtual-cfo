@@ -1,3 +1,13 @@
+## 3 December — independent testing passed; two narrowed staging decisions ready
+
+Final website candidate is `2154b2a8e4e99b56fa66ca5bedcd81b5e2d7c4e0`. Separate testing rejected the earlier 856 candidate because Scout omitted the observation date scope. The successor fixes that caller; positive cash, negative cash and invalid-date reproductions pass, source/release pins match, and the full workspace build/typecheck passes. Earlier candidates are superseded, not release-approved. The finite display still reuses only accepted 1–29 November observations; three newer prepared days and ongoing enrichment are excluded.
+
+Independent review accepts the coordinator's two separately selectable decisions: (1) exact website publication and staging release, save-only changes to the two observed-display switches, five-page signed-in checks and confirmed 536 rollback; (2) exact Xero `9dcd0954b683c2f55a59a059d2009be7fcbd8f01` publication and one existing-service build, restoring the original linked branch, with no shell or manual provider run. The Xero whole-process timeout amendment passed its offline procedure review, but target tooling/runtime/retention bindings remain prerequisites before any later real-directory request. That capture, directory append and mapping are not included now.
+
+The consolidated private owner review and independent decision receipt are prepared locally. No hosted changes, source publication to new release branches, financial writes, credential changes, provider/model calls or spending changes have occurred. Current site remains 536. CFO modules/wording remain privately reviewed and off; Meta/Google credential setup and Google recording privacy remain unresolved separate work. The owner-identified access-test account is kept private; actual membership and authenticated denial remain unperformed.
+
+Next: obtain the direct owner decision, recheck live source/configuration drift, execute only approved scopes and independently verify live results. Preserve the working site on uncertainty. Record actual outcomes and remaining coverage honestly; package-ready is not full beta-ready.
+
 ## 3 December — beta packages frozen; independent acceptance and one owner decision next
 
 The three delivery chats and separate independent testing chat have worked in parallel. No new hosted release, financial write, provider collection, credential provisioning or model call has been performed in this batch. Current staging remains the verified 536d034 baseline.

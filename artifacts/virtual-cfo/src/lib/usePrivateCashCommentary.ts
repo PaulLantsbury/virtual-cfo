@@ -5,10 +5,9 @@ import {reviewedReportingRequest} from './reviewedReportingRequest';
 import {privateCashPreview,privateCashReadSelection,type PrivateCashScope,type PrivateCashReadContext,type PrivateCashPreview} from './privateCashCommentary';
 type State={key:string;status:'loading'|'unavailable'|'ready';preview:PrivateCashPreview|null};
 /** Explicitly opted-in review only; no answer cache or automatic publication.
- * The caller's accepted evidence identity clears/rechecks same-date changes.
- * It is not sent as authority. The server independently reads current sources;
- * this draft must not replace a normal page's facts without source-coherence
- * acceptance. A disabled or unsupported caller performs no request. */
+ * Accepted current/prior financial and Cash snapshot identities key the read
+ * and must match the server response. They are never sent as authority.
+ * A disabled, loading, stale or unsupported caller performs no request. */
 export function usePrivateCashCommentary(scope:PrivateCashScope|null,selected:string[],context:PrivateCashReadContext={}){
  const auth=useAuth(),selection=privateCashReadSelection(auth,scope,selected,context);
  const [attempt,setAttempt]=useState(0),[state,setState]=useState<State>({key:'',status:'unavailable',preview:null});
@@ -21,7 +20,7 @@ export function usePrivateCashCommentary(scope:PrivateCashScope|null,selected:st
   const timeout=setTimeout(()=>{update('unavailable');controller.abort();},20000);
   void(async()=>{try{
    const raw=await reviewedReportingRequest('/api/cash-insight-preview',{...selection.scope,possibleCauseIds:JSON.stringify(selection.ids)},controller.signal,selection.userId,()=>supabase.auth.getSession());
-   const preview=privateCashPreview(raw,selection.scope,selection.ids);update(preview?'ready':'unavailable',preview);
+   const preview=privateCashPreview(raw,selection.scope,selection.ids,selection.expectedSources);update(preview?'ready':'unavailable',preview);
   }catch{update('unavailable');}finally{clearTimeout(timeout);}})();
   return()=>{stopped=true;clearTimeout(timeout);controller.abort();};
  },[key]);

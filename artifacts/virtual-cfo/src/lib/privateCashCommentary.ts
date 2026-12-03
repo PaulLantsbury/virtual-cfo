@@ -1,27 +1,52 @@
+import type {ReviewedMonth} from './reviewedHistorySeries.ts';
+import {reviewedSupplement} from './reviewedSupplement.ts';
+import {cashFinancialContext,cashSupplementView} from './cashSupplement.ts';
+import type {CashInsightSources} from '../../../../experiments/synthetic-company/cash-insight-reporting.mjs';
 /** Review-only projection: display preferences are never evidence authority. */
 export type PrivateCashScope={storeId:string;currency:'GBP';from:string;to:string};
 export const cashCauseLabels:Record<string,string>={supplierCredit:'Bills and other costs recorded as owed',providerSettlements:'Money waiting for payment providers to pay out',stock:'Stock balances',debtors:'Money owed by customers',other:'Tax, payroll and other operating balances'};
-/** Only pass a key from accepted page sources, never a requested selector label.
- * This invalidates old reads; it does not assert equality with server versions.
- * The returned draft remains separately reviewed, never normal-page advice. */
-export type PrivateCashReadContext={enabled?:boolean;sourceReady?:boolean;evidenceKey?:string|null};
+const uuid=(value:unknown):value is string=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
+const exact=(value:unknown,keys:string[]):value is Record<string,unknown>=>!!value&&typeof value==='object'&&!Array.isArray(value)&&Object.getPrototypeOf(value)===Object.prototype&&Object.keys(value).sort().join(',')===[...keys].sort().join(',');
+const sourceShape=(value:unknown):value is CashInsightSources=>exact(value,['current','previous'])&&[value.current,value.previous].every(s=>exact(s,['financialVersionId','cashSnapshotId'])&&uuid(s.financialVersionId)&&uuid(s.cashSnapshotId));
+const sameSources=(a:CashInsightSources,b:CashInsightSources)=>a.current.financialVersionId===b.current.financialVersionId&&a.current.cashSnapshotId===b.current.cashSnapshotId&&a.previous.financialVersionId===b.previous.financialVersionId&&a.previous.cashSnapshotId===b.previous.cashSnapshotId;
+declare const acceptedSources:unique symbol;
+export type AcceptedPrivateCashSources=CashInsightSources&{readonly [acceptedSources]:true};
+const accepted=new WeakSet<object>();
+/** Reuse the normal monthly financial/supplement/cash validators. No selector,
+ * opaque key, range digest or observed-range body can supply source authority.
+ * The sourceReady caller gate must additionally reflect fetching/error/access
+ * state; retained source objects alone cannot establish current readiness. */
+export function privateCashSourceBinding(current:ReviewedMonth|null,currentCash:unknown,previous:ReviewedMonth|null,previousCash:unknown,now=new Date()):AcceptedPrivateCashSources|null{
+ const pair=(month:ReviewedMonth|null,raw:unknown,from:string,to:string)=>{
+  if(!month||month.input.access!=='allowed'||month.input.freshness!=='current'||month.selection.storeId!=='d7500000-0000-4000-8000-000000000009'||month.selection.currency!=='GBP'||month.selection.timezone!=='Europe/London'||month.selection.edition!=='synthetic-history-v2-2026-11'||month.selection.period.from!==from||month.selection.period.to!==to||!uuid(month.selection.versionId)||month.evidence.versionId!==month.selection.versionId||month.evidence.verification!=='canonical-source-revision-only')return null;
+  const evidence=reviewedSupplement(raw,month,'cash',now);
+  if(!evidence||!cashSupplementView(evidence.payload,cashFinancialContext(month),now))return null;
+  return Object.freeze({financialVersionId:month.selection.versionId,cashSnapshotId:evidence.snapshotId as string});
+ };
+ try{
+  const c=pair(current,currentCash,'2026-10-01','2026-10-31'),p=pair(previous,previousCash,'2026-09-01','2026-09-30');
+  if(!c||!p)return null;
+  const result=Object.freeze({current:c,previous:p}) as AcceptedPrivateCashSources;accepted.add(result);return result;
+ }catch{return null;}
+}
+export type PrivateCashReadContext={enabled?:boolean;sourceReady?:boolean;expectedSources?:AcceptedPrivateCashSources|null};
 type CashReadAuthority={status:string;userId:string|null;storeId:string|null;revision:number};
 export function privateCashReadSelection(auth:CashReadAuthority,scope:PrivateCashScope|null,selected:string[],context:PrivateCashReadContext={}){
- if(context.enabled!==true||context.sourceReady!==true||typeof context.evidenceKey!=='string'||!context.evidenceKey.trim()||context.evidenceKey.length>8192||auth.status!=='ready'||!auth.userId||!Number.isSafeInteger(auth.revision)||!scope||auth.storeId!==scope.storeId||scope.storeId!=='d7500000-0000-4000-8000-000000000009'||scope.currency!=='GBP'||scope.from!=='2026-10-01'||scope.to!=='2026-10-31'||!Array.isArray(selected)||selected.length>2||new Set(selected).size!==selected.length||selected.some(id=>!Object.hasOwn(cashCauseLabels,id)))return null;
- return {userId:auth.userId,authorityRevision:auth.revision,evidenceKey:context.evidenceKey,scope:{storeId:scope.storeId,currency:scope.currency,from:scope.from,to:scope.to},ids:[...selected].sort()};
+ const sources=context.expectedSources;
+ if(context.enabled!==true||context.sourceReady!==true||!sources||!accepted.has(sources)||auth.status!=='ready'||!auth.userId||!Number.isSafeInteger(auth.revision)||!scope||auth.storeId!==scope.storeId||scope.storeId!=='d7500000-0000-4000-8000-000000000009'||scope.currency!=='GBP'||scope.from!=='2026-10-01'||scope.to!=='2026-10-31'||!Array.isArray(selected)||selected.length>2||new Set(selected).size!==selected.length||selected.some(id=>!Object.hasOwn(cashCauseLabels,id)))return null;
+ return {userId:auth.userId,authorityRevision:auth.revision,expectedSources:sources,scope:{storeId:scope.storeId,currency:scope.currency,from:scope.from,to:scope.to},ids:[...selected].sort()};
 }
 export function privateCashMonth(storeId:string,month:string):PrivateCashScope|null{
  if(!storeId||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return null;
  const [year,m]=month.split('-').map(Number);if(year<2000||year>2100)return null;
  return {storeId,currency:'GBP',from:month+'-01',to:new Date(Date.UTC(year,m,0)).toISOString().slice(0,10)};
 }
-export type PrivateCashPreview={contract:'cash-insight-preview-v1';state:'supported';scope:PrivateCashScope&{timezone:'Europe/London'};verification:'member-authorised-current-selected-read-snapshot';availableCauseIds:string[];selectedCauseIds:string[];commentary:{text:string;status:'requires-human-review';canPublish:false;author:'application-rendered'};checkedAt:string};
-/** Never relabel a retained response for a changed company/month/selection. */
-const exact=(value:any,keys:string[])=>!!value&&typeof value==='object'&&!Array.isArray(value)&&Object.getPrototypeOf(value)===Object.prototype&&Object.keys(value).sort().join(',')===[...keys].sort().join(',');
-export function privateCashPreview(raw:any,scope:PrivateCashScope,selected:string[],now=Date.now()):PrivateCashPreview|null{
- if(!exact(raw,['state','contract','scope','verification','checkedAt','availableCauseIds','selectedCauseIds','commentary'])||!exact(raw.scope,['storeId','currency','from','to','timezone'])||!exact(raw.commentary,['text','status','canPublish','author'])||raw.verification!=='member-authorised-current-selected-read-snapshot'||raw.scope.timezone!=='Europe/London'||raw.contract!=='cash-insight-preview-v1'||raw.state!=='supported'||!raw.scope||Object.keys(scope).some(k=>raw.scope[k]!==scope[k as keyof PrivateCashScope]))return null;
+export type PrivateCashPreview={contract:'cash-insight-preview-v2';state:'supported';scope:PrivateCashScope&{timezone:'Europe/London'};sources:CashInsightSources;verification:'member-authorised-current-selected-read-snapshot';availableCauseIds:string[];selectedCauseIds:string[];commentary:{text:string;status:'requires-human-review';canPublish:false;author:'application-rendered'};checkedAt:string};
+/** Never display a paragraph read against another current OR prior source. */
+export function privateCashPreview(raw:unknown,scope:PrivateCashScope,selected:string[],expectedSources:AcceptedPrivateCashSources|null,now=Date.now()):PrivateCashPreview|null{
+ if(!expectedSources||!accepted.has(expectedSources)||!exact(raw,['state','contract','scope','sources','verification','checkedAt','availableCauseIds','selectedCauseIds','commentary'])||!sourceShape(raw.sources)||!sameSources(raw.sources,expectedSources)||!exact(raw.scope,['storeId','currency','from','to','timezone'])||!exact(raw.commentary,['text','status','canPublish','author'])||raw.verification!=='member-authorised-current-selected-read-snapshot'||raw.scope.timezone!=='Europe/London'||raw.contract!=='cash-insight-preview-v2'||raw.state!=='supported'||raw.scope.storeId!==scope.storeId||raw.scope.currency!==scope.currency||raw.scope.from!==scope.from||raw.scope.to!==scope.to)return null;
  const a=raw.availableCauseIds,s=raw.selectedCauseIds,c=raw.commentary;
- if(!Array.isArray(a)||new Set(a).size!==a.length||!a.every((x:any)=>typeof x==='string'&&Object.hasOwn(cashCauseLabels,x))||!Array.isArray(s)||s.length>2||new Set(s).size!==s.length||!s.every((x:any)=>a.includes(x))||JSON.stringify([...s].sort())!==JSON.stringify([...selected].sort()))return null;
- if(!c||c.status!=='requires-human-review'||c.canPublish!==false||c.author!=='application-rendered'||typeof c.text!=='string'||!c.text.trim()||c.text.length>4000||typeof raw.checkedAt!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(raw.checkedAt)||!Number.isFinite(Date.parse(raw.checkedAt))||Date.parse(raw.checkedAt)>now)return null;
- return {contract:raw.contract,state:raw.state,scope:{...scope,timezone:'Europe/London'},verification:raw.verification,availableCauseIds:[...a],selectedCauseIds:[...s],commentary:{text:c.text,status:c.status,canPublish:false,author:c.author},checkedAt:raw.checkedAt};
+ if(!Array.isArray(a)||new Set(a).size!==a.length||!a.every((x:unknown)=>typeof x==='string'&&Object.hasOwn(cashCauseLabels,x))||!Array.isArray(s)||s.length>2||new Set(s).size!==s.length||!s.every((x:unknown)=>a.includes(x))||JSON.stringify([...s].sort())!==JSON.stringify([...selected].sort()))return null;
+ if(c.status!=='requires-human-review'||c.canPublish!==false||c.author!=='application-rendered'||typeof c.text!=='string'||!c.text.trim()||c.text.length>4000||typeof raw.checkedAt!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(raw.checkedAt)||!Number.isFinite(Date.parse(raw.checkedAt))||Date.parse(raw.checkedAt)>now)return null;
+ return {contract:raw.contract,state:raw.state,scope:{...scope,timezone:'Europe/London'},sources:{current:{...raw.sources.current},previous:{...raw.sources.previous}},verification:raw.verification,availableCauseIds:[...a],selectedCauseIds:[...s],commentary:{text:c.text,status:c.status,canPublish:false,author:c.author},checkedAt:raw.checkedAt};
 }

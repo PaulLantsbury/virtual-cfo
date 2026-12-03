@@ -11,3 +11,11 @@ export function withObservedScoutSnapshot(current:ScoutSnapshot|null,r:ObservedR
  if(['storeId','currency','timezone','from','to'].some(k=>(current.scope as any)[k]!== (observed.scope as any)[k])||current.financial.sales!==observed.financial.sales||current.financial.orders!==observed.financial.orders)return current;
  return {...current,cash:current.cash??observed.cash,acquisition:current.acquisition??observed.acquisition};
 }
+
+/** Describe only observation supplements actually used by the merged snapshot. */
+export function observedScoutSources(base:ScoutSnapshot|null,merged:ScoutSnapshot|null,r:ObservedRange|null){
+ if(!r||!merged)return null;
+ const cash=!!merged.cash&&merged.cash!==base?.cash,customers=!!merged.acquisition&&merged.acquisition!==base?.acquisition;
+ if(!cash&&!customers)return null;
+ return {cash,customers,sourceGeneration:r.source.sourceGeneration,observedAt:r.observedAt,from:r.scope.from,to:r.scope.to};
+}

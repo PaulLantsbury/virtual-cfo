@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+import {cashOwnerBriefing} from '../src/lib/ownerBriefing.ts';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {observedScoutSnapshot,withObservedScoutSnapshot,observedScoutSources} from '../src/lib/scout/observed-snapshot.ts';
 import {buildScoutOverview} from '../src/lib/scout/overview-model.ts';
@@ -12,3 +14,18 @@ test('observed fallback never replaces already accepted cash/customer sources',(
 test('matching profit plus observed cash cannot invent working-capital cause; complete reconciled historical bridge retains insight',()=>{const r=source('2026-11-05','2026-11-09'),o=observedScoutSnapshot(r),f={...o,financial:{...o.financial,contribution:1200000,overheads:200000,ebitda:1000000},cash:null,acquisition:null},merged=withObservedScoutSnapshot(f,r),m=buildScoutOverview({current:merged,comparisonLabel:'None'});assert.equal(m.outcomes.find(o=>o.id==='operatingCash').value,-290039);assert.equal(m.insights.some(i=>i.id==='cash-conversion'),false);const full={...merged,cash:{...merged.cash,stock:-1290039,debtors:0,settlements:0,supplierCredit:0,otherWorkingCapital:0}},supported=buildScoutOverview({current:full,comparisonLabel:'None'});assert.equal(supported.insights.some(i=>i.id==='cash-conversion'),true);});
 
 test('source disclosure identifies only dated observation supplements actually used',()=>{const r=source('2026-11-23','2026-11-29'),o=observedScoutSnapshot(r);assert.deepEqual(observedScoutSources(null,o,r),{cash:true,customers:true,sourceGeneration:'1',observedAt:r.observedAt,from:r.scope.from,to:r.scope.to});const base={...o,scope:{...o.scope,versionId:'22222222-2222-4222-8222-222222222222'},cash:null};const mixed=withObservedScoutSnapshot(base,r);assert.deepEqual(observedScoutSources(base,mixed,r),{cash:true,customers:false,sourceGeneration:'1',observedAt:r.observedAt,from:r.scope.from,to:r.scope.to});assert.equal(observedScoutSources(base,base,r),null);});
+
+test('the actual Scout observation-only opening passes accepted dates and preserves unknown-cost limits',()=>{
+ const page=readFileSync(new URL('../src/pages/scouts-view.tsx',import.meta.url),'utf8');
+ const line=page.split('\n').find(s=>s.includes('const ownerBriefing='));
+ assert.ok(line);
+ const expression=line.slice(line.indexOf('?cashOwnerBriefing(')+1,line.indexOf(':financialOwnerBriefing('));
+ assert.ok(expression.startsWith('cashOwnerBriefing('));
+ const opening=current=>Function('cashOwnerBriefing','observed','return '+expression)(cashOwnerBriefing,{current});
+ for(const [from,to,label,amount,bank] of [
+  ['2026-11-23','2026-11-29','23 to 29 November 2026','24,199.40','369,703.27'],
+  ['2026-11-05','2026-11-09','5 to 9 November 2026','2,900.39','304,822.67']
+ ]){const text=opening(source(from,to));assert.ok(text.includes(label),text);assert.ok(text.includes(amount),text);assert.ok(text.includes(bank),text);assert.doesNotMatch(text,/report dates could not be checked/);assert.match(text,/Complete costs and profit for these dates are not yet established/);}
+ const invalid=source('2026-11-23','2026-11-29');invalid.scope={...invalid.scope,from:'invalid'};
+ const withheld=opening(invalid);assert.match(withheld,/report dates could not be checked/);assert.doesNotMatch(withheld,/24,199.40|369,703.27/);
+});

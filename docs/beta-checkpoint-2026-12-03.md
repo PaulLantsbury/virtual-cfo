@@ -1,20 +1,21 @@
 # Night Scout beta checkpoint — 3 December 2026
 
-## Completed
+## Completed and independently checked
 
-November’s missing Plan records are published and verified on staging. The latest three-month baseline works; earlier Plan, cash and customer figures were checked and preserved.
+November’s missing Plan records are published and verified on staging. The latest three-month baseline works, and earlier figures are preserved.
 
-The corrected daily-update database installation is now committed and independently verified. Existing records and protections are preserved, temporary installer permissions were removed, and the finite future-day inputs are in place. The corrected job source is deployed with its command disabled. No daily update has been run manually.
+The daily cash/customer database safeguards are installed. Existing data and protections were verified, and temporary installation permissions were removed. The private settings match, the approved job and website versions are live, and automatic daily cash/customer updates are enabled on the existing schedule. No manual run or financial catch-up was performed.
 
-## Current hold
+All five signed-in pages were checked against retained November figures. Supported December dates show their figures; uncovered dates remain blank rather than substituting older data. Signed-out access is refused. Independent reviewers accepted the installed safeguards, delivery, release evidence and final enabled configuration.
 
-The reviewed private file saved correctly, but its matching verification setting did not retain the attempted edit. Fresh readback found the previous value. The coordinator stopped before deployment or activation, and independent review accepted a minimal one-setting correction for renewed approval. The working website remains unchanged; the existing daily job remains temporarily disabled.
+## Next verification
 
-## Next steps
+Verify the first genuine overnight update on 4 December at 02:00 London: financial records, refreshed reports and cash/customer observations must agree, retain earlier records and stay within existing resource limits. Enabled configuration is not proof of a successful overnight run. The existing finite end date is unchanged.
 
-1. Obtain approval to correct only that verification setting, then confirm the persisted file and setting match.
-2. Apply the matching disabled job deployment, restore financial processing and verify the approved website release.
-3. Enable daily cash/customer updates only after all checks pass, retaining the existing schedule and finite end date.
-4. Verify the next genuine overnight run adds the correct figures without repeating financial records.
+## Remaining prototype work
 
-Provider integrations and AI commentary remain separate prototype workstreams. No provider calls, AI calls, new service or extra subscription was included.
+- Complete the hosted signed-in nonmember access test when an authorised registered test account is available.
+- Connect the remaining unsupported first-order and repeat-customer measures; do not replace missing values with examples.
+- Continue provider connections and guarded CFO commentary as separate workstreams.
+
+No provider calls, AI calls, new service or extra subscription were included in this release.

@@ -58,8 +58,16 @@ export async function preparePreparedCatalogQuery(ordinarySql,expected){
 /** Pin and subtract only the explicit observed extension before the unchanged
  * financial validator. Exact new protection/ACL hashes require separate review. */
 export function observedCatalogueExtension(observed){
- const names=['finance_observed_supplement_v1.snapshots','finance_history_v2.prepared_sets','finance_review_supplement_v1.snapshots','finance_history_v2.correction_versions'];
- return {tables:(observed?.tables??[]).filter(t=>names.includes(key(t))),definers:(observed?.unsafeSecurityDefinerExecute??[]).filter(f=>f.schema==='finance_observed_supplement_v1'),schemaGrants:(observed?.schemaPrivileges??[]).filter(g=>g.grantee==='night_scout_review_service')};
+ // Version 1 retains the reviewed binding order; database scan order is not authority.
+ const names=['finance_history_v2.prepared_sets','finance_observed_supplement_v1.snapshots','finance_history_v2.correction_versions','finance_review_supplement_v1.snapshots'];
+ const signatures=['guard_prefix_insert:','daily_refresh_input:','publish_daily:jsonb, text, jsonb'];
+ const ordered=(items,order,identity)=>items.slice().sort((a,b)=>{
+  const rank=x=>{const i=order.indexOf(identity(x));return i<0?order.length:i;};
+  const difference=rank(a)-rank(b);if(difference)return difference;
+  const left=identity(a),right=identity(b);if(left!==right)return left<right?-1:1;
+  const leftDigest=statisticsDigest(a),rightDigest=statisticsDigest(b);return leftDigest<rightDigest?-1:leftDigest>rightDigest?1:0;
+ });
+ return {tables:ordered((observed?.tables??[]).filter(t=>names.includes(key(t))),names,key),definers:ordered((observed?.unsafeSecurityDefinerExecute??[]).filter(f=>f.schema==='finance_observed_supplement_v1'),signatures,f=>f.name+':'+f.arguments),schemaGrants:ordered((observed?.schemaPrivileges??[]).filter(g=>g.grantee==='night_scout_review_service'),['USAGE'],g=>g.privilege)};
 }
 function admitObservedExtension(observed,expected){
  if(!expected?.observedRefresh)return {observed,findings:[]};

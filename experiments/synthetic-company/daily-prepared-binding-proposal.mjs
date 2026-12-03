@@ -24,3 +24,20 @@ export function preparePrivatePreparedBinding(originalBytes,review){
  validateOperatorBinding(binding);const bytes=Buffer.from(JSON.stringify(binding)+'\n','utf8');
  return {bytes,sha256:digest(bytes),review:{contract:review.contract,sourceRevision:review.sourceRevision,reviewRef:review.reviewRef,priorBindingSha256:review.priorBindingSha256}};
 }
+
+/** Narrow observed amendment to the already prepared feed. No connection,
+ * financial material, membership, programme or expiry changes are permitted. */
+export function preparePrivateObservedBinding(originalBytes,review){
+ ensure(Buffer.isBuffer(originalBytes)&&originalBytes.length>0&&originalBytes.length<=1048576,'Bounded original private binding bytes required');
+ ensure(review?.contract==='reviewed-observed-feed-binding-amendment-v1'&&review.reviewAccepted===true&&sha(review.priorBindingSha256)&&digest(originalBytes)===review.priorBindingSha256,'Exact independently reviewed original binding required');
+ ensure(sha(review.preparedCatalogueSha256)&&sha(review.observedCatalogueSha256)&&sha(review.eventsProtectionSha256)&&sha(review.reviewedDaysProtectionSha256)&&/^[a-f0-9]{40}$/.test(review.sourceRevision??'')&&typeof review.reviewRef==='string'&&review.reviewRef.trim().length>0,'Exact independently reviewed observed source/catalogue pins required');
+ const binding=validateOperatorBinding(JSON.parse(originalBytes.toString('utf8')));
+ ensure(binding.expected.preparedRefresh?.reviewAccepted===true&&binding.expected.observedRefresh===undefined,'Existing prepared capability and fresh observed amendment required');
+ ensure(binding.expected.tableProtectionHashes&&binding.expected.planProtectionHashes,'Existing financial protection bindings required');
+ binding.expected.tableProtectionHashes={...binding.expected.tableProtectionHashes,events:review.eventsProtectionSha256};
+ binding.expected.planProtectionHashes={...binding.expected.planProtectionHashes,reviewed_days:review.reviewedDaysProtectionSha256};
+ binding.expected.preparedRefresh={...binding.expected.preparedRefresh,catalogHash:review.preparedCatalogueSha256};
+ binding.expected.observedRefresh={reviewAccepted:true,catalogHash:review.observedCatalogueSha256};
+ validateOperatorBinding(binding);const bytes=Buffer.from(JSON.stringify(binding)+'\n');
+ return {bytes,sha256:digest(bytes),review:{contract:review.contract,sourceRevision:review.sourceRevision,reviewRef:review.reviewRef,priorBindingSha256:review.priorBindingSha256}};
+}

@@ -76,23 +76,28 @@ export async function verifyRenderBindingDelivery({stage=stageRenderMountedBindi
  }finally{try{await staged.cleanup();}catch{/* An owner-only leftover must not mask a validation error. */}}
 }
 /** Disabled returns before any secret operation, temporary copy or operator import. */
-export async function renderDailyCli(argv=process.argv.slice(2),{stage=stageRenderMountedBinding,invoke=async args=>(await import('./daily-operator.mjs')).dailyOperatorCli(args),readBinding=async path=>(await import('./daily-operator.mjs')).readPrivateOperatorBinding(path),refresh=async options=>(await import('./daily-prepared-refresh.mjs')).refreshAfterDailyReceipt(options),initialize=async options=>(await import('./daily-prepared-refresh.mjs')).initializePreparedReporting(options)}={}){
+export async function renderDailyCli(argv=process.argv.slice(2),{stage=stageRenderMountedBinding,invoke=async args=>(await import('./daily-operator.mjs')).dailyOperatorCli(args),readBinding=async path=>(await import('./daily-operator.mjs')).readPrivateOperatorBinding(path),refresh=async options=>(await import('./daily-prepared-refresh.mjs')).refreshAfterDailyReceipt(options),initialize=async options=>(await import('./daily-prepared-refresh.mjs')).initializePreparedReporting(options),refreshObserved=async options=>(await import('./daily-observed-refresh.mjs')).refreshObservedAfterPrepared(options)}={}){
  if(argv.includes('--initialize-prepared')){
   ensure(argv.length===1,'prepared-initialization-is-a-separate-purpose');const staged=await stage();
   try{return await initialize({binding:await readBinding(staged.path)});}finally{try{await staged.cleanup();}catch{}}
  }
  if(argv.includes('--verify-delivery')){ensure(argv.length===1,'delivery-verification-is-a-separate-purpose');return verifyRenderBindingDelivery({stage,readBinding});}
- let enabled=false,recurring=false,refreshPrepared=false,mode='inspect';
- for(const arg of argv){if(arg==='--enabled')enabled=true;else if(arg==='--recurring')recurring=true;else if(arg==='--refresh-prepared')refreshPrepared=true;else if(arg==='--mode=inspect')mode='inspect';else if(arg==='--mode=append')mode='append';else ensure(false,'unsupported-render-wrapper-option');}
+ let enabled=false,recurring=false,refreshPrepared=false,refreshObservedEnabled=false,mode='inspect';
+ for(const arg of argv){if(arg==='--enabled')enabled=true;else if(arg==='--recurring')recurring=true;else if(arg==='--refresh-prepared')refreshPrepared=true;else if(arg==='--refresh-observed')refreshObservedEnabled=true;else if(arg==='--mode=inspect')mode='inspect';else if(arg==='--mode=append')mode='append';else ensure(false,'unsupported-render-wrapper-option');}
  if(!enabled)return {state:'disabled',mode,connections:0};
  ensure(!refreshPrepared||(recurring&&mode==='append'),'prepared-refresh-requires-recurring-append');
+ ensure(!refreshObservedEnabled||refreshPrepared,'observed-refresh-requires-prepared-refresh');
  const staged=await stage();
  try{
   const binding=refreshPrepared?await readBinding(staged.path):null;
   if(refreshPrepared)ensure(binding.appendApproved===true&&binding.expected?.preparedRefresh?.role==='daily_prepared_refresh'&&binding.expected.preparedRefresh.reviewAccepted===true,'reviewed-prepared-refresh-binding-required');
+  if(refreshObservedEnabled)ensure(binding.expected?.observedRefresh?.reviewAccepted===true,'reviewed-observed-refresh-binding-required');
   const receipt=await invoke(['--enabled',...(recurring?['--recurring']:[]),'--mode='+mode,'--binding-file='+staged.path]);
   if(!refreshPrepared||receipt?.mode!=='append'||!['committed-reconciled','already-recorded-inspect'].includes(receipt.state))return receipt;
-  return {...receipt,preparedRefresh:await refresh({binding,receipt})};
+  const preparedRefresh=await refresh({binding,receipt});
+  if(!refreshObservedEnabled)return {...receipt,preparedRefresh};
+  try{return {...receipt,preparedRefresh,observedRefresh:await refreshObserved({binding,receipt,preparedRefresh})};}
+  catch(error){return {...receipt,preparedRefresh,observedRefresh:{state:'observed-refresh-stopped',errorClass:error.operatorErrorClass??'observed-refresh-refused',publicationAttempted:error.observedPublicationAttempted===true,outcomeUnknown:error.observedOutcomeUnknown===true,financialPublicationKnown:true,financialAppendRepeated:false,retryPermitted:false}};}
  }
  finally{try{await staged.cleanup();}catch{/* Keep an original operator/uncertain outcome; a retained copy is still owner-only. */}}
 }

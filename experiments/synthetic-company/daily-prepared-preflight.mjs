@@ -24,7 +24,13 @@ export function validatePreparedRefreshCatalogue(observed,expected,ordinary,stat
  check(edges.every(m=>m.role===PREPARED_REFRESH_ROLE&&((m.member===runtime&&!m.adminOption&&!m.inheritOption&&m.setOption)||(m.member===expected?.managementRole?.name&&m.adminOption&&!m.inheritOption&&!m.setOption))),'unreviewed-prepared-role-membership');
  check(Array.isArray(observed?.unsafeCreate)&&observed.unsafeCreate.length===0&&observed.databaseCreate===false,'prepared-create-authority-forbidden');
  check(Array.isArray(observed?.unsafeSequencePrivileges)&&observed.unsafeSequencePrivileges.length===0,'prepared-sequence-authority-forbidden');
- check(Array.isArray(observed?.securityDefinerExecute)&&observed.securityDefinerExecute.length===0,'prepared-security-definer-execute-forbidden');
+ const observedOptIn=expected?.observedRefresh;
+ check(observedOptIn===undefined||exact(observedOptIn,['reviewAccepted','catalogHash'])&&observedOptIn.reviewAccepted===true&&/^[a-f0-9]{64}$/.test(observedOptIn.catalogHash),'exact-reviewed-observed-opt-in-required');
+ const definers=observed?.securityDefinerExecute;
+ if(observedOptIn?.reviewAccepted===true){
+  const signatures=['daily_refresh_input:','publish_daily:jsonb, text, jsonb'];
+  check(Array.isArray(definers)&&definers.length===2&&signatures.every(signature=>definers.filter(f=>f.schema==='finance_observed_supplement_v1'&&f.name+':'+f.arguments===signature&&typeof f.definition==='string'&&f.definition.length>0&&typeof f.owner==='string'&&f.owner!==PREPARED_REFRESH_ROLE&&typeof f.acl==='string').length===1),'exact-observed-security-definer-capability-required');
+ }else check(Array.isArray(definers)&&definers.length===0,'prepared-security-definer-execute-forbidden');
  const stats=expected?.statisticsCompatibility?validateStatisticsCompatibility(statisticsObserved,expected.statisticsCompatibility,[expected.callerRole,expected.ownerRole,...new Set((expected.memberships??[]).map(m=>m.member)),PREPARED_REFRESH_ROLE]):null;
  const allowedStats=stats?.state==='reviewed-public-statistics-metadata-only'?stats.allowedRelations:[];if(stats)check(stats.findings.length===0,'prepared-statistics-profile-differs');
  const requiredProtections=new Set(PREPARED_SOURCE_READS.map(n=>'finance_history_v2.'+n).concat(['finance_history_v2.source_generations','finance_history_v2.prepared_months','finance_history_v2.prepared_sets','finance_history_v2.runs','finance_history_v2.correction_receipts','finance_review_supplement_v1.snapshots','public.stores']));check(Array.isArray(observed?.protections),'prepared-source-protection-audit-required');for(const p of observed?.protections??[]){requiredProtections.delete(key(p));check(p.rls===true&&p.owner!==PREPARED_REFRESH_ROLE&&p.owner!==expected.ownerRole&&p.owner!==expected.callerRole&&Array.isArray(p.policies)&&Array.isArray(p.triggers)&&Array.isArray(p.constraints),'prepared-source-protection-shape-differs:'+key(p));}check(requiredProtections.size===0,'prepared-source-protection-missing');
@@ -49,10 +55,30 @@ export async function preparePreparedCatalogQuery(ordinarySql,expected){
  const index=base.values.length+1,extra=(await readFile(new URL('./daily-prepared-preflight.sql',import.meta.url),'utf8')).replaceAll('$1::text',()=>'$'+index+'::text');base.values.push(PREPARED_REFRESH_ROLE);
  return {sql:`SELECT ordinary.preflight${expected.statisticsCompatibility?',ordinary.statistics_preflight':''},prepared.prepared_preflight FROM (${base.sql.trim().replace(/;$/,'')}) ordinary CROSS JOIN (${extra.trim().replace(/;$/,'')}) prepared`,values:base.values};
 }
+/** Pin and subtract only the explicit observed extension before the unchanged
+ * financial validator. Exact new protection/ACL hashes require separate review. */
+export function observedCatalogueExtension(observed){
+ const names=['finance_observed_supplement_v1.snapshots','finance_history_v2.prepared_sets','finance_review_supplement_v1.snapshots','finance_history_v2.correction_versions'];
+ return {tables:(observed?.tables??[]).filter(t=>names.includes(key(t))),definers:(observed?.unsafeSecurityDefinerExecute??[]).filter(f=>f.schema==='finance_observed_supplement_v1'),schemaGrants:(observed?.schemaPrivileges??[]).filter(g=>g.grantee==='night_scout_review_service')};
+}
+function admitObservedExtension(observed,expected){
+ if(!expected?.observedRefresh)return {observed,findings:[]};
+ const extension=observedCatalogueExtension(observed),findings=[];
+ const check=(ok,m)=>{if(!ok)findings.push(m);};
+ check(statisticsDigest(extension)===expected.observedRefresh.catalogHash,'reviewed-observed-extension-catalogue-differs');
+ const names=['finance_observed_supplement_v1.snapshots','finance_history_v2.prepared_sets','finance_review_supplement_v1.snapshots','finance_history_v2.correction_versions'];
+ check(extension.tables.length===4&&names.every(n=>extension.tables.filter(t=>key(t)===n).length===1),'observed-extension-relations-required');
+ for(const t of extension.tables)check(t.kind==='r'&&t.rls===true&&![expected.ownerRole,expected.callerRole,PREPARED_REFRESH_ROLE].includes(t.owner)&&t.ownerSelect===true&&!t.callerSelect&&!t.callerColumnSelect&&!t.callerDml&&!t.callerColumnUpdate&&!t.ownerDeleteTruncate&&!t.unexpectedControlPrivileges&&(t.ownerUpdateColumns??[]).length===0&&t.ownerInsert===(key(t)==='finance_observed_supplement_v1.snapshots')&&(!t.ownerColumnInsert||t.ownerInsert),'observed-owner-authority-differs:'+key(t));
+ const signatures=['daily_refresh_input:','publish_daily:jsonb, text, jsonb','guard_prefix_insert:'];
+ check(extension.definers.length===3&&signatures.every(sig=>extension.definers.filter(f=>f.principal===expected.ownerRole&&f.name+':'+f.arguments===sig).length===1),'observed-owner-definer-authority-differs');
+ check(extension.schemaGrants.length===1&&extension.schemaGrants[0].privilege==='USAGE','observed-reporting-schema-usage-only');
+ return {findings,observed:{...observed,tables:(observed?.tables??[]).map(t=>names.includes(key(t))?{...t,ownerSelect:false,ownerColumnSelect:false,ownerInsert:false,ownerColumnInsert:false}:t),unsafeSecurityDefinerExecute:(observed?.unsafeSecurityDefinerExecute??[]).filter(f=>f.schema!=='finance_observed_supplement_v1'),schemaPrivileges:(observed?.schemaPrivileges??[]).filter(g=>g.grantee!=='night_scout_review_service')}};
+}
 export function validatePreparedDailyPreflight(observed,expected,statisticsObserved,preparedObserved){
  if(!expected?.preparedRefresh)return validateDailyPreflightWithStatistics(observed,expected,statisticsObserved);
  const extension=validatePreparedRefreshCatalogue(preparedObserved,expected,observed,statisticsObserved);
  if(extension.findings.length)return {state:'blocked',activationAllowed:false,findings:extension.findings};
+ const observedExtension=admitObservedExtension(observed,expected);if(observedExtension.findings.length)return {state:'blocked',activationAllowed:false,findings:observedExtension.findings};observed=observedExtension.observed;
  const baseExpected={...expected,memberships:expected.memberships.filter(m=>m.role!==PREPARED_REFRESH_ROLE),managementMemberships:expected.managementMemberships?.filter(m=>m.role!==PREPARED_REFRESH_ROLE)};
  const adjusted={...observed,memberships:(observed.memberships??[]).filter(m=>m.role!==PREPARED_REFRESH_ROLE),managementMemberships:(observed.managementMemberships??[]).filter(m=>m.role!==PREPARED_REFRESH_ROLE),tables:(observed.tables??[]).map(t=>key(t)==='finance_history_v2.source_generations'?{...t,ownerSelect:false,ownerColumnSelect:false,ownerInsert:false,ownerColumnInsert:false,ownerUpdateColumns:[]}:t)};
  const stats=statisticsObserved?{...statisticsObserved,principals:statisticsObserved.principals?.filter(p=>p.name!==PREPARED_REFRESH_ROLE)}:statisticsObserved;

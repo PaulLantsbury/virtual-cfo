@@ -19,3 +19,15 @@ Verify the first genuine overnight update on 4 December at 02:00 London: financi
 - Continue provider connections and guarded CFO commentary as separate workstreams.
 
 No provider calls, AI calls, new service or extra subscription were included in this release.
+
+## End-of-day handover and next session — Friday 4 December
+
+Development and review work are stopped for the day. The approved hosted daily schedule remains enabled and does not depend on the Mac staying awake. No further manual run, retry, catch-up, release or provider action is planned tonight.
+
+Tomorrow’s first focused parallel batch:
+
+1. Check the genuine 02:00 London run and its committed financial, prepared-report and cash/customer records. Confirm coverage advances correctly, prior records remain intact, and the combined job stays within its resource limits. A successful exit or the earlier outside-window no-op is not sufficient proof.
+2. Have independent testers check the new figures across Scout’s View, Profit Engine, Growth & Marketing, Cash Control and Plan. Compare against accepted source records and calculations, check shared dates and coverage boundaries, and distinguish new supported figures from still-unsupported measures.
+3. Reconcile the findings and update this roadmap checkpoint and the private handover before choosing the next prototype batch. If anything failed, inspect first and prepare a reviewed fix; do not automatically rerun or recreate accepted records.
+
+The first overnight run is still unverified at today’s close. Remaining provider connections, guarded AI commentary and unsupported customer measures remain recorded prototype work; no new scope is started tonight.

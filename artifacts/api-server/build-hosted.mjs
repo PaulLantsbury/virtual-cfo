@@ -11,7 +11,8 @@ const allowedEnvironment=new Set([
  'PATH','HOME','TMPDIR','TMP','TEMP','XDG_CACHE_HOME','PNPM_HOME','COREPACK_HOME',
  'CI','NODE_ENV','NODE_OPTIONS','SSL_CERT_FILE','NODE_EXTRA_CA_CERTS',
  'HTTP_PROXY','HTTPS_PROXY','NO_PROXY','http_proxy','https_proxy','no_proxy',
- 'NPM_CONFIG_REGISTRY','npm_config_registry','VITE_SUPABASE_URL','VITE_SUPABASE_ANON_KEY'
+ 'NPM_CONFIG_REGISTRY','npm_config_registry','VITE_SUPABASE_URL','VITE_SUPABASE_ANON_KEY',
+ 'VITE_OBSERVED_SUPPLEMENT_DISPLAY'
 ]);
 const buildEnvironment=Object.fromEntries(Object.entries(process.env).filter(([name])=>allowedEnvironment.has(name)));
 

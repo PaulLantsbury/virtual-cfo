@@ -1,9 +1,11 @@
 import {Router,type IRouter} from 'express';
 import {validProfitScope} from '../../../../experiments/financial-v1/profit-reporting-service.mjs';
+import {validObservedScope,publicObservedRange} from '../../../../experiments/synthetic-company/observed-supplement-reader.mjs';
 type PlanMonth={from:string;to:string;versionId:string};
 export interface SupplementalReportingService {
  read(scope:{storeId:string;currency:string;from:string;to:string},authorization:string,selection:{edition:string;versionId:string},kind:'cash'|'acquisition'):Promise<any>;
  readPlan?(scope:{storeId:string;currency:string},authorization:string,months:PlanMonth[]):Promise<any>;
+ readObserved?(scope:{storeId:string;currency:string;from:string;to:string},authorization:string):Promise<any>;
 }
 const edition='synthetic-history-v2-2026-11';
 const exact=(v:any,keys:string)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===keys;
@@ -12,6 +14,18 @@ const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{
 /** Optional read-only trusted service. No browser chooses database credentials, roles or source payloads. */
 export function createSupplementalReportingRouter(service?:SupplementalReportingService):IRouter{
  const router=Router();router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next();});
+ router.get('/observed',async(req,res)=>{
+  const q=req.query,auth=req.headers.authorization;
+  if(typeof auth!=='string'||auth.length>8192||!/^Bearer [^\s,]+$/i.test(auth)){res.status(401).json({error:'Sign-in required'});return;}
+  if(!exact(q,'currency,from,storeId,to')||!validObservedScope(q)){res.status(400).json({error:'Choose exact observed dates'});return;}
+  if(!service?.readObserved){res.status(503).json({error:'Observed reporting is not configured'});return;}
+  try{
+   const result=await service.readObserved(q as any,auth);
+   if(result?.state==='supported'&&(result.contract!=='synthetic-observed-range-v1'||result.scope?.storeId!==q.storeId||result.scope?.from!==q.from||result.scope?.to!==q.to||result.scope?.currency!=='GBP'||result.scope?.timezone!=='Europe/London'))throw Error('Mismatched observed result');
+   if(result?.state!=='supported'&&result?.state!=='unavailable')throw Error('Invalid observed result');
+   res.status(200).json(publicObservedRange(result,q as any));
+  }catch(e){const m=(e as Error)?.message??'';res.status(/sign.in/i.test(m)?401:/membership required/.test(m)?403:503).json({error:'Observed records could not be checked'});}
+ });
  router.get('/plan-baseline',async(req,res)=>{
   if(!service?.readPlan){res.status(503).json({error:'Plan source checks are not configured'});return;}
   const auth=req.headers.authorization,q=req.query;

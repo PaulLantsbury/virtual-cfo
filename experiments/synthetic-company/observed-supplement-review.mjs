@@ -1,0 +1,2 @@
+/** Finite proposed material pin; this is not publication or activation authority. */
+export const OBSERVED_SUPPLEMENT_REVIEW=Object.freeze({pin:Object.freeze({storeId:'d7500000-0000-4000-8000-000000000009',edition:'synthetic-history-v2-2026-11',sourceGeneration:'1',throughDay:'2026-11-29'}),bodyHash:'03a7049d4fb824f617ebd1ab80e24f55a522bf09bb89fc5c56061e2bb5c0849f',prefixEventCount:97092,openingCashSnapshot:Object.freeze({snapshotId:'1063fdcb-0174-410d-82ad-e44378ecefba',bodyHash:'404c2f65899a7bf812398e81d4e8748e1ee37b4a0139b9631086d9e277e106d9'})});

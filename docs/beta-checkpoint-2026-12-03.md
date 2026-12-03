@@ -8,11 +8,11 @@ Final local database tests and independent reviews passed for the proposed daily
 
 ## Current hold
 
-The live daily-update installation stopped on an administrator permission error. Independent read-only checks confirmed the transaction left existing data and protections unchanged. No automatic retry or activation occurred. The website remains working. The existing daily job is temporarily disabled while a narrowly scoped installer correction is prepared and tested against staging’s actual permission model.
+The live daily-update installation stopped on an administrator permission error. Independent read-only checks confirmed the transaction left existing data and protections unchanged. No automatic retry or activation occurred. The website remains working. The existing daily job is temporarily disabled while a narrowly scoped installer correction awaits renewed approval. It has passed tests using staging’s actual permission model and independent review, including removal of temporary installation permissions and stable protection checks.
 
 ## Next steps
 
-1. Independently review the corrected installer and request approval for one further attempt, or an explicit recovery decision.
+1. Obtain renewed exact approval for one further corrected attempt, or an explicit recovery decision.
 2. Complete installation and website checks; enable daily cash/customer updates only if every required check passes.
 3. Verify the next genuine overnight run adds the correct figures without repeating financial records. The existing finite end date stays unchanged.
 

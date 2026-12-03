@@ -20,6 +20,6 @@ export async function initialiseHistoryReportingRuntime(config,factories,{enable
   createPool:options=>{const pool=factories.createPool(options);database=reviewDatabase(pool);return pool;},
   createAuthClient:(...args)=>{auth=factories.createAuthClient(...args);return auth;}
  });
- try{const linked=attachHistoryReader(runtime,database,auth,{enabled:true,preparedReporting});if(!supplementalEnabled)return linked;const service=createSupplementalService(database,auth,{validators:supplementalValidators,preparedReporting});return {...linked,supplementalService:observedSupplementEnabled?{...service,readObserved:createObservedSupplementService(database,auth,OBSERVED_SUPPLEMENT_REVIEW).read}:service};}
+ try{const linked=attachHistoryReader(runtime,database,auth,{enabled:true,preparedReporting});if(!supplementalEnabled)return linked;const service=createSupplementalService(database,auth,{validators:supplementalValidators,preparedReporting});return {...linked,supplementalService:observedSupplementEnabled?{...service,readObserved:createObservedSupplementService(database,auth,OBSERVED_SUPPLEMENT_REVIEW,{dailyAdmission:true}).read}:service};}
  catch(error){await runtime.close();throw error;}
 }

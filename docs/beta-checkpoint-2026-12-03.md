@@ -57,3 +57,13 @@ The guarded cash/customer access-rule correction was applied once. Independent c
 No manual run, financial replay, new observation publication, website change, provider call, AI request or additional subscription was made. The next genuine eligible run is 5 December at 02:00 London; its actual outcome remains unverified. If successful, its normal financial/prepared steps can be followed by the checked missing cash/customer suffix. Do not present the installed correction as proof of that future publication.
 
 Work is stopped at the owner's request to preserve remaining usage. Next session: inspect the genuine overnight receipt and committed observation horizon, confirm older records and no duplicate financial append, then independently check newly covered figures across all five pages. On failure, inspect and prepare a concrete decision rather than automatically retrying. After that, return to the requested Xero many-codes-to-one-P&L mapping tool and the separately recorded AI CFO integration work. No further batch is started today.
+
+## Local Xero mapping prototype — 4 December
+
+A separate local prototype now lets users drag Xero account codes into the nine agreed Night Scout P&L categories, with a selection-menu alternative. Several codes can feed one category; each account is counted once. Derived profit totals are calculated rather than mapped. Unplaced accounts remain flagged, bank/archived accounts are excluded, and empty categories require an explicit decision. Suggestions require user action.
+
+The prototype uses fictional accounts only. Browser drafts can be saved, restored and reset locally; this is not a confirmed mapping or Supabase storage. The normal five pages, existing mappings, live Xero, website and daily feed are unchanged. No source publication or hosted release was included.
+
+Independent product review passed. Eight independent domain tests and eleven browser assertion groups passed, including many-to-one totals, moving without duplicate counting, invalid accounts, draft isolation and save/restore/reset. The full workspace typecheck/build passed. Local browser testing blocked external requests; no provider or application API calls occurred.
+
+Next: owner review of the local layout, then connect the existing account directory and immutable, owner-confirmed mapping storage with effective dates, history and independent access/reconciliation tests. Real connection, server saving, report activation and deployment remain separate reviewed steps. Stop this bounded batch to conserve remaining allowance; overnight feed verification remains the first check next session.

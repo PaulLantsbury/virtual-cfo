@@ -67,3 +67,13 @@ The prototype uses fictional accounts only. Browser drafts can be saved, restore
 Independent product review passed. Eight independent domain tests and eleven browser assertion groups passed, including many-to-one totals, moving without duplicate counting, invalid accounts, draft isolation and save/restore/reset. The full workspace typecheck/build passed. Local browser testing blocked external requests; no provider or application API calls occurred.
 
 Next: owner review of the local layout, then connect the existing account directory and immutable, owner-confirmed mapping storage with effective dates, history and independent access/reconciliation tests. Real connection, server saving, report activation and deployment remain separate reviewed steps. Stop this bounded batch to conserve remaining allowance; overnight feed verification remains the first check next session.
+
+## Accepted Xero mapping design and stop — 4 December
+
+The owner accepted the simplified local version: compact Xero code-and-name tiles on the left, clear P&L drop spaces on the right, placed accounts removed from the unplaced list, and secondary settings/totals tucked away. Keep this version as the design baseline. Several codes may feed one category; each account must be counted once. Drag-and-drop and click-to-place remain supported.
+
+The simplified version passed TypeScript and focused local browser checks. Earlier independent domain/browser checks remain evidence for the underlying unchanged mapping rules; they are not a new independent review of the simplified layout. The source is preserved locally, not published or deployed. It still uses fictional accounts and browser-only drafts.
+
+Next session: first verify the genuine overnight cash/customer update, then connect this accepted mapping interface to the existing authorised Xero account directory. Reuse existing connection and mapping contracts; add owner-confirmed, effective-dated server saving and history with independent scope/access, stale-account and reconciliation checks before any live activation. Do not change Xero account codes, transactions or existing live mappings as part of a directory connection. Bring any live data/access/deployment changes as a concrete approval package.
+
+Stop all development now to preserve remaining usage. No additional Xero, AI, provider or release work is started today.

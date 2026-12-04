@@ -41,3 +41,11 @@ Actual signed-in checks covered all five pages. November figures and Plan remain
 Parallel specialists have reproduced the cash/customer access-rule conflict locally and are independently reviewing a narrowly scoped correction. Separate specialists independently checked the December financial-reader behaviour and confirmed the retained Scout sales. The independent testers are checking the complete saved five-page evidence against the accepted records and date boundaries.
 
 Next: finish both independent reviews, prepare exact correction packages and obtain approval before any live database, private-setting, deployment or retry action. Today's checks have not changed the working website, daily schedule or live records. Provider connections, AI wording and unsupported customer measures remain separate work.
+
+## Agreed next sequence — 4 December
+
+The owner approved protected local preparation of the exact cash/customer settings correction, with independent comparison. This authorizes local preparation only; the concrete live correction will be brought back for approval before any hosted change.
+
+AI CFO status: the normal website uses checked, application-written commentary. ChatGPT wording is not activated across the five pages. The richer Cash explanation has an owner-approved wording baseline and independently tested source-matching safeguards in an isolated candidate. Remaining work is integration with the current pages, private end-to-end member/nonmember checks and a separately reviewed release. No model request or activation is authorized by this status review.
+
+After the data fix, the owner wants the Xero drag-and-drop mapping tool: allow several Xero account codes to map into one Night Scout summary P&L category. Review existing mapping work before building; preserve agreed monthly reporting and weekly cost allocation. Keep unmapped accounts visible and prevent double-counting. This is the next requested design/build work, not permission to save live account mappings or change provider transactions.

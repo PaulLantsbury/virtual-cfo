@@ -189,3 +189,22 @@ Profit Engine correction `159144fe60507f02ec985db96b3b6ca16eda94a7` passes the r
 CFO work is preparing a genuinely varied private explanation/check draft, with complete financial clauses supplied by the application. It must preserve factual opening parity, source/access/expiry controls, fallback and honest mixed authorship. Mechanical routing never makes prose accepted or publishable; independent whole-paragraph correctness/usefulness review remains mandatory. The earlier exact-phrase template experiment is held from a paid trial because it adds little value. Current implementation is offline and not frozen for release.
 
 The coordinator owns shared-source reconciliation, roadmap/handover and consolidated exact approvals; the Night Scout review report chat remains the design reference. Unrelated provider, onboarding and architecture expansion stay deferred.
+
+
+## 10 December — end-of-day release and handover
+
+The redesigned Profit Engine is published and live on staging, exact source `4879c3588efab82232cd4dc66a009db2cc9361c5`. Independent checks confirmed the five pages' November figures, shared date/comparison choices, company-specific preferences and desktop/mobile controls. The final cleanup deployment is `dep-dcdes0nb9u1s73b77clg`, LIVE at 18:23:57 UTC. Cost comparison maths and unsupported partial-month rolling comparisons were corrected before release. Partial-month monthly rolling comparisons remain withheld; current figures and supported comparisons remain available.
+
+The single approved private ChatGPT evaluation ran at 18:20:03 UTC. It reached validation but no draft was routed: `tail-numeric-or-date`, validator `cash-private-draft-rules-v3`, prompt `cash-private-draft-v1`. This identifies a quantity/date/currency-like lexical guard match, not a proved wrong financial fact. Rejected text was discarded, so the exact phrase is unknown. No retry was made. Useful live ChatGPT commentary is still NOT accepted or enabled on normal pages; the application-written briefing remains the baseline.
+
+Cleanup: temporary API key and expiry removed; model and both preview switches off; Xero summary mapping remains off. Fresh private API returns 503/no-store. The private webpage returns a generic HTTP200 SPA shell with no private content, rather than literal404: record that routing limitation accurately. No database, feed or provider changes were made in this release.
+
+### First priorities next session
+1. Review the live Profit Engine with the owner; fix zero-change wording ('rose £0'/'spent less £0') and the clipped mobile store selector in a small package. Cash background loading remains slow even though it completes.
+2. CFO: inspect the specific lexical-rule contract offline against useful ordinary wording and unsafe controls. Do not guess today's discarded response or weaken guards merely to pass. Decide whether one new narrowly diagnostic evaluation is justified; all prior one-request permissions are consumed. Any future call needs fresh exact approval, secure key entry and cleanup.
+3. Resume live Xero mapping: native/platform permission and separate-session proof, exact private owner/store binding, complete coded account directory and durable mapping installation remain gates. Existing mapping editor supports several codes per summary category locally; real nine-leaf reporting remains unproved.
+4. Reconcile newest daily cash/customer coverage and provider readiness separately before claiming client beta completeness. Meta/Google/Shopify activation is not established by this website release.
+
+No more batches tonight. Independent review evidence is based on coordinator browser captures plus separate source/service checks; authenticated nonmember acceptance and exact billed token/cost receipt were not obtained. Retain the accepted website and pick up from this checkpoint.
+
+Independent cleanup receipt: `a4631c50f57a179bf94f0e43b5a220525207afb56743626d4f95887b7babf5c7`. Final settled Profit/Scout captures were added after that receipt; any resulting narrow evidence addendum is recorded in the private handover. No additional model attempt or source change occurred.

@@ -12,7 +12,7 @@ function pair(month){
  const raw={state:'supported',contract:'history-v2-proposal',versionId,snapshotId:versionId,scope,salesRevision:'a'.repeat(64),costRevision:'b'.repeat(64),metadata:{versionId,edition:selection.edition,anchor:selection.anchor,sourceAsOf:historySourceAsOf(to),observedAt,formulaVersion:'night-scout-v11-2026-10-30',sourceBasis:'synthetic-local',verification:'canonical-source-revision-only'},sales:{grossProductSales:t.gross,discounts:t.discounts,netProductSales:t.netProduct,netShipping:t.shipping,originalOrders:t.orders,aov:{value:(t.gross-t.discounts)/t.orders,reason:null},provenance:scope},components:{cogs:t.cogs,variableCosts:t.variableCosts,advertising:t.marketing,overheadIncludingDA:t.overheads,depreciationAmortisation:t.da},profit:{state:'complete',grossProfit:t.grossProfit,contributionBeforeMarketing:t.contribution+t.marketing,contribution:t.contribution,ebitda:t.ebitda}};
  const prepared=cashSource.month({...scope,now}),source=Object.fromEntries(['contract','sourceBasis','profile','anchor','from','to','sourceRevision','mappingVersion','sourcePrefixHash','bankLedgerHash'].map(k=>[k,prepared.sourceManifest[k]]));
  const cash={state:'supported',contract:'reviewed-supplement-v1',snapshotId:`10000000-0000-4000-8000-0000000000${month}`,kind:'cash',scope:{...scope,timezone:'Europe/London'},financialVersionId:versionId,salesRevision:raw.salesRevision,costRevision:raw.costRevision,sourceBasis:'synthetic-local',observedAt,payload:{evidence:prepared.evidence,source}};
- return {month:composeHistoryMonth(raw,selection),cash};
+ return {month:composeHistoryMonth(raw,selection),cash,raw,selection};
 }
 const current=pair('10'),previous=pair('09'),sources=privateCashSourceBinding(current.month,current.cash,previous.month,previous.cash,now);
 assert(sources);
@@ -50,4 +50,13 @@ test('same-date source and authority changes produce distinct copied read identi
  for(const next of [privateCashReadSelection({...auth,revision:2},scope,['supplierCredit'],context),privateCashReadSelection(auth,scope,['supplierCredit'],{...context,expectedSources:nextSources}),privateCashReadSelection({...auth,userId:'second-user'},scope,['supplierCredit'],context),privateCashReadSelection(auth,scope,[],context)])assert.notDeepEqual(next,first);
  const source={...scope},ids=['supplierCredit'],read=privateCashReadSelection(auth,source,ids,context);source.from='2026-11-01';ids[0]='other';assert.equal(read.scope.from,'2026-10-01');assert.deepEqual(read.ids,['supplierCredit']);
  for(const ids of [['supplierCredit','supplierCredit'],['unknown'],['stock','debtors','other']])assert.equal(privateCashReadSelection(auth,scope,ids,context),null);
+});
+
+import {readPrivateCashSources} from './privateCashSources.ts';
+test('private loader resolves selected monthly versions and original supplements through existing contracts',async()=>{
+ const availability={contract:'history-availability-v2',verification:'sealed-candidates-only',requiresReadValidation:true,storeId,currency:'GBP',timezone:'Europe/London',edition:'synthetic-history-v2-2026-11',anchor:'2024-11-01',months:[previous,current].map(p=>({...p.selection.period,snapshotId:p.selection.versionId,versionId:p.selection.versionId,versions:[{versionId:p.selection.versionId,status:'selected',kind:'base'}]}))},calls=[];
+ const read=async(path,q)=>{calls.push([path,q]);if(path.endsWith('/months'))return availability;const p=q.from==='2026-10-01'?current:previous;assert.equal(q.versionId,p.selection.versionId);return path==='/api/history-reporting'?p.raw:p.cash;};
+ assert.deepEqual(await readPrivateCashSources(storeId,read,new AbortController().signal),sources);assert.equal(calls.length,5);assert.equal(calls.filter(([p])=>p==='/api/supplemental-reporting').length,2);
+ availability.months[0].versions[0].status='invalidated';await assert.rejects(readPrivateCashSources(storeId,read,new AbortController().signal));
+ const abort=new AbortController();await assert.rejects(readPrivateCashSources(storeId,async()=>{abort.abort();return availability;},abort.signal));
 });

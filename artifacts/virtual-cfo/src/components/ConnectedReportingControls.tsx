@@ -4,10 +4,10 @@ import {SharedReportingControls} from './SharedReportingControls';
 import {reportingRangeLabel} from '@/lib/reportingRange';
 
 type History = ReturnType<typeof useReviewedHistory>;
-type Props = {history:History; monthLabel:string; comparison?:History; comparisonLabel?:string; planBaseline?:boolean};
+type Props = {history:History; monthLabel:string; comparison?:History; comparisonLabel?:string; planBaseline?:boolean; presentation?:'segments'|'dropdowns'; onComparisonChange?:()=>void};
 
 /** The shared dates are preferences. Each reader still validates its own evidence. */
-export function ConnectedReportingControls({history:h,monthLabel,comparison,comparisonLabel='Comparison month',planBaseline=false}:Props){
+export function ConnectedReportingControls({history:h,monthLabel,comparison,comparisonLabel='Comparison month',planBaseline=false,presentation='segments',onComparisonChange}:Props){
  const {selection,setSelection}=h.reporting;
  const selectedMonth=h.resolvedMonth;
  const comparisonMonth=comparison?.resolvedMonth??selection.comparisonMonth;
@@ -16,9 +16,9 @@ export function ConnectedReportingControls({history:h,monthLabel,comparison,comp
  const planEnd=planBaseline&&/^\d{4}-\d{2}-01$/.test(h.resolvedMonth)?new Date(h.resolvedMonth+'T12:00:00Z'):null;
  if(planEnd){planEnd.setUTCMonth(planEnd.getUTCMonth()+1);planEnd.setUTCDate(0);}
  const planEndLabel=planEnd?.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
- return <div className="connected-reporting-context" aria-busy={loading} aria-label={monthLabel.replace(/month$/i,'dates')}>
-  <SharedReportingControls selection={selection} onChange={setSelection} includeNoComparison sharedAcrossPages contextLabel={reportingRangeLabel(selection)}>
-   {comparison&&<details className="src-custom-comparison"><summary>Choose a different comparison month</summary>
+ return <div className={`connected-reporting-context ${presentation==='dropdowns'?'profit-reporting-dropdowns':''}`} aria-busy={loading} aria-label={monthLabel.replace(/month$/i,'dates')}>
+  <SharedReportingControls selection={selection} onChange={patch=>{if(patch.comparison!==undefined||patch.comparisonMonth!==undefined)onComparisonChange?.();setSelection(patch);}} includeNoComparison sharedAcrossPages contextLabel={reportingRangeLabel(selection)} presentation={presentation} comparisonMonths={presentation==='dropdowns'?comparison?.months.map(m=>({from:m.from,label:reportingMonthLabel(m.from),disabled:!!h.requestedRange&&m.to>=h.requestedRange.from})):[]}>
+   {comparison&&presentation==='segments'&&<details className="src-custom-comparison"><summary>Choose a different comparison month</summary>
     <label>Comparison month <select aria-label={comparisonLabel} value={comparisonMonth} disabled={comparison.loadingMonths}
      onChange={e=>comparison.selectMonth(e.target.value)}><option value="">No comparison</option>
      {comparisonMonth&&!comparison.months.some(m=>m.from===comparisonMonth)&&<option value={comparisonMonth}>{reportingMonthLabel(comparisonMonth)}</option>}

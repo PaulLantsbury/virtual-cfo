@@ -9,5 +9,6 @@ export function useReportingSelection(userId: string | null, storeId: string, fi
   const getMetadata = useCallback(() => reportingSelectionStore.metadata({ userId, storeId }), [userId, storeId]);
   const metadata = useSyncExternalStore(subscribe, getMetadata, () => reportingSelectionStore.metadata({ userId: null, storeId: '' }));
   const setSelection = useCallback((patch: ReportingSelectionPatch) => reportingSelectionStore.update({ userId, storeId }, patch), [userId, storeId]);
-  return { selection, setSelection, ...metadata };
+  const setAutomaticSelection = useCallback((patch: ReportingSelectionPatch) => reportingSelectionStore.update({ userId, storeId }, patch, true), [userId, storeId]);
+  return { selection, setSelection, setAutomaticSelection, ...metadata };
 }

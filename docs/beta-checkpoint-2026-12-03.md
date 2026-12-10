@@ -149,3 +149,12 @@ Next is one consolidated approval for secure owner-entered server key delivery, 
 
 
 Final independent combined review has now passed, including the full checked-fact-pack adapter path with mocked provider transport. Exact source `69d06678fe8e450f5c94840d49b96b9da589d762` and the consolidated live decision are ready for owner approval. Actual generated wording and hosted operation remain unverified; no model request or activation has occurred.
+
+
+## Real ChatGPT request completed; cleanup independently accepted — 10 December
+
+Exact source `69d06678fe8e450f5c94840d49b96b9da589d762` was published on `codex/chatgpt-cfo-review-20261210` and deployed to existing staging. One supervised request ran at16:21 UTC using only the approved synthetic Cash facts. OpenAI returned a completed, parsed response, but Night Scout's paragraph validation rejected it. No model wording was accepted or adopted; the application-written briefing remained available. No retry occurred. The exact rejected phrase/rule and wording quality cannot be determined from the deliberately limited retained diagnostics.
+
+Mandatory cleanup is complete and independently accepted: temporary API key binding removed, model and private-preview switches off, expiry removed, private frontend route absent, API503/no-store. Final deployment `dep-dcdd4ogu01pc73cjipvg` is LIVE on the same exact source from16:26 UTC. All five signed-in normal pages retain expected figures. Xero mapping remained off. No database/provider/feed changes or new monthly resources occurred.
+
+Next prototype-critical CFO task: add fixed safe rejection-reason codes offline without changing acceptance rules; verify unchanged valid/unsafe corpus outcomes and no text/secret leakage. Then prepare a separately approved private evaluation if needed. A mechanically accepted full paragraph still needs independent accuracy/usefulness review before user review or normal-page adoption. The live connection is demonstrated; usable live AI CFO commentary is still not accepted. Actual nonmember sign-in denial remains an explicit testing gap.

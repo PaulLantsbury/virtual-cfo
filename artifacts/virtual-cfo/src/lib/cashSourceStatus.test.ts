@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {cashSourceStatus,type CashStatusRow} from './cashSourceStatus.ts';
+const rows:CashStatusRow[]=['Bank cash','Operating cash generated','Cash generated less profit','Cash resilience'];
+const base={matchedCash:false,matchedMonths:0,observed:{from:'2026-12-01',to:'2026-12-09'},loadingWindow:false};
+test('observed-only status identifies the two supported dated cash measures',()=>{for(const row of rows.slice(0,2))assert.equal(cashSourceStatus(row,base),'Dated synthetic observation · 2026-12-01–2026-12-09 · see figures above');for(const row of rows.slice(2))assert.equal(cashSourceStatus(row,base),null);});
+test('matched source takes precedence, resilience requires three months',()=>{const matched={...base,matchedCash:true};for(const row of rows.slice(0,3))assert.match(cashSourceStatus(row,matched)!,/^Reviewed synthetic cash source/);assert.equal(cashSourceStatus('Cash resilience',matched),null);assert.match(cashSourceStatus('Cash resilience',{...matched,matchedMonths:3})!,/^Reviewed/);});
+test('unavailable observation is not reported as supported; loading remains separate',()=>{const absent={...base,observed:null};for(const row of rows)assert.equal(cashSourceStatus(row,absent),null);assert.equal(cashSourceStatus('Cash resilience',{...absent,loadingWindow:true}),'Loading…');assert.match(cashSourceStatus('Bank cash',{...base,observed:{from:'2026-12-03',to:'2026-12-04'}})!,/2026-12-03–2026-12-04/);});

@@ -1,3 +1,4 @@
+import { useActiveStore, useAuth } from '../lib/auth/AuthProvider';
 import { profitCostOpportunities } from '@/lib/profitComparison';
 import { useEffect, useRef } from 'react';
 import { useReviewedHistory } from '../lib/useReviewedHistory';
@@ -48,7 +49,14 @@ const summaryText=(current:ProfitTotals|null,previous:ProfitTotals|null,scale:nu
  return 'Profit (EBITDA) '+(profitChange>=0?'rose ':'fell ')+money(Math.abs(profitChange))+' overall; profit per order '+(unitChange>=0?'rose ':'fell ')+money(Math.abs(unitChange),true)+'. '+costLine+' '+salesLine+' Costs to serve each order changed '+signed(variableChange,true)+'; check that rate.';
 };
 /** All displayed figures come from the checked, membership-limited report readers. */
-export function NewProfitLive({showSample,renderSankey}:{showSample:()=>void;renderSankey:(values:ProfitTotals,perOrder:boolean)=>ReactNode}){
+type NewProfitLiveProps = {showSample:()=>void;renderSankey:(values:ProfitTotals,perOrder:boolean)=>ReactNode};
+export function NewProfitLive(props:NewProfitLiveProps){
+ const {userId}=useAuth(),storeId=useActiveStore();
+ // Choice/default refs belong to one authenticated company scope. A scope change
+ // unmounts that body; changing dates or a comparison within it does not.
+ return <ScopedNewProfitLive key={JSON.stringify([userId,storeId])} {...props}/>;
+}
+function ScopedNewProfitLive({showSample,renderSankey}:NewProfitLiveProps){
  const h=useReviewedHistory({handoffRole:'current'});
  const comparison=useReviewedHistory({handoffRole:'comparison',allowRollingComparison:true});
  const initializedPeriod=useRef(false);

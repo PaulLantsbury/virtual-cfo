@@ -77,3 +77,15 @@ The simplified version passed TypeScript and focused local browser checks. Earli
 Next session: first verify the genuine overnight cash/customer update, then connect this accepted mapping interface to the existing authorised Xero account directory. Reuse existing connection and mapping contracts; add owner-confirmed, effective-dated server saving and history with independent scope/access, stale-account and reconciliation checks before any live activation. Do not change Xero account codes, transactions or existing live mappings as part of a directory connection. Bring any live data/access/deployment changes as a concrete approval package.
 
 Stop all development now to preserve remaining usage. No additional Xero, AI, provider or release work is started today.
+
+## Prototype-focused parallel batch — 10 December
+
+Three workstreams are active: (1) data and five-page acceptance with narrow critical fixes, (2) provider connections and the accepted Xero mapping interface, and (3) the private, source-matched CFO commentary integration. Independent testers check each package; the coordinator owns shared changes, public status and consolidated live approvals. Onboarding automation and longer-term improvements remain deferred.
+
+Fresh read-only checks confirm financial and observed data through 9 December. Recent daily receipts and stored observations match; prepared reports remain current for the available closed months. Actual signed-in checks preserve November figures across all five pages and show the newly covered December sales, cash, bank and acquisition figures where supported. Open-month costs and unsupported first-order measures remain gaps, not invented numbers.
+
+The page audit confirmed a Cash disclosure defect: supported observed headline figures can coexist with source-table missing labels. A separate Marketing assumption-reset issue is under investigation. Fixes must preserve the accepted layouts and shared controls. A fresh page and insight review remains part of acceptance, not a claim that every field is connected.
+
+Xero mapping work builds on the owner-accepted compact code tiles and many-to-one P&L categories. The local directory/save/history journey is being connected to existing contracts with mocked sources before a real-data release decision. Prior runtime checks and the Supabase support follow-up were completed; do not repeat those steps because older package text still calls them pending.
+
+CFO work uses the approved Cash wording baseline and tested source-identity safeguards. It remains application-written and private/default-off; ChatGPT wording is not activated on the normal pages. No live database change, provider collection, credential action, model request, hosted deployment or additional spending is authorised by this preparation batch. Concrete reviewed live actions will be brought to the owner separately.

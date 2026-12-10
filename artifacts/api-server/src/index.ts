@@ -1,3 +1,4 @@
+import {createXeroSummaryMappingRuntime} from './lib/xero-summary-mapping-runtime.ts';
 import {createWebsiteOwnerProxy,createWebsiteCanaryProxy} from './lib/provider-proxy-startup.mjs';
 import {createApp} from "./app";
 import {startReviewRuntime} from "./lib/review-startup";
@@ -63,6 +64,12 @@ try{xeroSavedMapping=createXeroSavedMappingRuntime(process.env);}catch{
   await Promise.all([runtime?.close(),xeroBootstrap?.close()]);
   process.exit(1);
 }
+let xeroSummaryMapping;
+try{xeroSummaryMapping=createXeroSummaryMappingRuntime(process.env);}catch{
+  logger.error("Xero summary mapping configuration failed; server startup stopped");
+  await Promise.allSettled([runtime?.close(),xeroBootstrap?.close()]);
+  process.exit(1);
+}
 let marketing;
 try{const canaryProxy=createWebsiteCanaryProxy(process.env);const ownerProxy=createWebsiteOwnerProxy(process.env);
  const providerRuntime=await startMarketingProviderRuntime(process.env,undefined,{reportOnly:!!ownerProxy||!!canaryProxy});
@@ -71,7 +78,7 @@ try{const canaryProxy=createWebsiteCanaryProxy(process.env);const ownerProxy=cre
   await Promise.allSettled([runtime?.close(),xeroBootstrap?.close()]);
   process.exit(1);
 }
-const app=createApp(runtime?.service,xeroBootstrap?{service:xeroBootstrap.service,authenticate:xeroBootstrap.authenticate}:undefined,webRoot,xeroReadiness,runtime?.profitService,xeroAccounting,xeroSavedMapping,runtime?.historyService,runtime?.supplementalService,marketing.routes);
+const app=createApp(runtime?.service,xeroBootstrap?{service:xeroBootstrap.service,authenticate:xeroBootstrap.authenticate}:undefined,webRoot,xeroReadiness,runtime?.profitService,xeroAccounting,xeroSavedMapping,runtime?.historyService,runtime?.supplementalService,marketing.routes,xeroSummaryMapping);
 const server=app.listen(port, localBind ?? "0.0.0.0", (err) => {
   if (err) {
     logger.error({ err }, "Error listening on port");

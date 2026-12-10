@@ -1,6 +1,5 @@
-import type {DirectoryAccount,SummaryCommand,SummaryView,summaryMappingAdapter} from './summary-mapping-adapter.ts';
-export type MappingScope={storeId:string;connectionId:string};
-export type MappingDirectory=Readonly<MappingScope&{tenantId:string;retrievedAt:string;revision:string;previousVersionId:string|null;accounts:readonly DirectoryAccount[]}>;
+import type {DirectoryAccount,SummaryCommand,SummaryView,summaryMappingAdapter,MappingScope,MappingDirectory} from '../../artifacts/api-server/src/lib/xero-summary-mapping-adapter.ts';
+export type {MappingScope,MappingDirectory} from '../../artifacts/api-server/src/lib/xero-summary-mapping-adapter.ts';
 export type SummaryModel={
  readDirectory(context:{userId:string},scope:MappingScope):MappingDirectory;
  confirmMapping(context:{userId:string},command:SummaryCommand):SummaryView;

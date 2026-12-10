@@ -32,6 +32,7 @@ import Settings from "@/pages/settings";
 import Upgrade from "@/pages/upgrade";
 import ScenarioLab from "@/pages/scenario-lab";
 import CfoAlerts from "@/pages/cfo-alerts";
+import XeroSummaryMappingPage from "@/pages/xero-summary-mapping";
 import XeroCallback from "@/pages/xero-callback";
 import V11Preview from "./v11-preview";
 
@@ -83,6 +84,7 @@ function MerchantRouter() {
       <Route path="/scenario-planner-original" component={ScenarioLab} />
       <Route path="/monitoring" component={CfoAlerts} />
       <Route path="/cfo-alerts" component={CfoAlerts} />
+      {import.meta.env.VITE_XERO_SUMMARY_MAPPING_ENABLED === "true" && <Route path="/settings/xero/mapping" component={XeroSummaryMappingPage} />}
       <Route path="/settings" component={Settings} />
       <Route path="/help" component={Help} />
       <Route path="/upgrade" component={Upgrade} />

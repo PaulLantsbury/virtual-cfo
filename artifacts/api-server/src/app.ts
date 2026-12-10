@@ -1,5 +1,6 @@
 import {createCashInsightPreviewRouter} from './routes/cash-insight-preview.ts';
 import type {CashInsightReportingService} from '../../../experiments/synthetic-company/cash-insight-reporting.mjs';
+import {createXeroSummaryMappingRouter,type XeroSummaryMappingDependencies} from './routes/xero-summary-mapping.ts';
 import express, { type Express, type RequestHandler } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
@@ -32,7 +33,7 @@ export type MarketingProviderDependencies = Readonly<{
   googleReport?: GoogleAdsSpendReportDependencies;
 }>;
 
-export function createApp(reviewService?: ReviewService, xeroBootstrap?: XeroBootstrapRouterDependencies, webRoot?:string,xeroReadiness?:XeroReadinessDependencies,profitReporting?:ProfitReportingService,xeroAccounting?:XeroAccountingDependencies,xeroSavedMapping?:SavedMappingDependencies,historyReporting?:HistoryReportingService,supplementalReporting?:SupplementalReportingService,marketing:MarketingProviderDependencies={},cashInsightReporting?:CashInsightReportingService): Express {
+export function createApp(reviewService?: ReviewService, xeroBootstrap?: XeroBootstrapRouterDependencies, webRoot?:string,xeroReadiness?:XeroReadinessDependencies,profitReporting?:ProfitReportingService,xeroAccounting?:XeroAccountingDependencies,xeroSavedMapping?:SavedMappingDependencies,historyReporting?:HistoryReportingService,supplementalReporting?:SupplementalReportingService,marketing:MarketingProviderDependencies={},cashInsightReporting?:CashInsightReportingService,xeroSummaryMapping?:XeroSummaryMappingDependencies): Express {
 const app: Express = express();
 
 app.use(
@@ -74,6 +75,7 @@ app.use('/api/xero/test-writer',(_req,res)=>{res.set('Cache-Control','no-store')
 app.use('/api/xero/staging',createXeroStagingBootstrapRouter(xeroBootstrap));
 app.use('/api/xero',createXeroAccountingRouter(xeroAccounting));
 app.use('/api/xero',createXeroSavedMappingRouter(xeroSavedMapping));
+app.use('/api/xero',createXeroSummaryMappingRouter(xeroSummaryMapping));
 app.use('/api/xero',createXeroMerchantReadinessRouter(xeroReadiness));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

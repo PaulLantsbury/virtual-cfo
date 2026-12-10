@@ -34,7 +34,7 @@ const mutations=[
 ];
 test('strict tail rejects malformed, quantitative, dated, duplicated and unsupported authored cases',()=>{for(const [label,value]of mutations)assert.equal(validateCashModelParagraph(value,facts),null,label);});
 test('tail failures disclose only fixed rule/version metadata and preserve app fallback outcome',async()=>{
- for(const [label,value]of mutations){const events=[];const model=createCashInsightModel({...config,onDiagnostic:e=>events.push(e),transport:async()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(value)}]}]})})});assert.deepEqual(await model.generate(facts,expiry),{state:'unavailable',reason:'validation'},label);assert.deepEqual(events,[{stage:'validation',rule:cashModelParagraphRejection(value,facts),validatorVersion:'cash-private-draft-rules-v2',promptVersion:'cash-private-draft-v1'}]);assert.doesNotMatch(JSON.stringify(events),/PRIVATE|£|conditionalExplanation|unknownAndCheck/);}
+ for(const [label,value]of mutations){const events=[];const model=createCashInsightModel({...config,onDiagnostic:e=>events.push(e),transport:async()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(value)}]}]})})});assert.deepEqual(await model.generate(facts,expiry),{state:'unavailable',reason:'validation'},label);assert.deepEqual(events,[{stage:'validation',rule:cashModelParagraphRejection(value,facts),validatorVersion:'cash-private-draft-rules-v3',promptVersion:'cash-private-draft-v1'}]);assert.doesNotMatch(JSON.stringify(events),/PRIVATE|£|conditionalExplanation|unknownAndCheck/);}
 });
 
 test('conditional meaning refuses reversed cash/profit, company assertions and temporal or quantified additions',()=>{
@@ -63,4 +63,12 @@ test('additional factual adjunct clauses are rejected locally while three varied
   const value={...tail,[field]:tail[field].replace('.',clause+'.')};assert.equal(cashModelParagraphRejection(value,facts),'adjunct-assertion');assert.equal(validateCashModelParagraph(value,facts),null);
  }
  for(const value of variedPrivateControls)assert.ok(validateCashModelParagraph(value,facts));
+});
+
+test('one possible explanation and apostrophe variants preserve nonquantitative meaning without exempting quantities',()=>{
+ const e='One possible explanation is that costs had already been recorded, so settling them could use cash without reducing profit again.';
+ const u='The totals do not show whether that happened; compare the dates on the bills and other cost entries with their payment dates.';
+ for(const contraction of ["can't",'can’t',"don't",'don’t']){const value={conditionalExplanation:e,unknownAndCheck:u.replace('do not',contraction)};assert.equal(cashModelParagraphRejection(value,facts),null);assert.equal(validateCashModelParagraph(value,facts),cashModelFactualOpening(facts)+' '+e+' '+value.unknownAndCheck);}
+ for(const extra of ['one bill','one payment','one possible explanation'])assert.equal(cashModelParagraphRejection({conditionalExplanation:e.replace('.',', involving '+extra+'.'),unknownAndCheck:u},facts),'tail-numeric-or-date');
+ for(const extra of ['one bill','one payment','one possible explanation'])assert.equal(cashModelParagraphRejection({conditionalExplanation:e,unknownAndCheck:u.replace('.',', including '+extra+'.')},facts),'tail-numeric-or-date');
 });

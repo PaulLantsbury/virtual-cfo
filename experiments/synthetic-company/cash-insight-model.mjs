@@ -10,7 +10,7 @@ export function cashModelFactualOpening(f){
  const name=new Intl.DateTimeFormat('en-GB',{month:'long',timeZone:'UTC'}).format(new Date(c.from+'T00:00:00Z'));
  return `In ${month(c.from)}, profit from running the business before interest and tax was ${money(c.operatingProfit)}, but day-to-day trading used ${money(-c.operatingCash)} of cash. ${name}’s cash breakdown includes a ${money(-c.workingCapital.supplierCredit)} reduction linked to bills and other costs recorded as owed; this is ${name}’s effect, not the change from ${month(p.from)}.`;
 }
-export const CASH_PARAGRAPH_VALIDATOR_VERSION='cash-private-draft-rules-v2';
+export const CASH_PARAGRAPH_VALIDATOR_VERSION='cash-private-draft-rules-v3';
 /** Conservative routing checks only; full composed paragraph needs human review. */
 export function cashModelParagraphRejection(value,f){
  if(!eligibleCashModelFacts(f))return 'ineligible-facts';
@@ -18,13 +18,16 @@ export function cashModelParagraphRejection(value,f){
  const {conditionalExplanation:e,unknownAndCheck:u}=value,t=e+' '+u;
  if(!e.trim()||!u.trim()||e.length>600||u.length>600)return 'tail-length';
  if(/[\r\n<>\x00-\x1f\x7f]|https?:|www\./i.test(t))return 'tail-format';
- if(/[0-9£$€%]|\b(?:zero|one|twice|half|double|several|many|multiple|dozen|dozens|couple|score|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion|pounds?|pence|dollars?|euros?|sterling|percent|monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|yesterday|tomorrow|weekly|monthly|january|february|march|april|mayday|june|july|august|september|october|november|december)\b/i.test(t))return 'tail-numeric-or-date';
+ // Only this nonquantitative explanation idiom is exempt, once and only
+ // in the explanation field; the original output and other guards are unchanged.
+ const numericScan=e.replace(/\bone possible explanation\b/i,'possible explanation')+' '+u;
+ if(/[0-9£$€%]|\b(?:zero|one|twice|half|double|several|many|multiple|dozen|dozens|couple|score|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion|pounds?|pence|dollars?|euros?|sterling|percent|monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|yesterday|tomorrow|weekly|monthly|january|february|march|april|mayday|june|july|august|september|october|november|december)\b/i.test(numericScan))return 'tail-numeric-or-date';
  if(/\b(?:in|during|since|before|after|by|through|last|next|this) may\b|\bmay (?:first|last|next|this)\b/i.test(t))return 'tail-numeric-or-date';
  if(!/^[^.?!]+\.$/.test(e)||!/^[^.?!]+\.$/.test(u))return 'tail-sentences';
  // Broad routing signals, NOT a sentence whitelist or semantic acceptance.
  // Varied draft wording can pass; independent whole-paragraph review is mandatory.
  if(!/\b(?:can|could|may|might|possible)\b/i.test(e)||!/(?:costs?|bills?)/i.test(e)||!/(?:cash|paid|paying|payments?|settling)/i.test(e)||!/(?:recorded|recording|recognis|recogniz|enters profit)/i.test(e)||!/(?:earlier|previously|already|before|after|later)/i.test(e))return 'conditional-mechanism';
- if(!/\b(?:cannot|can’t|do not|don’t) (?:confirm|identify|tell|establish|show)\b/i.test(u))return 'unknown-entries';
+ if(!/\b(?:cannot|can['’]t|do not|don['’]t) (?:confirm|identify|tell|establish|show)\b/i.test(u))return 'unknown-entries';
  if(!/\b(?:match|matching|compare|trace|reconcile)\b/i.test(u)||!/(?:dated|dates)/i.test(u)||!/bills/i.test(u)||!/other cost entries/i.test(u)||!/payments?|payment dates/i.test(u))return 'dated-check';
  if(/\b(?:match|matching|check|review|reconcile|trace|compare)\b/i.test(e)||(u.match(/\b(?:match|compare|trace|reconcile|review)\b|\bmatching the\b/gi)??[]).length!==1)return 'duplicate-check';
  if(/\b(?:all|the|these|those|our) (?:bills|costs|invoices|payments) (?:were|are|have been|had been) (?:paid|settled)|\bcash (?:rose|increased|grew|was generated)|\b(?:can|could|may|might) reduc(?:e|ing) profit again\b/i.test(t))return 'contradictory-claim';

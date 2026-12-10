@@ -1,3 +1,4 @@
+import type { ReportingSelection } from './reportingSelection';
 import type { ProfitTotals } from './newProfitPreview';
 
 /** Positive gaps are conditional savings from returning to the earlier rate.
@@ -32,4 +33,25 @@ export function profitBridgeFocusMessage(salesPerOrderMove: number, variablePerO
   if (salesPerOrderMove > 1) return `Product sales per order improved by ${unitMoney(salesPerOrderMove)}. Check whether that improvement is reaching profit.`;
   if (variablePerOrderMove > 1) return `Product sales per order were broadly steady. The extra ${unitMoney(variablePerOrderMove)} to serve each order is the clearest pressure to investigate.`;
   return 'Product sales and order costs were broadly steady per order. Check the cost-rate boxes for the clearest change.';
+}
+
+/** Rolling references contain three complete months or twelve actual weeks.
+ * Partial calendar months have no approved monthly normalization, so withhold
+ * their rolling comparison instead of inventing an average month length. */
+export function profitReportingComparisonScale(
+  selection: Pick<ReportingSelection, 'comparison' | 'view'>,
+  currentRange: {from:string;to:string} | null,
+  comparisonRange: {from:string;to:string} | null,
+): number | null {
+  if (selection.comparison !== 'rolling') return 1;
+  if (!currentRange || !comparisonRange) return null;
+  const from = new Date(currentRange.from + 'T00:00:00Z');
+  const to = new Date(currentRange.to + 'T00:00:00Z');
+  const days = (to.getTime() - from.getTime()) / 86_400_000 + 1;
+  if (!Number.isFinite(days) || days <= 0) return null;
+  if (selection.view === 'weekly') return days / 84;
+  const next = new Date(to); next.setUTCDate(next.getUTCDate() + 1);
+  if (from.getUTCDate() !== 1 || next.getUTCDate() !== 1) return null;
+  const months = (next.getUTCFullYear() - from.getUTCFullYear()) * 12 + next.getUTCMonth() - from.getUTCMonth();
+  return months > 0 ? months / 3 : null;
 }

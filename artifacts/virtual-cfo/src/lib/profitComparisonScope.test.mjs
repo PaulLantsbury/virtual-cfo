@@ -47,3 +47,33 @@ test('sign-out and empty-store scopes never share the former company body',()=>{
  assert.notEqual(signedOut,a);x.calls.length=0;
  x.render(x.fixture('user','A',true));assert.deepEqual(x.calls,[]);
 });
+
+// Execute the candidate's actual comparison projections with isolated reader
+// fixtures; this verifies current figures survive the nullable-scale gate.
+const comparisonDeclarations=new Set(['selectedRange','compareRange','compareScale','partialMonthlyRolling','currentPeriod','compareAllowed','currentTotals','compareValue','salesHeadroom','overviewCopy']);
+const comparisonStatements=body.body.statements.filter(n=>ts.isVariableStatement(n)&&n.declarationList.declarations.some(d=>comparisonDeclarations.has(d.name.getText(ast))||d.name.getText(ast).includes('productCostGap'))).map(n=>n.getText(ast)).join('\n');
+const comparisonProbe=new Function('h','comparison','perOrder','requestedReportingRange','profitReportingComparisonScale','newProfitLiveTotals','profitCostOpportunities','summaryText',compile(comparisonStatements)+';return {compareScale,compareAllowed,currentTotals,previousRaw,comparisonSales:compareValue("sales"),salesHeadroom,productCostGap,variableGap,overviewCopy};');
+const comparisonMath=await import('./profitComparison.ts');
+function project(comparisonChoice,view,from,to){
+ const values={sales:95000,cogs:40000,variable:10000,orders:100};
+ const h={storeId:'store',month:{values,selection:{period:{from,to},edition:'fixture'}},reporting:{selection:{comparison:comparisonChoice,view,from,to}}};
+ const prior={requestedRange:{from:'2026-06-01',to:'2026-08-31'},selection:{storeId:'store',edition:'fixture',period:{from:'2026-06-01',to:'2026-08-31'}},month:{values:{sales:300000,cogs:120000,variable:30000,orders:300}}};
+ return comparisonProbe(h,prior,false,s=>({from:s.from,to:s.to}),comparisonMath.profitReportingComparisonScale,m=>m?.values??null,comparisonMath.profitCostOpportunities,()=> 'checked comparison summary');
+}
+test('monthly partial rolling withholds every comparative projection while retaining current figures',()=>{
+ for(const range of [['2026-11-02','2026-11-30'],['2026-10-15','2026-11-14']]){
+  const p=project('rolling','monthly',...range);
+  assert.equal(p.currentTotals.sales,95000);assert.equal(p.compareScale,null);assert.equal(p.compareAllowed,false);
+  for(const key of ['previousRaw','comparisonSales','salesHeadroom','productCostGap','variableGap'])assert.equal(p[key],null,key);
+  assert.match(p.overviewCopy,/needs complete calendar months/);
+ }
+ assert.match(source,/comparison=\{compareAllowed\?previousRaw:null\}/);
+ assert.match(source,/comparisonScale=\{compareScale\?\?0\}/);
+});
+test('whole-month, weekly custom-day and exact nonrolling projections remain supported',()=>{
+ const month=project('rolling','monthly','2026-11-01','2026-11-30');
+ assert.equal(month.compareAllowed,true);assert.equal(month.compareScale,1/3);assert.equal(month.comparisonSales,100000);
+ const days=project('rolling','weekly','2026-11-02','2026-11-11');
+ assert.equal(days.compareAllowed,true);assert.equal(days.compareScale,10/84);assert.ok(Math.abs(days.comparisonSales-3000000/84)<1e-8);
+ for(const choice of ['last-year','custom']){const p=project(choice,'monthly','2026-10-15','2026-11-14');assert.equal(p.compareAllowed,true);assert.equal(p.compareScale,1);assert.equal(p.comparisonSales,300000);}
+});

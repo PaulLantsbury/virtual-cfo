@@ -1,5 +1,5 @@
 import { useActiveStore, useAuth } from '../lib/auth/AuthProvider';
-import { profitCostOpportunities } from '@/lib/profitComparison';
+import { profitCostOpportunities, profitReportingComparisonScale } from '@/lib/profitComparison';
 import { useEffect, useRef } from 'react';
 import { useReviewedHistory } from '../lib/useReviewedHistory';
 import { reportingRangeLabel, requestedReportingRange } from '../lib/reportingRange';
@@ -20,24 +20,8 @@ const money = (v:number|null,perOrder=false,loading=false)=>v===null||!Number.is
 const signed = (v:number|null,perOrder=false,loading=false)=>v===null?money(v,perOrder,loading):(v>0?'+':v<0?'−':'')+money(Math.abs(v),perOrder);
 const pct=(v:number|null,loading=false)=>v===null?loading?'Loading…':'—':(v*100).toFixed(1)+'%';
 const rows:[string,ProfitKey][]=[['Gross product sales','gross'],['Product discounts','discounts'],['Refunds / sales reversals','reversals'],['Net product sales','sales'],['Product costs','cogs'],['Gross profit','grossProfit'],['Net shipping revenue','shipping'],['Variable operating costs','variable'],['Advertising','advertising'],['Contribution after marketing','contribution'],['Overheads excluding D&A','cashOverheads'],['Profit (EBITDA)','ebitda'],['Depreciation & amortisation','da'],['Operating profit','operatingProfit']];
-const periodUnits=(range:{from:string;to:string}|null,view:'weekly'|'monthly')=>{
- if(!range)return null;
- const days=(Date.parse(range.to+'T00:00:00Z')-Date.parse(range.from+'T00:00:00Z'))/86_400_000+1;
- if(view==='weekly')return days/7;
- const from=range.from,to=range.to;
- if(from.endsWith('-01')){
-  const end=new Date(to+'T12:00:00Z');end.setUTCDate(end.getUTCDate()+1);
-  if(end.getUTCDate()===1){const a=new Date(from+'T12:00:00Z');return (end.getUTCFullYear()-a.getUTCFullYear())*12+end.getUTCMonth()-a.getUTCMonth();}
- }
- return days/30.436875;
-};
-const comparisonScale=(selection:ReturnType<typeof useReviewedHistory>['reporting']['selection'],currentRange:{from:string;to:string}|null,comparisonRange:{from:string;to:string}|null)=>{
- if(selection.comparison!=='rolling')return 1;
- const current=periodUnits(currentRange,selection.view),reference=selection.view==='weekly'?12:3;
- return current&&comparisonRange?current/reference:1;
-};
-const summaryText=(current:ProfitTotals|null,previous:ProfitTotals|null,scale:number)=>{
- if(!current||!previous||current.orders<=0||previous.orders<=0)return 'A checked comparison is not available yet. These figures show the selected period; choose a checked comparison to see what changed.';
+const summaryText=(current:ProfitTotals|null,previous:ProfitTotals|null,scale:number|null)=>{
+ if(!current||!previous||scale===null||current.orders<=0||previous.orders<=0)return 'A checked comparison is not available yet. These figures show the selected period; choose a checked comparison to see what changed.';
  const profitChange=current.ebitda-previous.ebitda*scale;
  const unitChange=current.ebitda/current.orders-previous.ebitda/previous.orders;
  const currentSalesPerOrder=current.sales/current.orders,previousSalesPerOrder=previous.sales/previous.orders;
@@ -70,18 +54,19 @@ function ScopedNewProfitLive({showSample,renderSankey}:NewProfitLiveProps){
  const get=(key:ProfitKey)=>linked[key]===null?null:perOrder?(linked.orders!==null&&linked.orders>0?linked[key]!/linked.orders:null):linked[key];
  const selectedRange=requestedReportingRange(h.reporting.selection);
  const compareRange=comparison.requestedRange;
- const compareScale=comparisonScale(h.reporting.selection,selectedRange,compareRange);
+ const compareScale=profitReportingComparisonScale(h.reporting.selection,selectedRange,compareRange);
+ const partialMonthlyRolling=h.reporting.selection.comparison==='rolling'&&h.reporting.selection.view==='monthly'&&!!selectedRange&&!!compareRange&&compareScale===null;
  const currentPeriod=h.month?.selection.period;
- const compareAllowed=!!h.month&&!!currentPeriod&&!!comparison.month&&comparison.selection.period.to<currentPeriod.to&&comparison.selection.storeId===h.storeId&&comparison.selection.edition===h.month.selection.edition;
+ const compareAllowed=compareScale!==null&&!!h.month&&!!currentPeriod&&!!comparison.month&&comparison.selection.period.to<currentPeriod.to&&comparison.selection.storeId===h.storeId&&comparison.selection.edition===h.month.selection.edition;
  const currentTotals=newProfitLiveTotals(h.month),previousRaw=newProfitLiveTotals(compareAllowed?comparison.month:null);
- const compareValue=(key:ProfitKey)=>previousRaw===null?null:perOrder?(previousRaw.orders>0?previousRaw[key]/previousRaw.orders:null):previousRaw[key]*compareScale;
+ const compareValue=(key:ProfitKey)=>previousRaw===null||compareScale===null?null:perOrder?(previousRaw.orders>0?previousRaw[key]/previousRaw.orders:null):previousRaw[key]*compareScale;
  const comparisonCaption=compareAllowed?comparison.reporting.selection.comparison==='rolling'?((compareRange?.description)??'Average comparison'):comparison.reporting.selection.comparison==='last-year'?'Same period last year':'Selected earlier period':'No checked comparison';
  const comparisonDates=compareAllowed&&compareRange?compareRange.from+'–'+compareRange.to:'';
  const ratios=newProfitMonthRatios(h.month),priorRatios=newProfitMonthRatios(compareAllowed?comparison.month:null);
  const comparisonLabel=comparisonCaption==='No checked comparison'?comparisonCaption:comparisonCaption+(comparisonDates?' · '+comparisonDates:'');
  const salesHeadroom=currentTotals&&previousRaw&&currentTotals.orders>0&&previousRaw.orders>0?((previousRaw.sales/previousRaw.orders)-(currentTotals.sales/currentTotals.orders))*currentTotals.orders:null;
  const {productCostGap,variableGap}=profitCostOpportunities(currentTotals,previousRaw);
- const overviewCopy=summaryText(currentTotals,compareAllowed?previousRaw:null,compareScale);
+ const overviewCopy=partialMonthlyRolling?'A three-month average comparison needs complete calendar months. Choose complete months or another comparison to see what changed; any available current-period figures are kept below.':summaryText(currentTotals,compareAllowed?previousRaw:null,compareScale);
  const openSource=(key:ProfitKey)=>{const details=document.getElementById('np-profit-breakdown');const row=document.getElementById('np-row-'+key);if(details instanceof HTMLDetailsElement){details.open=true;requestAnimationFrame(()=>row?.scrollIntoView({block:'center',behavior:'smooth'}));}};
  const monthOptions=h.months.filter(m=>!selectedRange||m.to<selectedRange.from).map(m=>({from:m.from,label:new Date(m.from+'T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}));
 
@@ -139,7 +124,7 @@ function ScopedNewProfitLive({showSample,renderSankey}:NewProfitLiveProps){
    <div className="np-scout-says"><span className="np-eyebrow">NIGHT SCOUT SAYS</span><p>{overviewCopy}</p></div>
   </section>
   <section className="np-section np-bridge-section"><div className="np-section-title"><span>02</span><div><p>EXPLAIN THE MOVEMENT</p><h2>What changed and what looks different?</h2></div></div>
-   <ProfitChangeBridge current={currentTotals} comparison={compareAllowed?previousRaw:null} perOrder={perOrder} comparisonScale={compareScale} currentLabel={dateHeading} comparisonLabel={comparisonLabel} onOpenSource={openSource}/>
+   <ProfitChangeBridge current={currentTotals} comparison={compareAllowed?previousRaw:null} perOrder={perOrder} comparisonScale={compareScale??0} currentLabel={dateHeading} comparisonLabel={comparisonLabel} onOpenSource={openSource}/>
   </section>
   <section className="np-section np-opportunities"><div className="np-section-title"><span>03</span><div><p>FROM INSIGHT TO ACTION</p><h2>Where to focus next</h2></div></div>
    {compareAllowed&&currentTotals&&previousRaw?<div className="np-action-grid">

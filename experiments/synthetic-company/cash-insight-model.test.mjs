@@ -9,3 +9,11 @@ test('default off, missing configuration, expired and invalid clock never access
 test('one attempt consumed before transport, concurrent request refused and rich schema request fixed',async()=>{let calls=0,release;const m=createCashInsightModel({...config,transport:async(url,options)=>{calls++;const b=JSON.parse(options.body);assert.equal(b.store,false);assert.equal(b.text.format.type,'json_schema');assert.equal(b.max_output_tokens,800);assert.ok(b.input[1].content.includes('supplierCredit'));await new Promise(r=>release=r);return response();}});const first=m.generate(facts,expiry);assert.equal((await m.generate(facts,expiry)).state,'unavailable');release();assert.equal((await first).state,'generated');assert.equal(calls,1);});
 test('provider failure retains bounded diagnostics only and consumes attempt',async()=>{const diagnostics=[];const m=createCashInsightModel({...config,onDiagnostic:d=>diagnostics.push(d),transport:async()=>({ok:false,status:401,json:async()=>({error:{code:'invalid_api_key',message:'SECRET'}})})});assert.equal((await m.generate(facts,expiry)).state,'unavailable');assert.deepEqual(diagnostics[0],{stage:'provider',status:401,code:'invalid_api_key'});assert.equal((await m.generate(facts,expiry)).state,'unavailable');assert.doesNotMatch(JSON.stringify(diagnostics),/SECRET/);});
 test('timeout consumes request; late response discarded',async t=>{t.mock.timers.enable({apis:['setTimeout']});let release;const m=createCashInsightModel({...config,transport:async()=>{await new Promise(r=>release=r);return response();}});const pending=m.generate(facts,expiry);t.mock.timers.tick(15000);assert.equal((await pending).reason,'timeout');release();assert.equal((await m.generate(facts,expiry)).state,'unavailable');});
+
+test('bounded negative-cash draft rejects unsupported supplier pressure and opposite trading direction',()=>{
+ assert.equal(validateCashModelParagraph({paragraph},facts),paragraph);
+ for(const addition of [' Supplier pressure explains the movement.',' Trading generated cash overall.']){
+  assert.equal(validateCashModelParagraph({paragraph:paragraph+addition},facts),null);
+  assert.equal(validateCashModelParagraph({paragraph:paragraph.replace('Match the dated',addition.trim()+' Match the dated')},facts),null);
+ }
+});

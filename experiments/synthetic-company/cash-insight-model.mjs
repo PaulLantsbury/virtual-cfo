@@ -15,6 +15,9 @@ export function validateCashModelParagraph(value,f){
  if(!/bills and other costs recorded as owed/i.test(t)||!/(?:October.{0,12}effect, not the change from September 2026|October.{0,12}breakdown, not a change from September 2026)/i.test(t)||!/(?:one possible explanation|could explain this)/i.test(t)||!/(?:do not identify which bills or payments|cannot identify the individual entries)/i.test(t)||!/(?:match|matching) the dated bills and other cost entries (?:to|with) their payments/i.test(t))return null;
  if(/\b(caused|proves?|certainly|definitely|therefore|safe(?:ly)?|spend|afford|available|runway|forecast|recommend|borrow|deliberately|overdue|surplus|shortfall)\b|https?:|www\.|[\x00-\x1f\x7f]/i.test(t)||t.trim().split(/\s+/).length>120)return null;
  if(/(?:paid|paying|payments?).{0,45}(?:late|missed|failed)|(?:late|missed|failed).{0,30}(?:bills?|payments?)/i.test(t))return null;
+ // This bounded negative-cash case cannot establish supplier pressure or
+ // claim that trading generated cash; whole-paragraph review remains required.
+ if(/\bsupplier pressure\b|\b(?:trading|operating activities) (?:generated|added|produced) (?:net )?cash\b/i.test(t))return null;
  return t;
 }
 export function createCashInsightModel({enabled=false,model,promptVersion,maxOutputTokens,maxInputTokens,deadlineMs,inputRate,outputRate,budgetUsd,getKey,transport=fetch,now=Date.now,onDiagnostic=()=>{}}={}){

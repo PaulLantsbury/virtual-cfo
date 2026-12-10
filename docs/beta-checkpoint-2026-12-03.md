@@ -134,3 +134,8 @@ The private CFO preview now has a tested hosted build gate, access checks, check
 The simplified Xero mapping journey now supports tested local confirmation, saved version history and reporting transport. Live activation remains blocked on platform/separate-session proof, exact installation and owner scope, a complete coded account directory, and accepted account-level reporting evidence. Xero stays off; missing nine-line report figures are withheld.
 
 Next: obtain the exact temporary CFO preview approval, verify actual signed-in sources/access, then disable and verify cleanup. Prepare the remaining Xero installation and genuine-source gates as a separate focused package. Keep Meta/Google and onboarding outside this batch. No new database, provider, feed or model actions occurred.
+
+
+## Preview approval received; original window expired — 10 December
+
+The owner approved the temporary private CFO preview and mandatory cleanup. The execution clock check at 14:45 London found the original 14:00 start deadline had passed. No activation, settings change or deployment was attempted. The tested source remains unchanged, Xero remains off, and the working Data website is retained. A timing-only replacement window is undergoing independent review and requires approval before activation. Actual hosted acceptance remains outstanding.

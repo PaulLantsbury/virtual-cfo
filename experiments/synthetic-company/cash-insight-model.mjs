@@ -10,7 +10,7 @@ export function cashModelFactualOpening(f){
  const name=new Intl.DateTimeFormat('en-GB',{month:'long',timeZone:'UTC'}).format(new Date(c.from+'T00:00:00Z'));
  return `In ${month(c.from)}, profit from running the business before interest and tax was ${money(c.operatingProfit)}, but day-to-day trading used ${money(-c.operatingCash)} of cash. ${name}’s cash breakdown includes a ${money(-c.workingCapital.supplierCredit)} reduction linked to bills and other costs recorded as owed; this is ${name}’s effect, not the change from ${month(p.from)}.`;
 }
-export const CASH_PARAGRAPH_VALIDATOR_VERSION='cash-private-draft-rules-v1';
+export const CASH_PARAGRAPH_VALIDATOR_VERSION='cash-private-draft-rules-v2';
 /** Conservative routing checks only; full composed paragraph needs human review. */
 export function cashModelParagraphRejection(value,f){
  if(!eligibleCashModelFacts(f))return 'ineligible-facts';
@@ -32,6 +32,18 @@ export function cashModelParagraphRejection(value,f){
  if(/\b(caused|proves?|certainly|definitely|therefore|safe(?:ly)?|spend|afford|available|runway|forecast|recommend|borrow|deliberately|overdue|surplus|shortfall|stock|inventory|debtors|loans?|dividends?|supplier pressure)\b/i.test(t))return 'unsupported-language';
  if(/\b(?:paid|paying|payments?)\b.{0,45}\b(?:late|missed|failed)\b|\b(?:late|missed|failed)\b.{0,30}\b(?:bills?|payments?)\b/i.test(t))return 'payment-claim';
  if(/\b(?:trading|operating activities) (?:generated|added|produced) (?:net )?cash\b|\bprofit (?:equals|is the same as) cash\b/i.test(t))return 'contradictory-claim';
+ // Conservative adjunct-clause routing, not general grammar/semantic proof.
+ // Inspect each added clause locally: a modal elsewhere cannot excuse a factual
+ // assertion. The required noun coordination is not an added assertion clause.
+ for(const field of [e,u]){
+  const boundaries=[...field.matchAll(/\b(?:and|as|while|because|although)\b/gi)];
+  for(let i=0;i<boundaries.length;i++){
+   const start=boundaries[i].index+boundaries[i][0].length;
+   const clause=field.slice(start,boundaries[i+1]?.index??field.length).split(/[;.!?]/,1)[0].trim();
+   if(/^other cost entries\b/i.test(clause))continue;
+   if(/\b(?:was|were|is|are|has|have|had|did|does)\b|\b[a-z]{3,}ed\b/i.test(clause))return 'adjunct-assertion';
+  }
+ }
  const composed=cashModelFactualOpening(f)+' '+t;
  if(composed.length<250||composed.length>1800||composed.trim().split(/\s+/).length>120)return 'paragraph-limit';
  return null;

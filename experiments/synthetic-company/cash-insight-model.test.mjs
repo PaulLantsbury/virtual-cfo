@@ -34,7 +34,7 @@ const mutations=[
 ];
 test('strict tail rejects malformed, quantitative, dated, duplicated and unsupported authored cases',()=>{for(const [label,value]of mutations)assert.equal(validateCashModelParagraph(value,facts),null,label);});
 test('tail failures disclose only fixed rule/version metadata and preserve app fallback outcome',async()=>{
- for(const [label,value]of mutations){const events=[];const model=createCashInsightModel({...config,onDiagnostic:e=>events.push(e),transport:async()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(value)}]}]})})});assert.deepEqual(await model.generate(facts,expiry),{state:'unavailable',reason:'validation'},label);assert.deepEqual(events,[{stage:'validation',rule:cashModelParagraphRejection(value,facts),validatorVersion:'cash-private-draft-rules-v1',promptVersion:'cash-private-draft-v1'}]);assert.doesNotMatch(JSON.stringify(events),/PRIVATE|£|conditionalExplanation|unknownAndCheck/);}
+ for(const [label,value]of mutations){const events=[];const model=createCashInsightModel({...config,onDiagnostic:e=>events.push(e),transport:async()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(value)}]}]})})});assert.deepEqual(await model.generate(facts,expiry),{state:'unavailable',reason:'validation'},label);assert.deepEqual(events,[{stage:'validation',rule:cashModelParagraphRejection(value,facts),validatorVersion:'cash-private-draft-rules-v2',promptVersion:'cash-private-draft-v1'}]);assert.doesNotMatch(JSON.stringify(events),/PRIVATE|£|conditionalExplanation|unknownAndCheck/);}
 });
 
 test('conditional meaning refuses reversed cash/profit, company assertions and temporal or quantified additions',()=>{
@@ -56,4 +56,11 @@ test('three varied authored private drafts route without a finite sentence templ
 test('known whole-field quantity, payment-assertion and opposite cash additions remain rejected',()=>{
  const values=[{...tail,conditionalExplanation:tail.conditionalExplanation.replace('A payment','A dozen payments')},{...tail,unknownAndCheck:tail.unknownAndCheck.replace('.',', because all bills were paid.')},{...tail,conditionalExplanation:tail.conditionalExplanation.replace('.',', and cash rose as a result.')}];
  for(const value of values)assert.equal(validateCashModelParagraph(value,facts),null);
+});
+
+test('additional factual adjunct clauses are rejected locally while three varied hypotheses and checks remain routable',()=>{
+ for(const field of ['conditionalExplanation','unknownAndCheck'])for(const clause of [', and every bill was settled',', as creditors insisted',', while an abundance of payments occurred']){
+  const value={...tail,[field]:tail[field].replace('.',clause+'.')};assert.equal(cashModelParagraphRejection(value,facts),'adjunct-assertion');assert.equal(validateCashModelParagraph(value,facts),null);
+ }
+ for(const value of variedPrivateControls)assert.ok(validateCashModelParagraph(value,facts));
 });

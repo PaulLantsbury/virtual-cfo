@@ -17,11 +17,11 @@ const connectedDefaults={period:'last-month',view:'monthly',comparison:'none'} a
 /** Dates are shared display preferences, never evidence authority. Every page
  * resolves its own current version from authenticated availability. Exact URL
  * versions remain one-shot hints, subordinate to a newer explicit date choice. */
-export function useReviewedHistory({handoffRole='none',choiceRole=handoffRole==='comparison'?'comparison':'current',monthAnchorOnly=false,sourceMonthOverride}:{handoffRole?:ReviewHandoffRole;choiceRole?:'current'|'comparison';monthAnchorOnly?:boolean;sourceMonthOverride?:string}={}) {
+export function useReviewedHistory({handoffRole='none',choiceRole=handoffRole==='comparison'?'comparison':'current',monthAnchorOnly=false,sourceMonthOverride,allowRollingComparison=false}:{handoffRole?:ReviewHandoffRole;choiceRole?:'current'|'comparison';monthAnchorOnly?:boolean;sourceMonthOverride?:string;allowRollingComparison?:boolean}={}) {
  const storeId=useActiveStore(), {userId}=useAuth();
  const reporting=useReportingSelection(userId,storeId,connectedDefaults);
  const sourceMonth=monthAnchorOnly?(sourceMonthOverride??reportingSourceMonth(reporting.selection)):reportingSourceMonth(reporting.selection);
- const requestedRange=choiceRole==='comparison'?reportingComparisonRange(reporting.selection):requestedReportingRange(reporting.selection);
+ const requestedRange=choiceRole==='comparison'?reportingComparisonRange(reporting.selection,new Date(),allowRollingComparison):requestedReportingRange(reporting.selection);
  const sharedMonth=choiceRole==='comparison'?(requestedRange?requestedRange.to.slice(0,7)+'-01':''):sourceMonth;
  const monthTouched=choiceRole==='comparison'?reporting.comparisonMonthTouched:reporting.monthTouched;
  const setSharedMonth=(from:string)=>reporting.setSelection(choiceRole==='comparison'?{comparisonMonth:from}:{month:from});
@@ -79,7 +79,7 @@ export function useReviewedHistory({handoffRole='none',choiceRole=handoffRole===
  const exactMonth=!!requestedRange&&requestedRange.from.endsWith('-01')&&requestedRange.from.slice(0,7)===requestedRange.to.slice(0,7)&&new Date(Date.UTC(lastDay!.getUTCFullYear(),lastDay!.getUTCMonth()+1,0)).toISOString().slice(0,10)===requestedRange.to&&reporting.selection.view==='monthly';
  const rangeMode=!monthAnchorOnly&&!!requestedRange&&!exactMonth;
  const rangeSupported=monthAnchorOnly?!!sourceMonth:!!requestedRange;
- const comparisonSupported=choiceRole!=='comparison'||(reporting.selection.comparison!=='none'&&reporting.selection.comparison!=='rolling');
+ const comparisonSupported=choiceRole!=='comparison'||(reporting.selection.comparison!=='none'&&(allowRollingComparison||reporting.selection.comparison!=='rolling'));
  const canRead=rangeSupported&&comparisonSupported;
  const report=useQuery({queryKey:['new-reviewed-report',userId,storeId,HISTORY_EDITION,selection.period.from,selection.period.to,selection.versionId],enabled:!!userId&&!!chosen&&!!version&&canRead&&!rangeMode,retry:false,placeholderData:undefined,queryFn:({signal})=>request('/api/history-reporting',{storeId,currency:'GBP',edition:HISTORY_EDITION,from:selection.period.from,to:selection.period.to,versionId:selection.versionId},signal)});
  const rangeVersions=reportingRangeSources(months,requestedRange);

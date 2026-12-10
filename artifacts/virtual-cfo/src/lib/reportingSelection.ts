@@ -121,13 +121,13 @@ export function createReportingSelectionStore(storage?: () => PreferenceStorage 
       read(scope);
       return metadata.get(key)!;
     },
-    update(scope: Scope, patch: ReportingSelectionPatch) {
+    update(scope: Scope, patch: ReportingSelectionPatch, automatic = false) {
       const key = scopeKey(scope);
       if (!key) return;
       const current = read(scope), next = updateReportingSelection(current, patch);
       const oldMetadata = metadata.get(key)!;
-      const monthTouched = oldMetadata.monthTouched || validMonth(patch.month) || patch.period !== undefined || patch.customFrom !== undefined || patch.customTo !== undefined;
-      const comparisonMonthTouched = oldMetadata.comparisonMonthTouched || validMonth(patch.comparisonMonth) || patch.comparison !== undefined;
+      const monthTouched = oldMetadata.monthTouched || (!automatic && (validMonth(patch.month) || patch.period !== undefined || patch.view !== undefined || patch.customFrom !== undefined || patch.customTo !== undefined));
+      const comparisonMonthTouched = oldMetadata.comparisonMonthTouched || (!automatic && (validMonth(patch.comparisonMonth) || patch.comparison !== undefined));
       if (oldMetadata.hasPreference && monthTouched === oldMetadata.monthTouched && comparisonMonthTouched === oldMetadata.comparisonMonthTouched && (Object.keys(next) as (keyof ReportingSelection)[]).every(field => next[field] === current[field])) return;
       selections.set(key, next);
       metadata.set(key, Object.freeze({ hasPreference: true, monthTouched, comparisonMonthTouched, revision: oldMetadata.revision + 1 }));

@@ -123,3 +123,14 @@ Xero work covers the missing authenticated saved-directory transport, permanent 
 CFO work prepares an explicit default-off hosted review gate, server-enforced expiry and source-matched private Cash paragraph for the agreed synthetic-company October/September example. Existing member checks remain mandatory. This is an application-written preview; generative wording and normal-page adoption are not activated by this batch.
 
 No database installation, permissions, real mapping save, provider capture, credentials, hosted activation, model call or extra spending is authorised yet. Exact reviewed changes and any missing access decisions will be consolidated for owner approval. Onboarding and unrelated provider/client work remain deferred.
+
+
+## Parallel Xero and private CFO batch prepared — 10 December
+
+The combined source `370fcbeabf538b8d46390e410d296c2ba7e8500c` passes the workspace build, 48 focused checks and independent combined review. The six released Data files are unchanged. The working website remains the accepted Data release `ef1dc374`.
+
+The private CFO preview now has a tested hosted build gate, access checks, checked source identities and an automatic deadline. It uses the approved application-written Cash paragraph, not ChatGPT. A temporary staging preview with mandatory disable/rebuild is being presented for exact approval; it has not been activated.
+
+The simplified Xero mapping journey now supports tested local confirmation, saved version history and reporting transport. Live activation remains blocked on platform/separate-session proof, exact installation and owner scope, a complete coded account directory, and accepted account-level reporting evidence. Xero stays off; missing nine-line report figures are withheld.
+
+Next: obtain the exact temporary CFO preview approval, verify actual signed-in sources/access, then disable and verify cleanup. Prepare the remaining Xero installation and genuine-source gates as a separate focused package. Keep Meta/Google and onboarding outside this batch. No new database, provider, feed or model actions occurred.

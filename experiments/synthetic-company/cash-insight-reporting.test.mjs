@@ -81,6 +81,13 @@ test('manual generation reads again after model; source change discards; revoked
   const service=createCashInsightReportingService(h.db,h.auth,{enabled:true,expiresAt:'2099-01-01T00:00:00Z',now:()=>now,readFinancial:h.readFinancial,model});
   const result=service.generate(scope,'Bearer fictional',{possibleCauseIds:['supplierCredit']});
   if(scenario==='revoked'){await assert.rejects(result);continue;}
-  const r=await result;assert.equal(h.stats().transactionCount,2);if(scenario==='changed')assert.equal(r.state,'unavailable');else assert.equal(r.commentary.author,scenario==='success'?'chatgpt-generated-unreviewed':'application-rendered');
+  const r=await result;assert.equal(h.stats().transactionCount,2);if(scenario==='changed')assert.equal(r.state,'unavailable');else assert.equal(r.commentary.author,scenario==='success'?'application-opening-chatgpt-draft-private-unaccepted':'application-rendered');
  }
+});
+
+import {cashModelFactualOpening} from './cash-insight-model.mjs';
+import {prepareCashInsightCommentary,reviewCashInsightCommentary} from './cash-insight-commentary.mjs';
+test('mixed opening equals actual approved renderer opening for dynamic checked facts',()=>{
+ const suffix=' Paying costs recorded earlier is one possible explanation, but these totals do not identify which bills or payments were involved. Start by matching the dated bills and other cost entries to their payments.';
+ for(const ebitda of [11000,12000,12500]){const {input}=setup();input.current=pair('2026-10-01','2026-10-31',{ebitda});const pack=compile(input),context=prepareCashInsightCommentary(pack,pack.binding),review=reviewCashInsightCommentary(context,{findingId:context.payload.allowedFindingId,possibleCauseIds:['supplierCredit']},pack.binding);assert.equal(review.state,'requires-human-review');assert.ok(review.text.endsWith(suffix));assert.equal(cashModelFactualOpening(cashInsightFactPackPayload(pack,pack.binding)),review.text.slice(0,-suffix.length));}
 });

@@ -101,3 +101,15 @@ The private Cash commentary integration implements the owner-approved wording wi
 The provider review found newer support guidance that helps the secure setup path. The next public-fictional, rollback-only settings check is statically reviewed, but its trusted local client and private connection custody prerequisites remain unresolved. Do not request or infer execution authority yet. Google still needs the support-requested test-account evidence; Shopify needs eligible complete non-test reporting evidence; Meta consent/collection/storage/display acceptance remains separate. Completed runtime checks and sent support follow-ups are not to be repeated.
 
 The coordinator is presenting one exact decision: publish the three reviewed source packages, and deploy only the two Data/Pages fixes to existing staging with verification and rollback. No database, permissions, credentials, provider/feed jobs, AI calls, new spending or other hosted activation is included. Onboarding and longer-term enhancements remain deferred. Missing original-sales-by-customer-group, mature cohort, repeat-population and future-cash-commitment datasets remain explicit gaps rather than invented values.
+
+## Approved staging release verified — 10 December
+
+All three reviewed source versions are published on their named development branches. Only Data/Pages version ef1dc374 is deployed to the existing staging website. The exact deployment became live and independent review accepted the release evidence. The five signed-in November pages retain their figures and shared dates; Marketing's goal clears when only the end date changes; Cash's admitted December bank/operating-cash rows now show the correct dated source. Captured browser errors are empty. No rollback was needed.
+
+The mapping and CFO packages are source-only, not activated. No database or access change, credential action, provider/feed run, ChatGPT request, production release or additional spending was made. Existing website configuration and daily feed are preserved.
+
+Next Xero batch: connect the accepted editor to the existing authorised directory and permanent, owner-confirmed version/history storage; make the nine-category report reader select mappings by effective date; then reconcile a complete real Xero period. Build/test the missing transport and save transaction locally first, and present exact live changes separately. The Meta/Google client setup blocker is not assumed to block this local Xero work.
+
+Next AI CFO batch: combine the accepted source-bound Cash preview with the current website and prepare a bounded, default-off hosted private review. Verify actual current records and permitted/denied access before normal-page adoption. Actual ChatGPT wording needs its own concrete, bounded synthetic evaluation and independent whole-paragraph review; application-written commentary is the fallback and must not be described as model output. Financial metrics must not wait for a model response.
+
+Full private execution and next-step handover are recorded. This approved release is complete; further live integration remains a new reviewed decision.

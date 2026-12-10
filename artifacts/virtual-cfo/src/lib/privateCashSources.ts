@@ -4,7 +4,7 @@ import {composeHistoryMonth} from './v11/history-composition.ts';
 import {privateCashSourceBinding} from './privateCashCommentary.ts';
 export async function readPrivateCashSources(storeId:string,read:(path:string,query:Record<string,string>,signal:AbortSignal)=>Promise<unknown>,signal:AbortSignal){
  if(storeId!=='d7500000-0000-4000-8000-000000000009')throw Error('Unsupported review company');
- const base={storeId,currency:'GBP' as const,edition:HISTORY_EDITION},raw=await read('/api/history-reporting/months',base,signal);signal.throwIfAborted();
+ const base:{storeId:string;currency:'GBP';edition:typeof HISTORY_EDITION}={storeId,currency:'GBP',edition:HISTORY_EDITION},raw=await read('/api/history-reporting/months',base,signal);signal.throwIfAborted();
  const months=historyAvailableMonths(raw,{...base,timezone:'Europe/London',anchor:'2024-11-01'});
  const pairs=await Promise.all(['09','10'].map(async month=>{
   const from=`2026-${month}-01`,to=`2026-${month}-${month==='09'?'30':'31'}`,versionId=resolveHistoryMonthVersion(months.find(m=>m.from===from&&m.to===to)).versionId;

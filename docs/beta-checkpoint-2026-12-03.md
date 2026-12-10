@@ -158,3 +158,12 @@ Exact source `69d06678fe8e450f5c94840d49b96b9da589d762` was published on `codex/
 Mandatory cleanup is complete and independently accepted: temporary API key binding removed, model and private-preview switches off, expiry removed, private frontend route absent, API503/no-store. Final deployment `dep-dcdd4ogu01pc73cjipvg` is LIVE on the same exact source from16:26 UTC. All five signed-in normal pages retain expected figures. Xero mapping remained off. No database/provider/feed changes or new monthly resources occurred.
 
 Next prototype-critical CFO task: add fixed safe rejection-reason codes offline without changing acceptance rules; verify unchanged valid/unsafe corpus outcomes and no text/secret leakage. Then prepare a separately approved private evaluation if needed. A mechanically accepted full paragraph still needs independent accuracy/usefulness review before user review or normal-page adoption. The live connection is demonstrated; usable live AI CFO commentary is still not accepted. Actual nonmember sign-in denial remains an explicit testing gap.
+
+
+## CFO diagnostics and design coordination — 10 December
+
+Diagnostic-only source `7cc7e8f7e6e18b3771e0b8042a50c415b565fcb6` is prepared on the current cleaned-up website baseline. Build and independent parity/leakage checks pass: fixed rejection reasons are added without changing model requests or which wording passes. No new live model request or release has occurred. A separately approved bounded diagnostic evaluation is the next step; the original lost rejection cannot be reconstructed.
+
+Project coordination now also follows the owner's **Night Scout review report** chat. Its approved Profit Engine direction is graphic-first and plain English: retain five headline cards, the Night Scout summary and accepted comparative bridge, give costs their appropriate sales/order context, use existing period/comparison choices in dropdowns, keep selections shared, and link figures to checked sources rather than mock-up numbers. Design implementation is active and remains separate from CFO diagnostic files. Independent design verification follows its frozen candidate; exact staging approval remains separate.
+
+The owner can route further instructions through the project coordinator. Shared-file ownership and live-baseline checks must prevent either stream overwriting accepted changes. Xero and model generation remain off pending separately approved actions.

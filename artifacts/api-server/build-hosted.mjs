@@ -12,7 +12,7 @@ const allowedEnvironment=new Set([
  'CI','NODE_ENV','NODE_OPTIONS','SSL_CERT_FILE','NODE_EXTRA_CA_CERTS',
  'HTTP_PROXY','HTTPS_PROXY','NO_PROXY','http_proxy','https_proxy','no_proxy',
  'NPM_CONFIG_REGISTRY','npm_config_registry','VITE_SUPABASE_URL','VITE_SUPABASE_ANON_KEY',
- 'VITE_OBSERVED_SUPPLEMENT_DISPLAY'
+ 'VITE_OBSERVED_SUPPLEMENT_DISPLAY','VITE_CASH_COMMENTARY_REVIEW_ENABLED'
 ]);
 const buildEnvironment=Object.fromEntries(Object.entries(process.env).filter(([name])=>allowedEnvironment.has(name)));
 

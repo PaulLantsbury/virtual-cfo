@@ -65,6 +65,6 @@ export function createCashInsightReportingService(db,supabase,{model=null,enable
   const fresh=await service.read(scope,authorization,options),latest=contexts.get(fresh);
   if(fresh.state!=='supported'||!latest||JSON.stringify(initial.sources)!==JSON.stringify(fresh.sources)||JSON.stringify(context.binding)!==JSON.stringify(latest.binding))return unavailable();
   if(generated.state!=='generated')return fresh;
-  return {...fresh,commentary:{text:generated.paragraph,status:'requires-human-review',canPublish:false,author:'application-opening-chatgpt-tail-unreviewed'}};
+  return {...fresh,commentary:{text:generated.paragraph,status:'private-unaccepted',canPublish:false,author:'application-opening-chatgpt-draft-private-unaccepted'}};
  }};return service;
 }

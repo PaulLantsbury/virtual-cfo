@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {createCashInsightModel,validateCashModelParagraph,eligibleCashModelFacts,cashModelParagraphRejection,cashModelFactualOpening} from './cash-insight-model.mjs';
 const facts={currency:'GBP',periods:{current:{from:'2026-10-01',operatingProfit:1039205,operatingCash:-2229026,workingCapital:{supplierCredit:-3324458},closingBank:100},previous:{from:'2026-09-01'}}};
 const tail={conditionalExplanation:'A payment can reduce cash without reducing profit again when the cost was recorded earlier.',unknownAndCheck:'The totals cannot confirm which payments explain this movement; match the dated bills and other cost entries to their payments.'};
-const expiry='2099-01-01T00:00:00Z',config={enabled:true,model:'gpt-5.6-luna',promptVersion:'cash-supplier-tail-v2',maxOutputTokens:800,maxInputTokens:16000,deadlineMs:15000,inputRate:0.20,outputRate:1.20,budgetUsd:0.01,getKey:()=> 'offline-fake-key'};
+const expiry='2099-01-01T00:00:00Z',config={enabled:true,model:'gpt-5.6-luna',promptVersion:'cash-private-draft-v1',maxOutputTokens:800,maxInputTokens:16000,deadlineMs:15000,inputRate:0.20,outputRate:1.20,budgetUsd:0.01,getKey:()=> 'offline-fake-key'};
 const response=()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(tail)}]}]})});
 test('application owns dynamic complete opening; two authored tails replace control tail with one check',()=>{
  for(const value of [tail,{conditionalExplanation:'This can happen when bills or other costs are paid after they were recorded.',unknownAndCheck:'The totals cannot confirm that explanation; match the dated bills and other cost entries to their payments to see what happened.'}]){
@@ -34,7 +34,7 @@ const mutations=[
 ];
 test('strict tail rejects malformed, quantitative, dated, duplicated and unsupported authored cases',()=>{for(const [label,value]of mutations)assert.equal(validateCashModelParagraph(value,facts),null,label);});
 test('tail failures disclose only fixed rule/version metadata and preserve app fallback outcome',async()=>{
- for(const [label,value]of mutations){const events=[];const model=createCashInsightModel({...config,onDiagnostic:e=>events.push(e),transport:async()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(value)}]}]})})});assert.deepEqual(await model.generate(facts,expiry),{state:'unavailable',reason:'validation'},label);assert.deepEqual(events,[{stage:'validation',rule:cashModelParagraphRejection(value,facts),validatorVersion:'cash-tail-rules-v2',promptVersion:'cash-supplier-tail-v2'}]);assert.doesNotMatch(JSON.stringify(events),/PRIVATE|£|conditionalExplanation|unknownAndCheck/);}
+ for(const [label,value]of mutations){const events=[];const model=createCashInsightModel({...config,onDiagnostic:e=>events.push(e),transport:async()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(value)}]}]})})});assert.deepEqual(await model.generate(facts,expiry),{state:'unavailable',reason:'validation'},label);assert.deepEqual(events,[{stage:'validation',rule:cashModelParagraphRejection(value,facts),validatorVersion:'cash-private-draft-rules-v1',promptVersion:'cash-private-draft-v1'}]);assert.doesNotMatch(JSON.stringify(events),/PRIVATE|£|conditionalExplanation|unknownAndCheck/);}
 });
 
 test('conditional meaning refuses reversed cash/profit, company assertions and temporal or quantified additions',()=>{
@@ -43,4 +43,17 @@ test('conditional meaning refuses reversed cash/profit, company assertions and t
 });
 test('raw duplicate keys including escaped key spelling are rejected before composition',async()=>{
  for(const key of ['conditionalExplanation','conditional\\u0045xplanation']){const raw='{'+JSON.stringify('conditionalExplanation')+':"unsafe",'+JSON.stringify(tail).slice(1).replace('conditionalExplanation',key);const events=[];const model=createCashInsightModel({...config,onDiagnostic:e=>events.push(e),transport:async()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:raw}]}]})})});assert.equal((await model.generate(facts,expiry)).state,'unavailable');assert.equal(events[0].rule,'tail-shape');}
+});
+
+const variedPrivateControls=[
+ {conditionalExplanation:'If costs had already been recorded, settling them could use cash without reducing profit again.',unknownAndCheck:'The totals do not show whether that happened; compare the dates on the bills and other cost entries with their payment dates.'},
+ {conditionalExplanation:'Profit can include a cost before cash leaves to pay it, so paying a recorded bill later may help explain the gap.',unknownAndCheck:'The summary cannot identify the payments involved; trace the dated bills and other cost entries to their payments to check that timing.'},
+ {conditionalExplanation:'An amount owed can stay unpaid after its cost enters profit; paying it later may reduce cash without a fresh cost.',unknownAndCheck:'These totals cannot establish that explanation; match the dated bills and other cost entries to the payments that settled them.'}
+];
+test('three varied authored private drafts route without a finite sentence template and preserve the owned opening',()=>{
+ for(const value of variedPrivateControls){assert.equal(cashModelParagraphRejection(value,facts),null);const composed=validateCashModelParagraph(value,facts);assert.equal(composed,cashModelFactualOpening(facts)+' '+value.conditionalExplanation+' '+value.unknownAndCheck);assert.ok(composed.split(/\s+/).length<=120);}
+});
+test('known whole-field quantity, payment-assertion and opposite cash additions remain rejected',()=>{
+ const values=[{...tail,conditionalExplanation:tail.conditionalExplanation.replace('A payment','A dozen payments')},{...tail,unknownAndCheck:tail.unknownAndCheck.replace('.',', because all bills were paid.')},{...tail,conditionalExplanation:tail.conditionalExplanation.replace('.',', and cash rose as a result.')}];
+ for(const value of values)assert.equal(validateCashModelParagraph(value,facts),null);
 });

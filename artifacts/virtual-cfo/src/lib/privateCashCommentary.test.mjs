@@ -64,8 +64,14 @@ test('private loader resolves selected monthly versions and original supplements
 test('missing invalid and expired cutoff hides the response at the exact boundary',()=>{for(const expiresAt of [undefined,'bad','2026-02-30T00:00:00Z',now.toISOString(),new Date(+now-1).toISOString()])assert.equal(check({...raw(),expiresAt}),null);assert(check({...raw(),expiresAt:new Date(+now+1).toISOString()}));});
 
 test('mixed authorship is explicit POST-only and obsolete fully generated label is refused',()=>{
- const r=raw();r.commentary.author='application-opening-chatgpt-tail-unreviewed';assert.equal(check(r),null);
- assert.equal(privateCashPreview(r,scope,[],sources,+now,true)?.commentary.author,'application-opening-chatgpt-tail-unreviewed');
+ const r=raw();r.commentary.author='application-opening-chatgpt-draft-private-unaccepted';r.commentary.status='private-unaccepted';assert.equal(check(r),null);
+ assert.equal(privateCashPreview(r,scope,[],sources,+now,true)?.commentary.author,'application-opening-chatgpt-draft-private-unaccepted');
  r.commentary.author='chatgpt-generated-unreviewed';assert.equal(privateCashPreview(r,scope,[],sources,+now,true),null);
  assert.equal(privateCashPreview(raw(),scope,[],sources,+now,true)?.commentary.author,'application-rendered');
+});
+
+test('private unaccepted status is inseparable from mixed authorship and never accepted in GET mode',()=>{
+ const r=raw();r.commentary.status='private-unaccepted';assert.equal(privateCashPreview(r,scope,[],sources,+now,true),null);
+ r.commentary.author='application-opening-chatgpt-draft-private-unaccepted';assert.equal(check(r),null);assert.equal(privateCashPreview(r,scope,[],sources,+now,true)?.commentary.status,'private-unaccepted');
+ for(const status of ['requires-human-review','accepted','approved']){r.commentary.status=status;assert.equal(privateCashPreview(r,scope,[],sources,+now,true),null);}
 });

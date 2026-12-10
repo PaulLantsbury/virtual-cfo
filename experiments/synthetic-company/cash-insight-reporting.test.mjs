@@ -81,7 +81,7 @@ test('manual generation reads again after model; source change discards; revoked
   const service=createCashInsightReportingService(h.db,h.auth,{enabled:true,expiresAt:'2099-01-01T00:00:00Z',now:()=>now,readFinancial:h.readFinancial,model});
   const result=service.generate(scope,'Bearer fictional',{possibleCauseIds:['supplierCredit']});
   if(scenario==='revoked'){await assert.rejects(result);continue;}
-  const r=await result;assert.equal(h.stats().transactionCount,2);if(scenario==='changed')assert.equal(r.state,'unavailable');else assert.equal(r.commentary.author,scenario==='success'?'application-opening-chatgpt-tail-unreviewed':'application-rendered');
+  const r=await result;assert.equal(h.stats().transactionCount,2);if(scenario==='changed')assert.equal(r.state,'unavailable');else assert.equal(r.commentary.author,scenario==='success'?'application-opening-chatgpt-draft-private-unaccepted':'application-rendered');
  }
 });
 

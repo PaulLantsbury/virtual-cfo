@@ -16,6 +16,11 @@ const checksByComponent={
 const eligibleCauses=f=>f.possibleCauses.filter(h=>f.periods.current.operatingCash===0||Math.sign(f.periods.current.workingCapital[h.component])===Math.sign(f.periods.current.operatingCash)).map(h=>h.component);
 function render(f,ids){
  const c=f.periods.current,p=f.periods.previous,profit=c.operatingProfit===0?'profit from running the business before interest and tax was zero':c.operatingProfit>0?'profit from running the business before interest and tax was '+money(c.operatingProfit):'the loss from running the business before interest and tax was '+money(-c.operatingProfit),cash=c.operatingCash===0?'net cash from day-to-day trading was zero':c.operatingCash>0?'day-to-day trading added '+money(c.operatingCash)+' of cash':'day-to-day trading used '+money(-c.operatingCash)+' of cash';
+ // Owner-accepted editorial shape; only its supported profit/cash/supplier contrast.
+ if(ids.length===1&&ids[0]==='supplierCredit'&&c.operatingProfit>0&&c.operatingCash<0&&c.workingCapital.supplierCredit<0&&c.closingBank>=0){
+  const name=new Intl.DateTimeFormat('en-GB',{month:'long',timeZone:'UTC'}).format(new Date(c.from+'T00:00:00Z'));
+  return `In ${month(c.from)}, profit from running the business before interest and tax was ${money(c.operatingProfit)}, but day-to-day trading used ${money(-c.operatingCash)} of cash. ${name}’s cash breakdown includes a ${money(-c.workingCapital.supplierCredit)} reduction linked to bills and other costs recorded as owed; this is ${name}’s effect, not the change from ${month(p.from)}. Paying costs recorded earlier is one possible explanation, but these totals do not identify which bills or payments were involved. Start by matching the dated bills and other cost entries to their payments.`;
+ }
  const profitChange=f.findings.comparison.operatingProfitChange,cashChange=f.findings.comparison.operatingCashChange;
  const direction=n=>n>0?'rose':n<0?'fell':'was unchanged';
  const sentences=[`In ${month(c.from)}, ${profit}, while ${cash}.`,`Compared with ${month(p.from)}, profit on this measure ${direction(profitChange)} and cash from day-to-day trading ${direction(cashChange)}.`];

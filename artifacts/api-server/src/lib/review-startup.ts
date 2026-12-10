@@ -10,5 +10,5 @@ export async function startReviewRuntime(env:NodeJS.ProcessEnv){
   authUrl:env.NIGHT_SCOUT_REVIEW_AUTH_URL??'',
   publishableKey:env.NIGHT_SCOUT_REVIEW_PUBLIC_KEY??'',
   databaseUrl:env.NIGHT_SCOUT_REVIEW_DATABASE_URL??'',
- },{createPool:options=>new pg.Pool(options),createAuthClient:(url,key,options)=>createClient(url,key,options)},{enabled:env.NIGHT_SCOUT_HISTORY_ENABLED==='true',supplementalEnabled:env.NIGHT_SCOUT_SUPPLEMENTAL_ENABLED==='true',observedSupplementEnabled:env.NIGHT_SCOUT_OBSERVED_SUPPLEMENT_ENABLED==='true',preparedReporting:env.NIGHT_SCOUT_PREPARED_REPORTING_ENABLED==='true',supplementalValidators:{cash:validateCashPayload,acquisition:validateAcquisitionPayload}});
+ },{createPool:options=>new pg.Pool(options),createAuthClient:(url,key,options)=>createClient(url,key,options)},{enabled:env.NIGHT_SCOUT_HISTORY_ENABLED==='true',supplementalEnabled:env.NIGHT_SCOUT_SUPPLEMENTAL_ENABLED==='true',observedSupplementEnabled:env.NIGHT_SCOUT_OBSERVED_SUPPLEMENT_ENABLED==='true',preparedReporting:env.NIGHT_SCOUT_PREPARED_REPORTING_ENABLED==='true',cashInsightReviewEnabled:env.NIGHT_SCOUT_CASH_COMMENTARY_REVIEW_ENABLED==='true',supplementalValidators:{cash:validateCashPayload,acquisition:validateAcquisitionPayload}});
 }

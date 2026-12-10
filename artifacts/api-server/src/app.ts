@@ -1,3 +1,5 @@
+import {createCashInsightPreviewRouter} from './routes/cash-insight-preview.ts';
+import type {CashInsightReportingService} from '../../../experiments/synthetic-company/cash-insight-reporting.mjs';
 import express, { type Express, type RequestHandler } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
@@ -30,7 +32,7 @@ export type MarketingProviderDependencies = Readonly<{
   googleReport?: GoogleAdsSpendReportDependencies;
 }>;
 
-export function createApp(reviewService?: ReviewService, xeroBootstrap?: XeroBootstrapRouterDependencies, webRoot?:string,xeroReadiness?:XeroReadinessDependencies,profitReporting?:ProfitReportingService,xeroAccounting?:XeroAccountingDependencies,xeroSavedMapping?:SavedMappingDependencies,historyReporting?:HistoryReportingService,supplementalReporting?:SupplementalReportingService,marketing:MarketingProviderDependencies={}): Express {
+export function createApp(reviewService?: ReviewService, xeroBootstrap?: XeroBootstrapRouterDependencies, webRoot?:string,xeroReadiness?:XeroReadinessDependencies,profitReporting?:ProfitReportingService,xeroAccounting?:XeroAccountingDependencies,xeroSavedMapping?:SavedMappingDependencies,historyReporting?:HistoryReportingService,supplementalReporting?:SupplementalReportingService,marketing:MarketingProviderDependencies={},cashInsightReporting?:CashInsightReportingService): Express {
 const app: Express = express();
 
 app.use(
@@ -61,6 +63,7 @@ app.use("/api/financial-reviews", createFinancialReviewRouter(reviewService));
 app.use('/api/profit-reporting',createProfitReportingRouter(profitReporting));
 app.use('/api/history-reporting',createHistoryReportingRouter(historyReporting));
 app.use('/api/supplemental-reporting',createSupplementalReportingRouter(supplementalReporting));
+app.use('/api/cash-insight-preview',createCashInsightPreviewRouter(cashInsightReporting));
 // Each router fails closed when its separately opted-in runtime is absent.
 app.use('/api/meta-ads',createMetaAdsSpendReportRouter(marketing.metaReport));
 app.use('/api/meta-ads',marketing.ownerProxy ?? createMetaAdsRouter(marketing.meta));

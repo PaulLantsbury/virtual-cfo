@@ -71,7 +71,7 @@ try{const canaryProxy=createWebsiteCanaryProxy(process.env);const ownerProxy=cre
   await Promise.allSettled([runtime?.close(),xeroBootstrap?.close()]);
   process.exit(1);
 }
-const app=createApp(runtime?.service,xeroBootstrap?{service:xeroBootstrap.service,authenticate:xeroBootstrap.authenticate}:undefined,webRoot,xeroReadiness,runtime?.profitService,xeroAccounting,xeroSavedMapping,runtime?.historyService,runtime?.supplementalService,marketing.routes);
+const app=createApp(runtime?.service,xeroBootstrap?{service:xeroBootstrap.service,authenticate:xeroBootstrap.authenticate}:undefined,webRoot,xeroReadiness,runtime?.profitService,xeroAccounting,xeroSavedMapping,runtime?.historyService,runtime?.supplementalService,marketing.routes,runtime?.cashInsightService);
 const server=app.listen(port, localBind ?? "0.0.0.0", (err) => {
   if (err) {
     logger.error({ err }, "Error listening on port");

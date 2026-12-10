@@ -1,3 +1,4 @@
+import {lazy,Suspense} from 'react';
 import { Switch, Route, Redirect, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -35,6 +36,7 @@ import CfoAlerts from "@/pages/cfo-alerts";
 import XeroCallback from "@/pages/xero-callback";
 import V11Preview from "./v11-preview";
 
+const PrivateCashCommentary=import.meta.env.DEV&&import.meta.env.VITE_CASH_COMMENTARY_REVIEW_ENABLED==='true'?lazy(()=>import('./pages/private-cash-commentary')):null;
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -54,6 +56,7 @@ function ContextRedirect({ to }: { to: string }) {
 function MerchantRouter() {
   return (
     <Switch>
+      {PrivateCashCommentary&&<Route path="/private/cash-commentary"><Suspense fallback={<p role="status">Loading private review…</p>}><PrivateCashCommentary/></Suspense></Route>}
       <Route path="/supported-v11/history" component={HistoryLivePage} />
       <Route path="/supported-v11/scout" component={() => <SupportedLivePage section="scout" />} />
       <Route path="/supported-v11/profit" component={() => <SupportedLivePage section="profit" />} />

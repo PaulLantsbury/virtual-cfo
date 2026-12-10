@@ -73,3 +73,14 @@ test('expiry during a financial read withholds the completed paragraph',async()=
  const service=createCashInsightReportingService(h.db,h.auth,{enabled:true,expiresAt:cutoff,now:()=>clock,readFinancial:async(...args)=>{const r=await h.readFinancial(...args);clock=new Date(cutoff);return r;}});
  assert.equal((await service.read(scope,'Bearer fictional')).state,'unavailable');
 });
+
+test('manual generation reads again after model; source change discards; revoked access refuses',async()=>{
+ for(const scenario of ['success','changed','revoked','failure']){
+  let generated=false;const h=harness({mutateRow:r=>{if(generated&&scenario==='changed')r.snapshot_id='10000000-0000-4000-8000-000000000088';}});
+  const model={generate:async facts=>{assert.equal(h.stats().transactionCount,1);assert.equal(facts.periods.current.operatingProfit,11000);generated=true;if(scenario==='revoked')h.auth.auth.getUser=async()=>({error:{message:'revoked'}});return scenario==='failure'?{state:'unavailable',reason:'timeout'}:{state:'generated',paragraph:'Offline authored output'};}};
+  const service=createCashInsightReportingService(h.db,h.auth,{enabled:true,expiresAt:'2099-01-01T00:00:00Z',now:()=>now,readFinancial:h.readFinancial,model});
+  const result=service.generate(scope,'Bearer fictional',{possibleCauseIds:['supplierCredit']});
+  if(scenario==='revoked'){await assert.rejects(result);continue;}
+  const r=await result;assert.equal(h.stats().transactionCount,2);if(scenario==='changed')assert.equal(r.state,'unavailable');else assert.equal(r.commentary.author,scenario==='success'?'chatgpt-generated-unreviewed':'application-rendered');
+ }
+});

@@ -28,3 +28,27 @@ export function usePrivateCashCommentary(scope:PrivateCashScope|null,selected:st
  const current=!!selection&&state.key===key;
  return {preview:current?state.preview:null,loading:!!selection&&(!current||state.status==='loading'),error:current&&state.status==='unavailable',retry:()=>{if(selection)setAttempt(n=>n+1);}};
 }
+
+/** Manual-only POST. No queue/cache/retry/effect can dispatch a model request. */
+export function usePrivateCashGeneration(scope:PrivateCashScope|null,context:PrivateCashReadContext={},onUnavailable:()=>void=()=>{}){
+ const auth=useAuth(),selection=privateCashReadSelection(auth,scope,['supplierCredit'],context),key=JSON.stringify(selection),active=useRef(key);active.current=key;
+ const [state,setState]=useState<{key:string;loading:boolean;attempted:boolean;preview:PrivateCashPreview|null}>({key:'',loading:false,attempted:false,preview:null});
+ const controller=useRef<AbortController|null>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),attempted=useRef(false);
+ useLayoutEffect(()=>()=>{controller.current?.abort();clearTimeout(timer.current);},[key]);
+ const generate=async()=>{
+  if(!selection||attempted.current)return;attempted.current=true;
+  const abort=new AbortController();controller.current=abort;
+  const update=(loading:boolean,preview:PrivateCashPreview|null)=>{if(!abort.signal.aborted&&active.current===key)setState({key,loading,attempted:true,preview});};update(true,null);
+  timer.current=setTimeout(()=>{update(false,null);abort.abort();onUnavailable();},20000);
+  try{
+   const session=await supabase.auth.getSession();abort.signal.throwIfAborted();
+   if(session.error||session.data.session?.user.id!==selection.userId)throw Error();
+   const query=new URLSearchParams({...selection.scope,possibleCauseIds:JSON.stringify(selection.ids)});
+   const response=await fetch('/api/cash-insight-preview/generate?'+query,{method:'POST',headers:{Authorization:'Bearer '+session.data.session.access_token},signal:abort.signal});
+   if(!response.ok)throw Error();const raw=await response.json();abort.signal.throwIfAborted();
+   const preview=privateCashPreview(raw,selection.scope,selection.ids,selection.expectedSources,Date.now(),true);clearTimeout(timer.current);update(false,preview);if(!preview)onUnavailable();
+   if(preview)timer.current=setTimeout(()=>update(false,null),Math.min(2147483647,Math.max(0,Date.parse(preview.expiresAt)-Date.now())));
+  }catch{clearTimeout(timer.current);update(false,null);if(!abort.signal.aborted&&active.current===key)onUnavailable();}
+ };
+ return {generate,attempted:attempted.current,loading:state.key===key&&state.loading,preview:selection&&state.key===key?state.preview:null};
+}

@@ -178,3 +178,14 @@ Cleanup is independently accepted: final deployment `dep-dcddlpd6e07s73f80v0g` i
 Next offline CFO work now separates application-owned complete factual clauses from a model-written nonnumeric explanation/check tail. It preserves the full application fallback and needs independent semantic/source/access tests before any new live approval. Authored examples show a modest clarity improvement; actual generated usefulness remains unproved.
 
 The Profit Engine white-bridge redesign is implemented but still uncommitted and untested. Its author has been asked for exact source handoff and the reason validation has not run, so the coordinator can move it through focused build/tests and independent acceptance. No redesign release is approved or deployed. Shared dropdown selections, checked source figures, activity-adjusted cost comparisons and conditional revenue-versus-profit opportunities remain required. The project coordinator is following Night Scout review report and can receive further owner instructions here.
+
+
+## Parallel prototype batches resumed — 10 December
+
+The owner requested both next steps in focused multi-agent batches with independent testing. No new live release or model call is authorised by this preparation; current staging remains cleaned-up source7cc with model/private preview off and Xero off.
+
+Profit Engine correction `159144fe60507f02ec985db96b3b6ca16eda94a7` passes the required build and five focused math/wording checks. Independent rerendering confirms the earlier cost-opportunity signs, bridge wording, rate-status units and responsive issues are corrected. A remaining store/user comparison-ref bug was reproduced: changing scope can suppress defaults or overwrite an explicitly saved No comparison. A narrow successor is being prepared and must pass independent scope-switch checks before release. Original design files remain preserved.
+
+CFO work is preparing a genuinely varied private explanation/check draft, with complete financial clauses supplied by the application. It must preserve factual opening parity, source/access/expiry controls, fallback and honest mixed authorship. Mechanical routing never makes prose accepted or publishable; independent whole-paragraph correctness/usefulness review remains mandatory. The earlier exact-phrase template experiment is held from a paid trial because it adds little value. Current implementation is offline and not frozen for release.
+
+The coordinator owns shared-source reconciliation, roadmap/handover and consolidated exact approvals; the Night Scout review report chat remains the design reference. Unrelated provider, onboarding and architecture expansion stay deferred.

@@ -16,7 +16,7 @@ function pair(month){
 }
 const current=pair('10'),previous=pair('09'),sources=privateCashSourceBinding(current.month,current.cash,previous.month,previous.cash,now);
 assert(sources);
-const scope=privateCashMonth(storeId,'2026-10'),raw=()=>({contract:'cash-insight-preview-v2',state:'supported',sources:structuredClone(sources),scope:{...scope,timezone:'Europe/London'},verification:'member-authorised-current-selected-read-snapshot',availableCauseIds:['supplierCredit','providerSettlements'],selectedCauseIds:[],commentary:{text:'A private application paragraph.',status:'requires-human-review',canPublish:false,author:'application-rendered'},checkedAt:'2026-12-03T11:00:00Z'});
+const scope=privateCashMonth(storeId,'2026-10'),raw=()=>({contract:'cash-insight-preview-v2',expiresAt:'2099-01-01T00:00:00Z',state:'supported',sources:structuredClone(sources),scope:{...scope,timezone:'Europe/London'},verification:'member-authorised-current-selected-read-snapshot',availableCauseIds:['supplierCredit','providerSettlements'],selectedCauseIds:[],commentary:{text:'A private application paragraph.',status:'requires-human-review',canPublish:false,author:'application-rendered'},checkedAt:'2026-12-03T11:00:00Z'});
 const check=(r=raw(),ids=[],expected=sources)=>privateCashPreview(r,scope,ids,expected,+now);
 test('accepted monthly source pair binds only four immutable source UUIDs',()=>{
  assert(Object.isFrozen(sources));assert(Object.isFrozen(sources.current));assert.equal(Object.keys(sources).sort().join(','),'current,previous');
@@ -60,3 +60,5 @@ test('private loader resolves selected monthly versions and original supplements
  availability.months[0].versions[0].status='invalidated';await assert.rejects(readPrivateCashSources(storeId,read,new AbortController().signal));
  const abort=new AbortController();await assert.rejects(readPrivateCashSources(storeId,async()=>{abort.abort();return availability;},abort.signal));
 });
+
+test('missing invalid and expired cutoff hides the response at the exact boundary',()=>{for(const expiresAt of [undefined,'bad','2026-02-30T00:00:00Z',now.toISOString(),new Date(+now-1).toISOString()])assert.equal(check({...raw(),expiresAt}),null);assert(check({...raw(),expiresAt:new Date(+now+1).toISOString()}));});

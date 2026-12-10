@@ -36,7 +36,7 @@ import CfoAlerts from "@/pages/cfo-alerts";
 import XeroCallback from "@/pages/xero-callback";
 import V11Preview from "./v11-preview";
 
-const PrivateCashCommentary=import.meta.env.DEV&&import.meta.env.VITE_CASH_COMMENTARY_REVIEW_ENABLED==='true'?lazy(()=>import('./pages/private-cash-commentary')):null;
+const PrivateCashCommentary=import.meta.env.VITE_CASH_COMMENTARY_REVIEW_ENABLED==='true'?lazy(()=>import('./pages/private-cash-commentary')):null;
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

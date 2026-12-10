@@ -13,16 +13,17 @@ export function usePrivateCashCommentary(scope:PrivateCashScope|null,selected:st
  const [attempt,setAttempt]=useState(0),[state,setState]=useState<State>({key:'',status:'unavailable',preview:null});
  const key=JSON.stringify([selection,attempt]),active=useRef(key);active.current=key;
  useLayoutEffect(()=>{
-  const controller=new AbortController();let stopped=false;
+  const controller=new AbortController();let stopped=false,expiryTimer:ReturnType<typeof setTimeout>|undefined;
   const update=(status:State['status'],preview:PrivateCashPreview|null=null)=>{if(!stopped&&!controller.signal.aborted&&active.current===key)setState({key,status,preview});};
   if(!selection){setState({key,status:'unavailable',preview:null});return()=>controller.abort();}
   update('loading');
   const timeout=setTimeout(()=>{update('unavailable');controller.abort();},20000);
   void(async()=>{try{
    const raw=await reviewedReportingRequest('/api/cash-insight-preview',{...selection.scope,possibleCauseIds:JSON.stringify(selection.ids)},controller.signal,selection.userId,()=>supabase.auth.getSession());
-   const preview=privateCashPreview(raw,selection.scope,selection.ids,selection.expectedSources);update(preview?'ready':'unavailable',preview);
+   controller.signal.throwIfAborted();
+   const preview=privateCashPreview(raw,selection.scope,selection.ids,selection.expectedSources);update(preview?'ready':'unavailable',preview);if(preview)expiryTimer=setTimeout(()=>update('unavailable'),Math.min(2147483647,Math.max(0,Date.parse(preview.expiresAt)-Date.now())));
   }catch{update('unavailable');}finally{clearTimeout(timeout);}})();
-  return()=>{stopped=true;clearTimeout(timeout);controller.abort();};
+  return()=>{stopped=true;clearTimeout(timeout);clearTimeout(expiryTimer);controller.abort();};
  },[key]);
  const current=!!selection&&state.key===key;
  return {preview:current?state.preview:null,loading:!!selection&&(!current||state.status==='loading'),error:current&&state.status==='unavailable',retry:()=>{if(selection)setAttempt(n=>n+1);}};

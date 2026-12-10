@@ -14,13 +14,14 @@ const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9
 const months=[['previous','2026-09-01','2026-09-30'],['current','2026-10-01','2026-10-31']];
 export const CASH_INSIGHT_CURRENT_VERSION_SQL='SELECT s.snapshot_id,h.version_id FROM finance_history_v2.seals s LEFT JOIN finance_history_v2.version_heads h ON h.store_id=s.store_id AND h.date_from=s.date_from AND h.date_to=s.date_to WHERE s.store_id=$1 AND s.date_from=$2::date AND s.date_to=$3::date LIMIT 2';
 export const CASH_INSIGHT_ROW_SQL="SELECT snapshot_id,store_id,date_from::text date_from,date_to::text date_to,kind,financial_version,sales_revision,cost_revision,body,body_hash,observed_at,invalidated FROM finance_review_supplement_v1.snapshots WHERE store_id=$1 AND date_from=$2::date AND date_to=$3::date AND kind='cash' AND financial_version=$4 LIMIT 2";
-export function createCashInsightReportingService(db,supabase,{enabled=false,preparedReporting=false,now=()=>new Date(),readFinancial=preparedReporting?readPreparedFinancialMonthInTransaction:readHistoryInTransaction}={}){
+export function createCashInsightReportingService(db,supabase,{enabled=false,preparedReporting=false,expiresAt=null,now=()=>new Date(),readFinancial=preparedReporting?readPreparedFinancialMonthInTransaction:readHistoryInTransaction}={}){
  return {async read(scope,authorization,options={possibleCauseIds:[]}){
-  if(enabled!==true)return unavailable();
+  const active=()=>{const clock=now();return typeof expiresAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(expiresAt)&&Number.isFinite(Date.parse(expiresAt))&&new Date(expiresAt).toISOString().slice(0,19)===expiresAt.slice(0,19)&&clock instanceof Date&&Number.isFinite(+clock)&&+clock<Date.parse(expiresAt);};
+  if(enabled!==true||!active())return unavailable();
   if(!exact(scope,['storeId','currency','from','to'])||scope.storeId!==identity.storeId||scope.currency!=='GBP'||scope.from!=='2026-10-01'||scope.to!=='2026-10-31'||!exact(options,['possibleCauseIds'])||!Array.isArray(options.possibleCauseIds)||options.possibleCauseIds.length>2||options.possibleCauseIds.some(id=>typeof id!=='string'||!['stock','debtors','providerSettlements','supplierCredit','other'].includes(id))||new Set(options.possibleCauseIds).size!==options.possibleCauseIds.length)return unavailable();
   // Own bounded request data across authentication/transaction awaits.
   [scope,options]=structuredClone([scope,options]);
-  const user=await reviewerAuthenticator(supabase,authorization)();
+  const user=await reviewerAuthenticator(supabase,authorization)();if(!active())return unavailable();
   return db.transaction(async tx=>{
    await tx.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
    await tx.query("SELECT set_config('night_scout.profit_user_id',$1,true)",[user.id]);
@@ -46,8 +47,9 @@ export function createCashInsightReportingService(db,supabase,{enabled=false,pre
     if(context.state!=='ready')return unavailable();
     const review=reviewCashInsightCommentary(context,{findingId:context.payload.allowedFindingId,possibleCauseIds:options.possibleCauseIds},pack.binding);
     if(review.state!=='requires-human-review')return unavailable();
+    if(!active())return unavailable();
     const sources=Object.fromEntries(Object.entries(input).map(([key,pair])=>[key,{financialVersionId:pair.financialReport.versionId,cashSnapshotId:pair.cashRecord.snapshot_id}]));
-    return {state:'supported',sources,contract:'cash-insight-preview-v2',scope:{...scope,timezone:'Europe/London'},verification:'member-authorised-current-selected-read-snapshot',checkedAt:clock.toISOString(),availableCauseIds:context.payload.possibleCauseIds,selectedCauseIds:options.possibleCauseIds,commentary:{text:review.text,status:'requires-human-review',canPublish:false,author:'application-rendered'}};
+    return {state:'supported',sources,expiresAt,contract:'cash-insight-preview-v2',scope:{...scope,timezone:'Europe/London'},verification:'member-authorised-current-selected-read-snapshot',checkedAt:clock.toISOString(),availableCauseIds:context.payload.possibleCauseIds,selectedCauseIds:options.possibleCauseIds,commentary:{text:review.text,status:'requires-human-review',canPublish:false,author:'application-rendered'}};
    }catch{return unavailable();}
   });
  }};

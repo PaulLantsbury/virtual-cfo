@@ -167,3 +167,14 @@ Diagnostic-only source `7cc7e8f7e6e18b3771e0b8042a50c415b565fcb6` is prepared on
 Project coordination now also follows the owner's **Night Scout review report** chat. Its approved Profit Engine direction is graphic-first and plain English: retain five headline cards, the Night Scout summary and accepted comparative bridge, give costs their appropriate sales/order context, use existing period/comparison choices in dropdowns, keep selections shared, and link figures to checked sources rather than mock-up numbers. Design implementation is active and remains separate from CFO diagnostic files. Independent design verification follows its frozen candidate; exact staging approval remains separate.
 
 The owner can route further instructions through the project coordinator. Shared-file ownership and live-baseline checks must prevent either stream overwriting accepted changes. Xero and model generation remain off pending separately approved actions.
+
+
+## Rejection diagnosis and cleanup completed — 10 December
+
+The approved diagnostic evaluation used exact source `7cc7e8f7e6e18b3771e0b8042a50c415b565fcb6`, published on `codex/chatgpt-cfo-diagnostic-20261210`. One request at16:57 returned `numeric-tokens`: the exact set of number/date strings did not match the required set. This may concern missing, extra or differently formatted tokens; it is not proof of a wrong financial value. No wording was accepted, rejected prose was not retained and no retry occurred.
+
+Cleanup is independently accepted: final deployment `dep-dcddlpd6e07s73f80v0g` is LIVE from17:02:55 on source7cc, model/private preview off, temporary key/expiry removed, private route404 and API503/no-store. All five fully loaded normal pages retain expected figures. Xero remained off.
+
+Next offline CFO work now separates application-owned complete factual clauses from a model-written nonnumeric explanation/check tail. It preserves the full application fallback and needs independent semantic/source/access tests before any new live approval. Authored examples show a modest clarity improvement; actual generated usefulness remains unproved.
+
+The Profit Engine white-bridge redesign is implemented but still uncommitted and untested. Its author has been asked for exact source handoff and the reason validation has not run, so the coordinator can move it through focused build/tests and independent acceptance. No redesign release is approved or deployed. Shared dropdown selections, checked source figures, activity-adjusted cost comparisons and conditional revenue-versus-profit opportunities remain required. The project coordinator is following Night Scout review report and can receive further owner instructions here.

@@ -113,3 +113,13 @@ Next Xero batch: connect the accepted editor to the existing authorised director
 Next AI CFO batch: combine the accepted source-bound Cash preview with the current website and prepare a bounded, default-off hosted private review. Verify actual current records and permitted/denied access before normal-page adoption. Actual ChatGPT wording needs its own concrete, bounded synthetic evaluation and independent whole-paragraph review; application-written commentary is the fallback and must not be described as model output. Financial metrics must not wait for a model response.
 
 Full private execution and next-step handover are recorded. This approved release is complete; further live integration remains a new reviewed decision.
+
+## Next parallel integration batch started — 10 December
+
+The owner requested live Xero mapping and a private CFO preview in parallel, with independent testers. Both prepare isolated successors that preserve the accepted Data staging release. The coordinator will reconcile shared application/bootstrap additions and require combined-artifact checks before requesting live approval.
+
+Xero work covers the missing authenticated saved-directory transport, permanent owner-confirmed nine-category mapping/history transaction, effective-date-aware reporting and compact Settings editor. Existing connection and suitable saved records are reused; real provider refresh is proposed only if needed. Earlier mappings, account codes, transactions and monthly/weekly reporting rules remain protected.
+
+CFO work prepares an explicit default-off hosted review gate, server-enforced expiry and source-matched private Cash paragraph for the agreed synthetic-company October/September example. Existing member checks remain mandatory. This is an application-written preview; generative wording and normal-page adoption are not activated by this batch.
+
+No database installation, permissions, real mapping save, provider capture, credentials, hosted activation, model call or extra spending is authorised yet. Exact reviewed changes and any missing access decisions will be consolidated for owner approval. Onboarding and unrelated provider/client work remain deferred.

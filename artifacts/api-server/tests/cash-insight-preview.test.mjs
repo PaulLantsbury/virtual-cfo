@@ -14,3 +14,9 @@ test('explicit POST alone dispatches generation and projects unreviewed author',
 test('route refuses mismatched author and private acceptance state on either method',async()=>{
  for(const [author,status]of [['application-rendered','private-unaccepted'],['application-opening-chatgpt-draft-private-unaccepted','requires-human-review'],['application-opening-chatgpt-draft-private-unaccepted','accepted']]){const bad=()=>{const r=result();r.commentary.author=author;r.commentary.status=status;return r;};await run({read:async()=>bad(),generate:async()=>bad()},async request=>{assert.equal((await request()).status,503);assert.equal((await request(query,'Bearer fictional','POST')).status,503);});}
 });
+
+test('rejected diagnostic is strict POST-only with bounded plain text and fixed reason, never a promoted draft',async()=>{
+ const diagnostic=()=>{const r=result();r.commentary={text:'Rejected diagnostic only.',status:'rejected-diagnostic-only',author:'application-opening-chatgpt-rejected-diagnostic',reason:'tail-quantity',canPublish:false};return r;};
+ await run({read:async()=>diagnostic(),generate:async()=>diagnostic()},async request=>{assert.equal((await request()).status,503);const r=await request(query,'Bearer fictional','POST');assert.equal(r.status,200);assert.deepEqual(r.body.commentary,diagnostic().commentary);});
+ for(const mutate of [r=>r.commentary.reason='private details',r=>delete r.commentary.reason,r=>r.commentary.extra='private',r=>r.commentary.status='private-unaccepted',r=>r.commentary.canPublish=true,r=>r.commentary.text='x'.repeat(1801),r=>r.commentary.text+='\u202e']){const r=diagnostic();mutate(r);await run({generate:async()=>r},async request=>assert.equal((await request(query,'Bearer fictional','POST')).status,503));}
+});

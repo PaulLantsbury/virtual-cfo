@@ -6,5 +6,5 @@ export function attachCashInsightReader(runtime,database,auth,{modelOptions=null
  if(enabled!==true)return runtime;
  if(historyEnabled!==true||supplementalEnabled!==true)throw Error('Reviewed financial and supplemental reporting are required for Cash commentary review');
  if(typeof database?.transaction!=='function'||typeof auth?.auth?.getUser!=='function')throw Error('Verified server reporting dependencies required');
- return {...runtime,cashInsightService:createCashInsightReportingService(database,auth,{enabled:true,expiresAt,preparedReporting,model:modelOptions?createCashInsightModel(modelOptions):null})};
+ return {...runtime,cashInsightService:createCashInsightReportingService(database,auth,{enabled:true,expiresAt,preparedReporting,rejectedDiagnosticEnabled:modelOptions?.rejectedDiagnosticEnabled===true,model:modelOptions?createCashInsightModel(modelOptions):null})};
 }

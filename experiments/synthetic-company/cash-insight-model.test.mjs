@@ -96,3 +96,29 @@ test('lexical diagnostics are deterministic fixed categories only, with no match
  assert.deepEqual(await model.generate(facts,expiry),{state:'unavailable',reason:'validation'});assert.deepEqual(events,[{stage:'validation',rule,validatorVersion:'cash-private-draft-rules-v4',promptVersion:'cash-private-draft-v1'}]);assert.ok(!JSON.stringify(events).includes(extra));assert.doesNotMatch(JSON.stringify(events),/SECRET|conditionalExplanation|unknownAndCheck|matched|position|count/);
  }
 });
+
+const lexicalRejected=[
+ ['tail-digits',tail.conditionalExplanation.replace('the cost','1 cost')],
+ ['tail-currency',tail.conditionalExplanation.replace('the cost','a cost in pounds')],
+ ['tail-quantity',tail.conditionalExplanation.replace('the cost','one cost')],
+ ['tail-date-word',tail.conditionalExplanation.replace('the cost','the October cost')],
+ ['tail-date-context',tail.conditionalExplanation.replace('earlier','earlier in May')]
+];
+const mockTailTransport=value=>async()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(value)}]}]})});
+test('diagnostic display is opt-in, lexical-only, still rejected and never changes normal validation',async()=>{
+ for(const [reason,conditionalExplanation]of lexicalRejected){const value={...tail,conditionalExplanation};assert.equal(validateCashModelParagraph(value,facts),null);assert.equal(cashModelParagraphRejection(value,facts),reason);
+ for(const enabled of [undefined,false,true]){const events=[],model=createCashInsightModel({...config,rejectedDiagnosticEnabled:enabled,onDiagnostic:e=>events.push(e),transport:mockTailTransport(value)}),result=await model.generate(facts,expiry);
+ if(enabled===true){assert.deepEqual(result,{state:'rejected-diagnostic',reason,paragraph:cashModelFactualOpening(facts)+' '+conditionalExplanation+' '+tail.unknownAndCheck});assert.ok(result.paragraph.length<=1800);}else assert.deepEqual(result,{state:'unavailable',reason:'validation'});
+ assert.deepEqual(events,[{stage:'validation',rule:reason,validatorVersion:'cash-private-draft-rules-v4',promptVersion:'cash-private-draft-v1'}]);assert.equal((await model.generate(facts,expiry)).state,'unavailable');}
+ }
+});
+test('lexical rejection cannot short-circuit nonlexical guard or diagnostic plain-text restrictions',async()=>{
+ const base={...tail,conditionalExplanation:lexicalRejected[0][1]};
+ const cases=[{...base,extra:'private'}, {...base,conditionalExplanation:base.conditionalExplanation+'<b>x</b>'},{...base,conditionalExplanation:base.conditionalExplanation+'\n'},{...base,conditionalExplanation:base.conditionalExplanation.replace('.',', https://bad.invalid.')},{...base,conditionalExplanation:base.conditionalExplanation.replace('.',', and cash rose as a result.')},{...base,conditionalExplanation:base.conditionalExplanation.replace('.',', borrow money.')},{...base,conditionalExplanation:base.conditionalExplanation.replace('.',', and the company paid its bills.')},{...base,conditionalExplanation:base.conditionalExplanation+' x'.repeat(900)},{...base,unknownAndCheck:'Match the dated bills and other cost entries to their payments.'},...[ '\u202e','\u2066','\u200b'].map(control=>({...base,conditionalExplanation:base.conditionalExplanation.replace('.',control+'.')}))];
+ for(const value of cases){const model=createCashInsightModel({...config,rejectedDiagnosticEnabled:true,transport:mockTailTransport(value)});assert.equal((await model.generate(facts,expiry)).state,'unavailable');}
+ const accepted=createCashInsightModel({...config,rejectedDiagnosticEnabled:true,transport:mockTailTransport(tail)});assert.equal((await accepted.generate(facts,expiry)).state,'generated');
+});
+test('diagnostic eligibility never escapes expiry after transport',async()=>{
+ let clock=Date.parse('2026-12-11T12:00:00Z');const ends='2026-12-11T12:01:00Z',value={...tail,conditionalExplanation:lexicalRejected[2][1]};
+ const model=createCashInsightModel({...config,rejectedDiagnosticEnabled:true,now:()=>clock,transport:async(...args)=>{clock=Date.parse(ends);return mockTailTransport(value)(...args);}});assert.deepEqual(await model.generate(facts,ends),{state:'unavailable',reason:'expired'});
+});

@@ -15,7 +15,7 @@ const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9
 const months=[['previous','2026-09-01','2026-09-30'],['current','2026-10-01','2026-10-31']];
 export const CASH_INSIGHT_CURRENT_VERSION_SQL='SELECT s.snapshot_id,h.version_id FROM finance_history_v2.seals s LEFT JOIN finance_history_v2.version_heads h ON h.store_id=s.store_id AND h.date_from=s.date_from AND h.date_to=s.date_to WHERE s.store_id=$1 AND s.date_from=$2::date AND s.date_to=$3::date LIMIT 2';
 export const CASH_INSIGHT_ROW_SQL="SELECT snapshot_id,store_id,date_from::text date_from,date_to::text date_to,kind,financial_version,sales_revision,cost_revision,body,body_hash,observed_at,invalidated FROM finance_review_supplement_v1.snapshots WHERE store_id=$1 AND date_from=$2::date AND date_to=$3::date AND kind='cash' AND financial_version=$4 LIMIT 2";
-export function createCashInsightReportingService(db,supabase,{model=null,enabled=false,preparedReporting=false,expiresAt=null,now=()=>new Date(),readFinancial=preparedReporting?readPreparedFinancialMonthInTransaction:readHistoryInTransaction}={}){
+export function createCashInsightReportingService(db,supabase,{rejectedDiagnosticEnabled=false,model=null,enabled=false,preparedReporting=false,expiresAt=null,now=()=>new Date(),readFinancial=preparedReporting?readPreparedFinancialMonthInTransaction:readHistoryInTransaction}={}){
  const contexts=new WeakMap();
  const service={async read(scope,authorization,options={possibleCauseIds:[]}){
   const active=()=>{const clock=now();return typeof expiresAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(expiresAt)&&Number.isFinite(Date.parse(expiresAt))&&new Date(expiresAt).toISOString().slice(0,19)===expiresAt.slice(0,19)&&clock instanceof Date&&Number.isFinite(+clock)&&+clock<Date.parse(expiresAt);};
@@ -64,6 +64,7 @@ export function createCashInsightReportingService(db,supabase,{model=null,enable
   // check membership/current evidence again after transport, including failures.
   const fresh=await service.read(scope,authorization,options),latest=contexts.get(fresh);
   if(fresh.state!=='supported'||!latest||JSON.stringify(initial.sources)!==JSON.stringify(fresh.sources)||JSON.stringify(context.binding)!==JSON.stringify(latest.binding))return unavailable();
+  if(rejectedDiagnosticEnabled===true&&generated.state==='rejected-diagnostic'&&['tail-digits','tail-currency','tail-quantity','tail-date-word','tail-date-context'].includes(generated.reason)&&typeof generated.paragraph==='string'&&generated.paragraph.length<=1800)return {...fresh,commentary:{text:generated.paragraph,status:'rejected-diagnostic-only',author:'application-opening-chatgpt-rejected-diagnostic',reason:generated.reason,canPublish:false}};
   if(generated.state!=='generated')return fresh;
   return {...fresh,commentary:{text:generated.paragraph,status:'private-unaccepted',canPublish:false,author:'application-opening-chatgpt-draft-private-unaccepted'}};
  }};return service;

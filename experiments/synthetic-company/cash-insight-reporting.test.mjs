@@ -91,3 +91,12 @@ test('mixed opening equals actual approved renderer opening for dynamic checked 
  const suffix=' Paying costs recorded earlier is one possible explanation, but these totals do not identify which bills or payments were involved. Start by matching the dated bills and other cost entries to their payments.';
  for(const ebitda of [11000,12000,12500]){const {input}=setup();input.current=pair('2026-10-01','2026-10-31',{ebitda});const pack=compile(input),context=prepareCashInsightCommentary(pack,pack.binding),review=reviewCashInsightCommentary(context,{findingId:context.payload.allowedFindingId,possibleCauseIds:['supplierCredit']},pack.binding);assert.equal(review.state,'requires-human-review');assert.ok(review.text.endsWith(suffix));assert.equal(cashModelFactualOpening(cashInsightFactPackPayload(pack,pack.binding)),review.text.slice(0,-suffix.length));}
 });
+
+test('rejected diagnostics require independent service opt-in and fresh matching access/source snapshot',async()=>{
+ for(const scenario of ['off','on','changed','revoked']){let generated=false;const h=harness({mutateRow:r=>{if(generated&&scenario==='changed')r.snapshot_id='10000000-0000-4000-8000-000000000088';}});
+ const model={generate:async()=>{generated=true;if(scenario==='revoked')h.auth.auth.getUser=async()=>({error:{message:'revoked'}});return {state:'rejected-diagnostic',reason:'tail-quantity',paragraph:'Offline rejected diagnostic.'};}};
+ const service=createCashInsightReportingService(h.db,h.auth,{enabled:true,rejectedDiagnosticEnabled:scenario!=='off',expiresAt:'2099-01-01T00:00:00Z',now:()=>now,readFinancial:h.readFinancial,model});
+ const read=await service.read(scope,'Bearer fictional',{possibleCauseIds:['supplierCredit']});assert.equal(read.commentary.author,'application-rendered');
+ const pending=service.generate(scope,'Bearer fictional',{possibleCauseIds:['supplierCredit']});if(scenario==='revoked'){await assert.rejects(pending);continue;}const result=await pending;if(scenario==='changed')assert.equal(result.state,'unavailable');else if(scenario==='off')assert.equal(result.commentary.author,'application-rendered');else assert.deepEqual(result.commentary,{text:'Offline rejected diagnostic.',status:'rejected-diagnostic-only',author:'application-opening-chatgpt-rejected-diagnostic',reason:'tail-quantity',canPublish:false});
+ }
+});

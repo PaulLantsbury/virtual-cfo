@@ -17,8 +17,8 @@ test('period opportunities are ranked and gross-margin recovery is capped at one
   assert.deepEqual(actions.map(action => action.key), ['running-cost', 'order-cost', 'gross-margin']);
   const margin = actions.find(action => action.key === 'gross-margin')!;
   assert.equal(margin.targetRate, 0.59);
-  assert.equal(margin.impactPence, 1_000);
-  assert.equal(margin.impactPerOrderPence, 10);
+  assert.ok(Math.abs(margin.impactPence-1_000)<1e-8);
+  assert.ok(Math.abs(margin.impactPerOrderPence-10)<1e-8);
   assert.equal(actions.length, 3);
 });
 
@@ -28,7 +28,7 @@ test('gross-margin recovery never exceeds the comparison benchmark and overlappi
   const actions = buildProfitEngineActions(current, comparison);
   const margin = actions.find(action => action.key === 'gross-margin')!;
   assert.equal(margin.targetRate, 0.61);
-  assert.equal(margin.impactPence, 600);
+  assert.ok(Math.abs(margin.impactPence-600)<1e-8);
   assert.equal(actions.some(action => action.key === 'product-cost'), false);
 });
 

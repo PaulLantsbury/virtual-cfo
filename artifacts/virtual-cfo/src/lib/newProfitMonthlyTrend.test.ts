@@ -41,15 +41,15 @@ test('zero orders suppress monetary per-order figures and unsupported comparison
  assert.equal(newProfitMonthRatios(null).grossMargin,null);
 });
 test('matched prior-year lines use exact checked calendar months and preserve unavailable cost gaps',()=>{
- const current=[0,1,2,3].map(i=>month(i));
- const prior=[0,1,2,3].map(i=>month(i,10,i===1,2024));
+ const current=[0,1,2,3].map(i=>month(i,10,false,2026));
+ const prior=[0,1,2,3].map(i=>month(i,10,i===2,2025));
  const trend=buildNewProfitMonthlyTrend(current,current[3],3,false,'none',prior)!;
  assert.equal(trend.rows[0].comparisonSales,9000);
  assert.equal(trend.rows[0].matchedYearProfit,1600);
  assert.equal(trend.rows[0].matchedYearVersionId,'profit-1');
  assert.equal(trend.rows[1].comparisonSales,9000);
  assert.equal(trend.rows[1].matchedYearProfit,null);
- const wrongMonth=structuredClone(prior);wrongMonth[0].selection.period.to='2024-02-28';
+ const wrongMonth=structuredClone(prior);wrongMonth[0].selection.period.to='2025-02-28';
  const rejected=buildNewProfitMonthlyTrend(current,current[3],3,false,'none',wrongMonth)!;
  assert.equal(rejected.rows[0].comparisonSales,null);
 });

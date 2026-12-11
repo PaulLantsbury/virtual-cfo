@@ -34,7 +34,7 @@ const mutations=[
 ];
 test('strict tail rejects malformed, quantitative, dated, duplicated and unsupported authored cases',()=>{for(const [label,value]of mutations)assert.equal(validateCashModelParagraph(value,facts),null,label);});
 test('tail failures disclose only fixed rule/version metadata and preserve app fallback outcome',async()=>{
- for(const [label,value]of mutations){const events=[];const model=createCashInsightModel({...config,onDiagnostic:e=>events.push(e),transport:async()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(value)}]}]})})});assert.deepEqual(await model.generate(facts,expiry),{state:'unavailable',reason:'validation'},label);assert.deepEqual(events,[{stage:'validation',rule:cashModelParagraphRejection(value,facts),validatorVersion:'cash-private-draft-rules-v3',promptVersion:'cash-private-draft-v1'}]);assert.doesNotMatch(JSON.stringify(events),/PRIVATE|£|conditionalExplanation|unknownAndCheck/);}
+ for(const [label,value]of mutations){const events=[];const model=createCashInsightModel({...config,onDiagnostic:e=>events.push(e),transport:async()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(value)}]}]})})});assert.deepEqual(await model.generate(facts,expiry),{state:'unavailable',reason:'validation'},label);assert.deepEqual(events,[{stage:'validation',rule:cashModelParagraphRejection(value,facts),validatorVersion:'cash-private-draft-rules-v4',promptVersion:'cash-private-draft-v1'}]);assert.doesNotMatch(JSON.stringify(events),/PRIVATE|£|conditionalExplanation|unknownAndCheck/);}
 });
 
 test('conditional meaning refuses reversed cash/profit, company assertions and temporal or quantified additions',()=>{
@@ -69,6 +69,30 @@ test('one possible explanation and apostrophe variants preserve nonquantitative 
  const e='One possible explanation is that costs had already been recorded, so settling them could use cash without reducing profit again.';
  const u='The totals do not show whether that happened; compare the dates on the bills and other cost entries with their payment dates.';
  for(const contraction of ["can't",'can’t',"don't",'don’t']){const value={conditionalExplanation:e,unknownAndCheck:u.replace('do not',contraction)};assert.equal(cashModelParagraphRejection(value,facts),null);assert.equal(validateCashModelParagraph(value,facts),cashModelFactualOpening(facts)+' '+e+' '+value.unknownAndCheck);}
- for(const extra of ['one bill','one payment','one possible explanation'])assert.equal(cashModelParagraphRejection({conditionalExplanation:e.replace('.',', involving '+extra+'.'),unknownAndCheck:u},facts),'tail-numeric-or-date');
- for(const extra of ['one bill','one payment','one possible explanation'])assert.equal(cashModelParagraphRejection({conditionalExplanation:e,unknownAndCheck:u.replace('.',', including '+extra+'.')},facts),'tail-numeric-or-date');
+ for(const extra of ['one bill','one payment','one possible explanation'])assert.equal(cashModelParagraphRejection({conditionalExplanation:e.replace('.',', involving '+extra+'.'),unknownAndCheck:u},facts),'tail-quantity');
+ for(const extra of ['one bill','one payment','one possible explanation'])assert.equal(cashModelParagraphRejection({conditionalExplanation:e,unknownAndCheck:u.replace('.',', including '+extra+'.')},facts),'tail-quantity');
+});
+
+const lexicalEquivalents=[
+ 'A payment can reduce cash without counting the same cost twice when the cost was recorded earlier.',
+ 'A payment can reduce cash without double counting the cost when the cost was recorded earlier.',
+ 'A payment can reduce cash without double-counting the cost when the cost was recorded earlier.',
+ 'This may happen when bills or other costs are paid after they were recorded.'
+];
+test('reviewed accounting idioms and modal complement route with exact original output preserved',()=>{
+ for(const conditionalExplanation of lexicalEquivalents){const value={...tail,conditionalExplanation};assert.equal(cashModelParagraphRejection(value,facts),null);assert.equal(validateCashModelParagraph(value,facts),cashModelFactualOpening(facts)+' '+conditionalExplanation+' '+tail.unknownAndCheck);}
+});
+test('idiom exemptions are single-use explanation-only and preserve quantity and calendar neighbors',()=>{
+ for(const field of ['conditionalExplanation','unknownAndCheck'])for(const extra of ['double the cash','twice the payments','one bill','without double counting the cost','without counting the same cost twice']){
+  const base={...tail,conditionalExplanation:lexicalEquivalents[0].replace('without counting the same cost twice','without double counting the cost and without counting the same cost twice')};
+  const value={...base,[field]:base[field].replace('.',', '+extra+'.')};assert.equal(cashModelParagraphRejection(value,facts),'tail-quantity');
+ }
+ for(const phrase of ['this May','this May payment','in May','during May'])for(const field of ['conditionalExplanation','unknownAndCheck']){const value={...tail,[field]:tail[field].replace('.',', '+phrase+'.')};assert.equal(cashModelParagraphRejection(value,facts),'tail-date-context');}
+});
+test('lexical diagnostics are deterministic fixed categories only, with no matched material',async()=>{
+ const cases=[['tail-digits','£123SECRET'],['tail-currency','sterling'],['tail-quantity','twice'],['tail-date-word','December'],['tail-date-context','during May']];
+ for(const [rule,extra]of cases){const value={...tail,conditionalExplanation:tail.conditionalExplanation.replace('.',', '+extra+'.')},events=[];
+ const model=createCashInsightModel({...config,onDiagnostic:e=>events.push(e),transport:async()=>({ok:true,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(value)}]}]})})});
+ assert.deepEqual(await model.generate(facts,expiry),{state:'unavailable',reason:'validation'});assert.deepEqual(events,[{stage:'validation',rule,validatorVersion:'cash-private-draft-rules-v4',promptVersion:'cash-private-draft-v1'}]);assert.ok(!JSON.stringify(events).includes(extra));assert.doesNotMatch(JSON.stringify(events),/SECRET|conditionalExplanation|unknownAndCheck|matched|position|count/);
+ }
 });

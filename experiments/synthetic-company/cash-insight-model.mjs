@@ -10,7 +10,7 @@ export function cashModelFactualOpening(f){
  const name=new Intl.DateTimeFormat('en-GB',{month:'long',timeZone:'UTC'}).format(new Date(c.from+'T00:00:00Z'));
  return `In ${month(c.from)}, profit from running the business before interest and tax was ${money(c.operatingProfit)}, but day-to-day trading used ${money(-c.operatingCash)} of cash. ${name}’s cash breakdown includes a ${money(-c.workingCapital.supplierCredit)} reduction linked to bills and other costs recorded as owed; this is ${name}’s effect, not the change from ${month(p.from)}.`;
 }
-export const CASH_PARAGRAPH_VALIDATOR_VERSION='cash-private-draft-rules-v3';
+export const CASH_PARAGRAPH_VALIDATOR_VERSION='cash-private-draft-rules-v4';
 /** Conservative routing checks only; full composed paragraph needs human review. */
 export function cashModelParagraphRejection(value,f){
  if(!eligibleCashModelFacts(f))return 'ineligible-facts';
@@ -18,11 +18,18 @@ export function cashModelParagraphRejection(value,f){
  const {conditionalExplanation:e,unknownAndCheck:u}=value,t=e+' '+u;
  if(!e.trim()||!u.trim()||e.length>600||u.length>600)return 'tail-length';
  if(/[\r\n<>\x00-\x1f\x7f]|https?:|www\./i.test(t))return 'tail-format';
- // Only this nonquantitative explanation idiom is exempt, once and only
- // in the explanation field; the original output and other guards are unchanged.
- const numericScan=e.replace(/\bone possible explanation\b/i,'possible explanation')+' '+u;
- if(/[0-9£$€%]|\b(?:zero|one|twice|half|double|several|many|multiple|dozen|dozens|couple|score|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion|pounds?|pence|dollars?|euros?|sterling|percent|monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|yesterday|tomorrow|weekly|monthly|january|february|march|april|mayday|june|july|august|september|october|november|december)\b/i.test(numericScan))return 'tail-numeric-or-date';
- if(/\b(?:in|during|since|before|after|by|through|last|next|this) may\b|\bmay (?:first|last|next|this)\b/i.test(t))return 'tail-numeric-or-date';
+ // Narrow explanation-only nonquantitative idioms, each at most once.
+ // Scans only: preserve original text and reject any remaining quantities.
+ const numericScan=e.replace(/\bone possible explanation\b/i,'possible explanation')
+  .replace(/\bwithout double[- ]counting the cost\b/i,'without counting the cost')
+  .replace(/\bwithout counting the same cost twice\b/i,'without counting the same cost')+' '+u;
+ if(/[0-9]/.test(numericScan))return 'tail-digits';
+ if(/[£$€]|\b(?:pounds?|pence|dollars?|euros?|sterling)\b/i.test(numericScan))return 'tail-currency';
+ if(/%|\b(?:zero|one|twice|half|double|several|many|multiple|dozen|dozens|couple|score|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion|percent)\b/i.test(numericScan))return 'tail-quantity';
+ if(/\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|today|yesterday|tomorrow|weekly|monthly|january|february|march|april|mayday|june|july|august|september|october|november|december)\b/i.test(numericScan))return 'tail-date-word';
+ // A modal with its complement is not the calendar phrase "this May".
+ const dateContext=e.replace(/^This may happen\b/i,'This can happen')+' '+u;
+ if(/\b(?:in|during|since|before|after|by|through|last|next|this) may\b|\bmay (?:first|last|next|this)\b/i.test(dateContext))return 'tail-date-context';
  if(!/^[^.?!]+\.$/.test(e)||!/^[^.?!]+\.$/.test(u))return 'tail-sentences';
  // Broad routing signals, NOT a sentence whitelist or semantic acceptance.
  // Varied draft wording can pass; independent whole-paragraph review is mandatory.

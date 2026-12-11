@@ -12,13 +12,12 @@ export function cashModelFactualOpening(f){
 }
 export const CASH_PARAGRAPH_VALIDATOR_VERSION='cash-private-draft-rules-v4';
 /** Conservative routing checks only; full composed paragraph needs human review. */
-function paragraphRejection(value,f,skipLexical=false){
+export function cashModelParagraphRejection(value,f){
  if(!eligibleCashModelFacts(f))return 'ineligible-facts';
  if(!value||Object.getPrototypeOf(value)!==Object.prototype||Reflect.ownKeys(value).length!==2||!['conditionalExplanation','unknownAndCheck'].every(k=>{const d=Object.getOwnPropertyDescriptor(value,k);return d&&'value'in d&&typeof d.value==='string';}))return 'tail-shape';
  const {conditionalExplanation:e,unknownAndCheck:u}=value,t=e+' '+u;
  if(!e.trim()||!u.trim()||e.length>600||u.length>600)return 'tail-length';
  if(/[\r\n<>\x00-\x1f\x7f]|https?:|www\./i.test(t))return 'tail-format';
- if(!skipLexical){
  // Narrow explanation-only nonquantitative idioms, each at most once.
  // Scans only: preserve original text and reject any remaining quantities.
  const numericScan=e.replace(/\bone possible explanation\b/i,'possible explanation')
@@ -31,7 +30,6 @@ function paragraphRejection(value,f,skipLexical=false){
  // A modal with its complement is not the calendar phrase "this May".
  const dateContext=e.replace(/^This may happen\b/i,'This can happen')+' '+u;
  if(/\b(?:in|during|since|before|after|by|through|last|next|this) may\b|\bmay (?:first|last|next|this)\b/i.test(dateContext))return 'tail-date-context';
- }
  if(!/^[^.?!]+\.$/.test(e)||!/^[^.?!]+\.$/.test(u))return 'tail-sentences';
  // Broad routing signals, NOT a sentence whitelist or semantic acceptance.
  // Varied draft wording can pass; independent whole-paragraph review is mandatory.
@@ -60,7 +58,6 @@ function paragraphRejection(value,f,skipLexical=false){
  if(composed.length<250||composed.length>1800||composed.trim().split(/\s+/).length>120)return 'paragraph-limit';
  return null;
 }
-export function cashModelParagraphRejection(value,f){return paragraphRejection(value,f);}
 const lexicalReasons=new Set(['tail-digits','tail-currency','tail-quantity','tail-date-word','tail-date-context']);
 export function validateCashModelParagraph(value,f){
  return cashModelParagraphRejection(value,f)===null?cashModelFactualOpening(f)+' '+value.conditionalExplanation+' '+value.unknownAndCheck:null;
@@ -91,9 +88,13 @@ export function createCashInsightModel({rejectedDiagnosticEnabled=false,enabled=
    if(!Number.isFinite(now())||now()>=Date.parse(expiresAt))return fail('expired');
    const operation=(async()=>{const response=await transport('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body,signal:controller.signal});if(!response.ok){let code;try{const error=await response.json();if(['invalid_api_key','insufficient_quota','rate_limit_exceeded','model_not_found','invalid_request_error'].includes(error?.error?.code))code=error.error.code;}catch{}return fail('provider',{status:response.status,...(code?{code}:{})});}const result=await response.json();if(result.status!=='completed'||!Array.isArray(result.output))return fail('response');const content=result.output.filter(x=>x.type==='message').flatMap(x=>x.content??[]);if(content.length!==1||content[0].type!=='output_text')return fail('response');const parsed=parseCashTail(content[0].text);const rule=cashModelParagraphRejection(parsed,f);if(rule===null)return {state:'generated',paragraph:validateCashModelParagraph(parsed,f)};
    const rejected=fail('validation',{rule,validatorVersion:CASH_PARAGRAPH_VALIDATOR_VERSION,promptVersion:'cash-private-draft-v1'});
-   // A lexical rejection is never accepted. Opt-in inspection requires a second
-   // full nonlexical pass; no early lexical failure can bypass the other guards.
-   if(rejectedDiagnosticEnabled===true&&lexicalReasons.has(rule)&&paragraphRejection(parsed,f,true)===null&&!/[\p{Cf}\p{Cs}]/u.test(parsed.conditionalExplanation+parsed.unknownAndCheck)){const paragraph=cashModelFactualOpening(f)+' '+parsed.conditionalExplanation+' '+parsed.unknownAndCheck;if(paragraph.length<=1800)return {state:'rejected-diagnostic',paragraph,reason:rule};}
+   // Rejected text custody is structural only: meaning may be wrong. Never
+   // rerun acceptance with a guard disabled or relabel this output as generated.
+   if(rejectedDiagnosticEnabled===true&&lexicalReasons.has(rule)&&parsed&&
+    ['conditionalExplanation','unknownAndCheck'].every(key=>typeof parsed[key]==='string'&&parsed[key].trim().length>0&&parsed[key].length<=600&&!/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}<>]|https?:|www\./iu.test(parsed[key]))){
+    const paragraph=cashModelFactualOpening(f)+' '+parsed.conditionalExplanation+' '+parsed.unknownAndCheck;
+    if(paragraph.length<=1800)return {state:'rejected-diagnostic',paragraph,reason:rule};
+   }
    return rejected;})();
    const result=await Promise.race([operation,new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve(fail('timeout'));},deadlineMs);})]);
    return now()<Date.parse(expiresAt)?result:fail('expired');

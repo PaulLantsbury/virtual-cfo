@@ -78,5 +78,5 @@ test('private unaccepted status is inseparable from mixed authorship and never a
 
 test('rejected diagnostic client projection is manual-only, exact and never promoted',()=>{
  const r=raw();r.commentary={text:'Rejected diagnostic only.',status:'rejected-diagnostic-only',author:'application-opening-chatgpt-rejected-diagnostic',reason:'tail-quantity',canPublish:false};assert.equal(check(r),null);assert.deepEqual(privateCashPreview(r,scope,[],sources,+now,true)?.commentary,r.commentary);
- for(const mutate of [x=>x.reason='unknown',x=>delete x.reason,x=>x.extra='private',x=>x.status='private-unaccepted',x=>x.canPublish=true,x=>x.text='x'.repeat(1801),x=>x.text+='\u200b']){const bad=structuredClone(r);mutate(bad.commentary);assert.equal(privateCashPreview(bad,scope,[],sources,+now,true),null);}
+ for(const mutate of [x=>x.reason='unknown',x=>delete x.reason,x=>x.extra='private',x=>x.status='private-unaccepted',x=>x.canPublish=true,x=>x.text='x'.repeat(1801),x=>x.text+='\u200b',x=>x.text+='\u2028',x=>x.text+='\u2029']){const bad=structuredClone(r);mutate(bad.commentary);assert.equal(privateCashPreview(bad,scope,[],sources,+now,true),null);}
 });

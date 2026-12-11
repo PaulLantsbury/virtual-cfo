@@ -2,18 +2,20 @@
 .np-profit-redesign .np-stat-source:hover{text-decoration:underline;text-underline-offset:3px}
 .np-profit-redesign .np-stat-source:focus-visible,.np-profit-redesign .np-action-card button:focus-visible{outline:2px solid #90a8ff;outline-offset:3px;border-radius:3px}
 .np-profit-redesign .np-stat>p{font-size:11px;color:var(--np-muted);margin:2px 0}
+.np-profit-redesign .np-stat-compare.good{color:#35c98f;font-weight:650}.np-profit-redesign .np-stat-compare.bad{color:#ff6966;font-weight:650}.np-profit-redesign .np-stat-compare.neutral{color:var(--np-muted)}
 .np-profit-redesign .np-stat>small{display:block;color:var(--np-muted);font-size:10px;line-height:1.55;margin-top:4px}
 .np-profit-redesign .np-scout-says{padding:20px 23px;border:1px solid var(--np-border);border-radius:14px;background:#1a2a48;margin:18px 0 4px}
 .np-profit-redesign .np-scout-says,.np-profit-redesign .np-scout-says *{color:#fff!important}
 .np-profit-redesign .np-scout-says .np-eyebrow{font-size:10px;font-weight:750;letter-spacing:.12em}
-.np-profit-redesign .np-scout-says p{font-size:15px;line-height:1.8;font-weight:550;margin-top:8px}
+.np-profit-redesign .np-scout-says p{font-size:19px;line-height:1.65;font-weight:550;margin-top:10px;max-width:1180px}
 .np-profit-redesign .np-bridge-section .np-section-title{margin-bottom:14px}
-.np-profit-redesign .np-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 10px}
+.np-profit-redesign .np-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 10px}
 .np-profit-redesign .np-action-card{display:flex;flex-direction:column;align-items:flex-start;padding:20px;border:1px solid var(--np-border);border-radius:13px;background:var(--np-card);min-width:0}
 .np-profit-redesign .np-action-card .np-eyebrow{color:var(--np-muted)}
 .np-profit-redesign .np-action-card h3{margin:7px 0 8px;font-size:17px}
 .np-profit-redesign .np-action-card p,.np-profit-redesign .np-action-card small{font-size:12px;line-height:1.7;color:var(--np-muted)}
 .np-profit-redesign .np-action-card strong{font-size:15px;line-height:1.55;margin:12px 0 6px;color:var(--np-text)}
+.np-profit-redesign .np-action-card .np-action-impact{font-size:18px;line-height:1.4;color:#35c98f}.np-profit-redesign .np-action-card .np-action-secondary{color:var(--np-muted);margin-bottom:5px}.np-profit-redesign .np-action-note{grid-column:1/-1;margin:0;color:var(--np-muted);font-size:11px;line-height:1.6}
 .np-profit-redesign .np-action-card button{margin-top:12px;padding:0;border:0;background:transparent;color:#aebaff;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;font-size:12px}
 .np-profit-redesign .np-action-empty{padding:17px 18px;background:var(--np-card);border:1px solid var(--np-border);border-radius:11px;color:var(--np-muted);font-size:13px;line-height:1.7}
 .np-profit-redesign .np-supporting .np-section-title{margin-bottom:4px}
@@ -22,8 +24,10 @@
 .np-profit-redesign .np-explore-money>summary::-webkit-details-marker,.np-profit-redesign #np-profit-breakdown>summary::-webkit-details-marker{display:none}
 .np-profit-redesign .np-explore-money[open]>summary,.np-profit-redesign #np-profit-breakdown[open]>summary{margin-bottom:14px}
 .np-profit-redesign .np-explore-money>p{color:var(--np-muted);font-size:12px;margin-bottom:12px}
+.np-profit-redesign .np-explore-money>.np-sankey-comparison{padding:10px 13px;border-left:3px solid #6378ff;border-radius:6px;background:#172744;color:var(--np-text);font-size:12px;line-height:1.65}
 .np-profit-redesign .np-period-caption{margin:2px 0 20px;color:var(--np-muted);font-size:11px}
 .np-profit-redesign .np-period-caption span{color:var(--np-muted)}
 .np-profit-redesign .np-table-wrap tr[id]{scroll-margin-top:25px}
-@media(max-width:900px){.np-profit-redesign .np-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.np-profit-redesign .np-action-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.np-profit-redesign .np-stats{grid-template-columns:1fr}.np-profit-redesign .np-scout-says{padding:17px}.np-profit-redesign .np-scout-says p{font-size:14px}}
+@media(max-width:1050px){.np-profit-redesign .np-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.np-profit-redesign .np-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.np-profit-redesign .np-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.np-profit-redesign .np-stats{grid-template-columns:1fr}.np-profit-redesign .np-action-grid{grid-template-columns:1fr}.np-profit-redesign .np-scout-says{padding:17px}.np-profit-redesign .np-scout-says p{font-size:17px}}

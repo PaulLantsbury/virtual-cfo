@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { composeHistoryMonth } from './v11/history-composition.ts';
 import { HISTORY_EDITION, type HistorySelection } from './v11/history-supported.ts';
 import { buildNewProfitMonthlyTrend, newProfitMonthRatios } from './newProfitMonthlyTrend.ts';
-function month(index:number,orders=10,missingCosts=false){
- const date=new Date(Date.UTC(2025,index,1)),from=date.toISOString().slice(0,10),to=new Date(Date.UTC(2025,index+1,0)).toISOString().slice(0,10);
+function month(index:number,orders=10,missingCosts=false,year=2025){
+ const date=new Date(Date.UTC(year,index,1)),from=date.toISOString().slice(0,10),to=new Date(Date.UTC(year,index+1,0)).toISOString().slice(0,10);
  const selection:HistorySelection={storeId:'profit-business',currency:'GBP',timezone:'Europe/London',edition:HISTORY_EDITION,anchor:'2024-11-01',versionId:`profit-${index}`,period:{from,to}};
  const scope={storeId:selection.storeId,currency:'GBP',from,to};
  const next=new Date(Date.UTC(2025,index+1,1));const londonHour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'numeric',hourCycle:'h23'}).format(next));const sourceAsOf=new Date(next.getTime()-londonHour*3600000).toISOString();
@@ -39,4 +39,17 @@ test('zero orders suppress monetary per-order figures and unsupported comparison
  const months=[month(0,0),month(1,0)];const trend=buildNewProfitMonthlyTrend(months,months[1],3,true,'last-year')!;
  assert.equal(trend.rows[1].profit,null);assert.equal(trend.rows[1].revenue,null);assert.equal(trend.rows[1].comparisonProfit,null);assert.equal(trend.rows[1].profitMargin,1600/9500);
  assert.equal(newProfitMonthRatios(null).grossMargin,null);
+});
+test('matched prior-year lines use exact checked calendar months and preserve unavailable cost gaps',()=>{
+ const current=[0,1,2,3].map(i=>month(i));
+ const prior=[0,1,2,3].map(i=>month(i,10,i===1,2024));
+ const trend=buildNewProfitMonthlyTrend(current,current[3],3,false,'none',prior)!;
+ assert.equal(trend.rows[0].comparisonSales,9000);
+ assert.equal(trend.rows[0].matchedYearProfit,1600);
+ assert.equal(trend.rows[0].matchedYearVersionId,'profit-1');
+ assert.equal(trend.rows[1].comparisonSales,9000);
+ assert.equal(trend.rows[1].matchedYearProfit,null);
+ const wrongMonth=structuredClone(prior);wrongMonth[0].selection.period.to='2024-02-28';
+ const rejected=buildNewProfitMonthlyTrend(current,current[3],3,false,'none',wrongMonth)!;
+ assert.equal(rejected.rows[0].comparisonSales,null);
 });

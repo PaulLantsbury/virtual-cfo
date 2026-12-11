@@ -30,18 +30,18 @@
 @media(max-width:700px){.shared-reporting-controls{gap:12px;padding:12px;margin:16px 0 20px;font-size:12px}.shared-reporting-controls .src-control-row{gap:12px 16px;align-items:start}.shared-reporting-controls .src-primary-row .src-control-group{display:flex;flex-direction:column;align-items:start;gap:6px;width:100%}.shared-reporting-controls .src-control-group legend{float:none}.shared-reporting-controls .src-control-group{flex-wrap:wrap;gap:6px;align-items:center}.shared-reporting-controls .src-primary-row .src-segments{width:100%}.shared-reporting-controls .src-period .src-segments button{padding:7px 9px}.shared-reporting-controls .src-compare{width:100%}.shared-reporting-controls .src-compare .src-segments{flex-wrap:wrap}.shared-reporting-controls .src-custom-dates label{flex:1 1 130px}.shared-reporting-controls .src-custom-dates input{width:100%}.shared-reporting-controls .src-custom-comparison select{width:auto}.shared-reporting-controls .src-summary>span{white-space:normal}}
 @media(pointer:coarse){.shared-reporting-controls .src-segments button,.shared-reporting-controls .src-secondary-row .src-segments button,.shared-reporting-controls .src-apply-dates{min-height:44px}.shared-reporting-controls .src-custom-dates input,.shared-reporting-controls .src-custom-comparison select{min-height:44px;font-size:16px}}
 
-.profit-reporting-dropdowns .shared-reporting-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 20px;padding:14px 16px}
+.profit-reporting-dropdowns .shared-reporting-controls{display:grid;grid-template-columns:minmax(155px,1.1fr) minmax(225px,1.5fr) auto minmax(135px,.8fr);align-items:end;gap:8px 12px;padding:10px 13px}
 .profit-reporting-dropdowns .src-primary-row,.profit-reporting-dropdowns .src-secondary-row{display:contents}
-.profit-reporting-dropdowns .src-select-control{display:grid;gap:5px;min-width:0;font-size:11px;color:var(--src-text)}
-.profit-reporting-dropdowns .src-select-control select{font:inherit;font-size:13px;line-height:1.4;min-height:42px;min-width:0;width:100%;padding:8px 32px 8px 11px;color:#eef3ff;background:#192b46;border:1px solid #304466;border-radius:8px;color-scheme:dark}
+.profit-reporting-dropdowns .src-select-control{display:grid;gap:3px;min-width:0;font-size:10px;color:var(--src-text)}
+.profit-reporting-dropdowns .src-select-control select{font:inherit;font-size:12px;line-height:1.35;min-height:38px;min-width:0;width:100%;padding:7px 29px 7px 9px;color:#eef3ff;background:#192b46;border:1px solid #304466;border-radius:8px;color-scheme:dark}
 .profit-reporting-dropdowns .src-period-select{grid-column:1;grid-row:1}
-.profit-reporting-dropdowns .src-comparison-select{grid-column:2;grid-row:1;min-width:min(310px,36vw)}
-.profit-reporting-dropdowns .src-amounts{grid-column:1;grid-row:2}
-.profit-reporting-dropdowns .src-secondary-row>.src-select-control:not(.src-comparison-select){grid-column:2;grid-row:2;min-width:160px}
-.profit-reporting-dropdowns .src-summary,.profit-reporting-dropdowns>.src-custom-dates,.profit-reporting-dropdowns>.src-date-error{grid-column:1/-1}
-.profit-reporting-dropdowns .shared-reporting-controls>.src-custom-dates{grid-column:1/-1}
-.profit-reporting-dropdowns .shared-reporting-controls>.src-summary{grid-column:1/-1}
-.profit-reporting-dropdowns .shared-reporting-controls .src-summary>span{display:none}
+.profit-reporting-dropdowns .src-comparison-select{grid-column:2;grid-row:1;min-width:0}
+.profit-reporting-dropdowns .src-amounts{grid-column:3;grid-row:1;align-self:end}
+.profit-reporting-dropdowns .src-secondary-row>.src-select-control:not(.src-comparison-select){grid-column:4;grid-row:1;min-width:0}
+.profit-reporting-dropdowns .src-custom-dates{grid-column:1/-1;grid-row:2}
+.profit-reporting-dropdowns .src-date-error{grid-column:1/-1}
+.profit-reporting-dropdowns .src-summary{display:none}
 .profit-reporting-dropdowns .src-select-control select:focus-visible{outline:2px solid #a9c4ff;outline-offset:3px}
-@media(max-width:760px){.profit-reporting-dropdowns .shared-reporting-controls{grid-template-columns:1fr;gap:12px}.profit-reporting-dropdowns .src-period-select,.profit-reporting-dropdowns .src-comparison-select,.profit-reporting-dropdowns .src-amounts,.profit-reporting-dropdowns .src-secondary-row>.src-select-control:not(.src-comparison-select){grid-column:1;grid-row:auto}.profit-reporting-dropdowns .src-comparison-select{min-width:0}.profit-reporting-dropdowns .src-amounts{justify-self:start}}
+@media(max-width:1060px){.profit-reporting-dropdowns .shared-reporting-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.profit-reporting-dropdowns .src-period-select{grid-column:1;grid-row:1}.profit-reporting-dropdowns .src-comparison-select{grid-column:2;grid-row:1}.profit-reporting-dropdowns .src-amounts{grid-column:1;grid-row:2}.profit-reporting-dropdowns .src-secondary-row>.src-select-control:not(.src-comparison-select){grid-column:2;grid-row:2}.profit-reporting-dropdowns .src-custom-dates{grid-column:1/-1;grid-row:3}}
+@media(max-width:700px){.profit-reporting-dropdowns .shared-reporting-controls{grid-template-columns:1fr;gap:10px}.profit-reporting-dropdowns .src-period-select,.profit-reporting-dropdowns .src-comparison-select,.profit-reporting-dropdowns .src-amounts,.profit-reporting-dropdowns .src-secondary-row>.src-select-control:not(.src-comparison-select){grid-column:1;grid-row:auto}.profit-reporting-dropdowns .src-amounts{justify-self:start}.profit-reporting-dropdowns .src-custom-dates{grid-column:1;grid-row:auto}}
 @media(pointer:coarse){.profit-reporting-dropdowns .src-select-control select{min-height:46px;font-size:16px}}

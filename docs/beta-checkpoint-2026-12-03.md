@@ -241,3 +241,12 @@ Next CFO step is offline only: narrow the model's input to the selected supplier
 Xero exact worker1f1b593 is LIVE after one approved build; its original linked branch and existing schedule/commands/plan/automatic-deployment setting are restored. Independent closeout9335036b3f768b3067c0f480dc2ef07aafcf268b945fb17791a127bd378557c2. Saved-versus-deployed environment equality remains unknown under the explicit owner exception, not certified unchanged. The separately approved nonsecret runtime check is now proceeding after browser release; no account capture, database installation, mapping activation or real nine-line report is included.
 
 Profit Engine refinements remain local and preserve the current accepted design. Financial/rendered checks passed; a narrow responsive tooltip issue is still being resolved before combined-source build and independent acceptance. No refinement release is approved or deployed. Multiple Xero codes per P&L line, genuine source-period day allocation, unsupported staff split and4-4-5 boundaries remain as recorded.
+
+
+## 11 December — settled acceptance and next release decision
+
+The replacement Marketing capture is fully settled. All five pages now have settled cleanup evidence; final independent receipt07ab70619a8d819d44bcde8986e183dccbec281dc5e3365f2eee3d65d58ff95c supersedes the earlier background-loading limitation.
+
+The one Xero runtime check completed11:41–11:43 UTC. Independent scoped PASSfb0ccb20f1b88c81d63eb82c6e53bdea1e479f3a1e8e9b887a43a32c1614e364 accepts installed source/runtime hashes and harmless fixture process-group closure. Whole-command numeric exit, staged-file removal and explicit terminal disconnect were not independently observed; retain those limits, do not rerun under consumed permission. No application/provider/database call or secret access occurred. Next capture package must establish fresh all-client quiescence, exclusive credential custody, current pins and bounded one-use execution; actual account collection remains unapproved.
+
+Profit refinements are ready as exact combined2ba24a40e832ae2b9d6ebab3d36c9989687fb12b, preserving all CFO/App/API files. Required combined build and24focused checks pass; independent financial/rendering/mobile full-tooltip and combined/procedure review PASS9bdb585a30fd332177968489a620b492b5f1b239f7a90edb35b49c380bc539d3. Fourteen Profit/shared-control/test files change;2114base entries are identical. Await exact owner permission for publication/staging, five-page checks and rollback1c3. No deployment yet.

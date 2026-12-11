@@ -31,3 +31,7 @@
 @media(max-width:1050px){.np-profit-redesign .np-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.np-profit-redesign .np-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.np-profit-redesign .np-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.np-profit-redesign .np-stats{grid-template-columns:1fr}.np-profit-redesign .np-action-grid{grid-template-columns:1fr}.np-profit-redesign .np-scout-says{padding:17px}.np-profit-redesign .np-scout-says p{font-size:17px}}
+
+/* Keep stale chart-hover coordinates inside their own panel after viewport resizing. */
+.np-linked-trend .np-chart { overflow: hidden; }
+.np-linked-trend .recharts-default-tooltip { max-width: 100%; white-space: normal !important; overflow-wrap: anywhere; }

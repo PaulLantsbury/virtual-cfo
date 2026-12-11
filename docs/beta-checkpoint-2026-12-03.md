@@ -208,3 +208,14 @@ Cleanup: temporary API key and expiry removed; model and both preview switches o
 No more batches tonight. Independent review evidence is based on coordinator browser captures plus separate source/service checks; authenticated nonmember acceptance and exact billed token/cost receipt were not obtained. Retain the accepted website and pick up from this checkpoint.
 
 Independent cleanup receipt: `a4631c50f57a179bf94f0e43b5a220525207afb56743626d4f95887b7babf5c7`. Final settled Profit/Scout captures were added after that receipt; any resulting narrow evidence addendum is recorded in the private handover. No additional model attempt or source change occurred.
+
+
+## 11 December — focused CFO and Xero batches resumed
+
+The working staging website remains exact4879; fresh service/deployment checks confirm one instance, automatic deployments off and the accepted Profit Engine retained. No live settings, model requests, provider collection or database writes have been made in this preparation batch.
+
+CFO candidate `6669b01a846aa095b8030bb7587b887712c2d25e` changes only three model/declaration/test files. It corrects reproduced benign modal-May/no-double-counting wording cases and splits the lexical rejection into fixed non-prose categories. These are offline findings, not a diagnosis of yesterday's discarded response. Full build, seventeen focused author groups and separate independent review passed (receipt1015384170941474a83eee76867f4c18dfa164f4b8820e5931e6b764665e6986). A new optional private one-request evaluation is being packaged for exact approval; no accepted AI quality or normal-page adoption claimed.
+
+Xero runs in parallel: code-preserving bounded directory transport/mock tests, exact private scope binding review and genuine separate-session restricted database tests. Official PostgreSQL17.12 source was checksum-verified for a disposable local-only runtime; this is not a live database client or installed Supabase change. Multiple codes per summary line and immutable effective mappings remain requirements. Native proof, actual directory evidence and live installation/activation are separate gates; no prior expired authority reused.
+
+Coordinator owns the consolidated decisions and shared roadmap; independent testers review frozen sources/procedures. Unrelated redesign/onboarding/provider expansion remains deferred.

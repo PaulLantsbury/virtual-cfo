@@ -4,10 +4,12 @@ import type {HistoryAvailability, HistorySelection} from './v11/history-supporte
 
 export type ReviewedMonth = NonNullable<ReturnType<typeof composeHistoryMonth>>;
 /** Bounded monthly history; missing months and ambiguous versions are never skipped. */
-export function reviewedSeriesSelections(months: HistoryAvailability['months'], selected: HistorySelection, count=12): HistorySelection[] {
+export function reviewedSeriesSelections(months: HistoryAvailability['months'], selected: HistorySelection, count=12, monthOffset=0): HistorySelection[] {
  if (!Number.isInteger(count) || count<2 || count>12 || !selected.versionId) return [];
  const sorted=[...months].sort((a,b)=>a.from.localeCompare(b.from));
- const end=sorted.findIndex(m=>m.from===selected.period.from && m.to===selected.period.to);
+ const shifted=new Date(`${selected.period.from}T12:00:00Z`);shifted.setUTCMonth(shifted.getUTCMonth()+monthOffset);
+ const targetFrom=shifted.toISOString().slice(0,10);
+ const end=sorted.findIndex(m=>m.from===targetFrom && (monthOffset!==0 || m.to===selected.period.to));
  if(end<0) return [];
  const chosen=sorted.slice(Math.max(0,end-count+1),end+1);
  if(chosen.length<2) return [];
@@ -15,7 +17,7 @@ export function reviewedSeriesSelections(months: HistoryAvailability['months'], 
  for(const m of chosen){
   const versions=m.versions??(m.versionId?[{versionId:m.versionId,status:'selected' as const,kind:'base' as const}]:[]);
   const valid=versions.filter(v=>v.status==='selected');
-  const versionId=m.from===selected.period.from?valid.find(v=>v.versionId===selected.versionId)?.versionId:resolveHistoryMonthVersion(m).versionId;
+  const versionId=monthOffset===0&&m.from===selected.period.from?valid.find(v=>v.versionId===selected.versionId)?.versionId:resolveHistoryMonthVersion(m).versionId;
   if(!versionId) return [];
   if(result.length){const next=new Date(`${result.at(-1)!.period.to}T12:00:00Z`);next.setUTCDate(next.getUTCDate()+1);if(next.toISOString().slice(0,10)!==m.from)return [];}
   result.push({...selected,period:{from:m.from,to:m.to},versionId});

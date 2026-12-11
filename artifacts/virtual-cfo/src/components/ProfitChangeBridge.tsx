@@ -61,7 +61,7 @@ export function ProfitChangeBridge({ current, comparison, perOrder, comparisonSc
   ];
 
   return <section className="np-bridge-panel" aria-labelledby="np-bridge-title">
-    <header className="np-bridge-heading"><div><span className="np-eyebrow">SHOW ME WHY</span><h2 id="np-bridge-title">What changed from {comparisonLabel} to {currentLabel}?</h2><p>Follow each movement. The smaller note checks whether costs changed in line with sales or orders.</p></div><div className="np-bridge-legend" aria-label="Bridge status key"><span><i className="good"/> Better</span><span><i className="neutral"/> In line</span><span><i className="bad"/> Worse</span></div></header>
+    <header className="np-bridge-heading"><div><span className="np-eyebrow">SHOW ME WHY</span><h2 id="np-bridge-title">{currentLabel} compared with {comparisonLabel}</h2><p>Follow each movement. The smaller note checks whether costs changed in line with sales or orders.</p></div><div className="np-bridge-legend" aria-label="Bridge status key"><span><i className="good"/> Better</span><span><i className="neutral"/> In line</span><span><i className="bad"/> Worse</span></div></header>
     {!reconciles && <p role="status" className="np-bridge-warning">The selected source figures do not reconcile completely, so this bridge is withheld.</p>}
     {reconciles && <div className="np-bridge-flow" aria-label="Profit change bridge">
       <BridgeCard endpoint tag={/last year/i.test(comparisonLabel)?'EBITDA (last year)':'EBITDA (comparison period)'} title="Profit (EBITDA)" amount={currency(priorProfit, perOrder)} detail={`${currency(comparison.ebitda / comparison.orders, true)} per order · ${comparisonLabel}`} status="neutral" onClick={() => onOpenSource('ebitda')} />

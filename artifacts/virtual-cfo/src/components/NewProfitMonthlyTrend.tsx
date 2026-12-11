@@ -15,11 +15,11 @@ export function NewProfitMonthlyTrend({history,comparisonHistory,showMatchedYear
 }
 function MonthlyFinancialContext({history,comparisonHistory,showMatchedYear,perOrder}:{history:ReturnType<typeof useReviewedHistory>;comparisonHistory:ReturnType<typeof useReviewedHistory>;showMatchedYear:boolean;perOrder:boolean}){
  const series=useReviewedHistorySeries(history,12),[count,setCount]=useState<3|6|12>(12),[profitOnly,setProfitOnly]=useState(false),[chartWidth,setChartWidth]=useState(0);
- const priorYearSeries=useReviewedHistorySeries(showMatchedYear?comparisonHistory:history,12);
+ const priorYearSeries=useReviewedHistorySeries(history,12,'background',-12);
  const matchedPriorYear=showMatchedYear&&priorYearSeries.status==='supported'?priorYearSeries.months:[];
  const trendEnd=history.rangeMode?series.months.at(-1)??null:history.month;
  const trend=series.status==='supported'?buildNewProfitMonthlyTrend(series.months,trendEnd,count,perOrder,'none',matchedPriorYear):null;
- const loading=history.loading||history.loadingMonths||series.loading||(showMatchedYear&&(comparisonHistory.loading||comparisonHistory.loadingMonths||priorYearSeries.loading));
+ const loading=history.loading||history.loadingMonths||series.loading||(showMatchedYear&&priorYearSeries.loading);
  const hasMatchedYear=!!trend?.rows.some(row=>row.comparisonSales!==null||row.matchedYearProfit!==null);
  const tooltipStyle={background:'hsl(var(--card))',border:`1px solid ${border}`,borderRadius:10,width:chartWidth>0?Math.min(260,chartWidth-16):260,maxWidth:'100%',whiteSpace:'normal' as const,overflowWrap:'anywhere' as const};
  return <article className="np-card np-performance np-linked-trend" data-report-state={loading?'loading':trend?'supported':'unavailable'}>

@@ -75,7 +75,7 @@ test('G9 three distinct conditional levers reconcile approved illustration witho
 });
 test('G9 missing/malformed/zero/cross-population data never receives assumed rates or zero effects',()=>{
  for(const [f,a,matched] of [[null,leverActivity,true],[leverFinancial,null,true],[leverFinancial,leverActivity,false],[{...leverFinancial,beforeMarketing:null},leverActivity,true],[{...leverFinancial,beforeMarketing:0},leverActivity,true],[leverFinancial,{...leverActivity,purchasingSessions:0},true],[leverFinancial,{...leverActivity,orders:2701},true],[leverFinancial,{...leverActivity,checkoutSessions:7000},true],[leverFinancial,{...leverActivity,sessions:NaN},true]]){
-  const r=conversionLevers(f,a,matched,leverAssumptions);assert.ok(r.reason);assert.equal(r.basket,null);assert.equal(r.completion,null);assert.equal(r.aov,null);
+  const r=conversionLevers(f,a,matched,leverAssumptions);assert.ok(r.reason);assert.equal(r.basket,null);assert.equal(r.completion,null);if(f)assert.ok(r.aov);else assert.equal(r.aov,null);
  }
 });
 test('G9 editable assumptions respect rate ceilings and margin/value bounds without clamping',()=>{
@@ -86,4 +86,11 @@ test('G9 editable assumptions respect rate ceilings and margin/value bounds with
  assert.equal(conversionLevers(leverFinancial,leverActivity,true,{...leverAssumptions,aovPence:100001}).aov,null);
  assert.equal(conversionLevers(leverFinancial,leverActivity,true,{...leverAssumptions,incrementalMargin:0}).aov.contribution,0);
  const changed=conversionLevers(leverFinancial,leverActivity,true,{...leverAssumptions,basketPoints:1});near(changed.basket.orders,450);
+});
+
+test('G9 AOV uses its financial baseline and explicit margin independently of missing funnel or measured contribution',()=>{
+ for(const f of [leverFinancial,{...leverFinancial,beforeMarketing:null},{...leverFinancial,beforeMarketing:0}]){
+  const r=conversionLevers(f,null,false,leverAssumptions);assert.equal(r.basket,null);assert.equal(r.completion,null);assert.ok(r.basketReason);assert.equal(r.aovReason,null);assert.equal(r.aov.sales,270000);near(r.aov.contribution,270000*28/52);
+ }
+ for(const f of [null,{...leverFinancial,orders:0},{...leverFinancial,orders:NaN},{...leverFinancial,originalProductSales:null}])assert.equal(conversionLevers(f,null,false,leverAssumptions).aov,null);
 });

@@ -11,7 +11,7 @@ const money=(n:number|null,pending=false)=>n===null||!Number.isFinite(n)?pending
 const workingLabels:Record<string,string>={stock:'Stock cash effect',debtors:'Customer payment movement',providerSettlements:'Provider settlements',supplierCredit:'Supplier and accrued credit',other:'VAT and payroll working capital'};
 type CashBridgeRow={id:string;label:string;amount:number;subtotal?:boolean};
 /** Same signed waterfall framing as the accepted design; checked cash inputs only. */
-function CashBridge({rows,label}:{rows:CashBridgeRow[];label:string}){
+export function CashBridge({rows,label}:{rows:CashBridgeRow[];label:string}){
  let balance=0;
  const steps=rows.map(row=>{const start=row.subtotal?0:balance,end=row.subtotal?row.amount:balance+row.amount;balance=end;return {...row,start,end};});
  const low=Math.min(0,...steps.flatMap(s=>[s.start,s.end])),high=Math.max(1,...steps.flatMap(s=>[s.start,s.end]));

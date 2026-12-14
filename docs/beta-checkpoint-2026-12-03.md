@@ -361,3 +361,18 @@ As agreed, restored retained1c3ab60cb03e481b0f784adc8c44eb5a951cf35d through rol
 **Next webpage task:** reproduce/fix Plan internal grid width at390; test scrolled priority/model child boundaries and readable text (not just document overflow), complete remaining mobile checks, then prepare a fresh exact staging decision. Preserve accepted work on other pages and source readers; do not restart backend batches. Failed-live evidence and current handover: work/review/web-pages-20261214/independent/LIVE-VERDICT-FAILED.md and HANDOVER.md.
 
 Final independent rollback acceptance PASS15:28:19UTC: exact1c3 version, health200, Cash preview503, Xero summary503 and original branch/autodeployoff/commands/resources preserved. All agents stopped; no further hosted attempt in this batch. Receipt: work/review/web-pages-20261214/independent/ROLLBACK-PUBLIC-ACCEPTANCE.json.
+
+
+## 14 December — corrected webpage package LIVE and independently verified
+
+Owner requested focused Plan mobile correction, then release and test. Root reused two implementation/testing lanes plus independent scope review. Exact e853cb7649064fe15ddd95af559cae01c93cfcad on codex/plan-mobile-fix-20261214 preserves the complete6e webpage package; only Plan grid CSS and a focused geometry regression changed. Reproduced774px intrinsic child expansion within358px visible space, fixed direct-item minimum width and narrow grid track without hiding content or changing financial logic.
+
+Full workspace build passed. Author populated geometry checks360/390/1440 and separate independent nested-container/text checks, model/input/saveform, draft/review/source/store/conflict checks and remaining mobile views passed. These supersede the failed document-width-only acceptance, not the historic evidence itself.
+
+Exact corrected source deployed ONCE as dep-dcg0q97b9u1s73d7s2pg, LIVE15:38:11.217819UTC. User explicitly authorized this corrected release; saved-settings exception carried forward, no settings edited. Independent public/config PASS: exactversion, health200, unauth reporting401no data, CFOpreview503off/Xero summary503off, original linkedbranch/autodeployoff/commands/resources preserved.
+
+Independent actual signed-in live scoped PASS: Plan390 scrolled priority cards/text/model/results/input are now fully readable; existing labelled disposable browserdraft read without further save. Remaining Scout/Profit/Monitoring primary mobile views360/390 passed, plus seven-route desktop readback and both Growth tabs. Existing checked November figures and shared Lastmonth/Monthly/Total/None retained. Desktopdashboard restored, DevToolsclosed and auth preserved. Prior6e signed-in Growth/Cash/Settings checks remain applicable because their source is byte-identical; no claim of repeated exhaustive tests. No new draft, provider, database, model or feed action occurred.
+
+**Current active website is e853, not rolled-back1c3. All requested webpage areas are now released:** Profit Engine, Growth & Marketing, Cash Control, Plan, Monitoring and Settings; Scout preserved. Independent local/live receipts and closeout: work/review/plan-mobile-fix-20261214 and work/review/web-pages-20261214/independent/plan-mobile-fix/.
+
+Deliberate feature limits remain: no newly connected Shopify quantity/funnel/attribution, no fabricated staff/4-4-5 inputs, detailed older Plan methods/shared accepted actions unavailable, Monitoring has no sending/check service, Settings has no new administration persistence. AI and live Xero remain off. Backend streams stay paused under today's webpage-only instruction. No further batch starts without the owner's next page-review instruction.

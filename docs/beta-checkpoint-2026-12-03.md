@@ -322,3 +322,10 @@ Already detailed in the Monitoring roadmap; retain as a separate backend workstr
 8. Independent testers check each exact package and then the combined pages, shared periods, numbers, tenant access, responsive design and complete owner-requirements checklist before staging approval. Do not repeat broad suites merely to burn time. Onboarding and unrelated expansion stay deferred.
 
 These are the queued priorities to agree next session, not an instruction to restart paused batches today.
+
+
+## 14 December — webpage-only implementation resumed
+
+Owner resumed focused implementation batches with independent testers, starting Profit Engine fixes and Growth & Marketing, then Cash Control, Plan, Monitoring and Settings. ONLY webpage changes are in today's scope. AI/model trials, provider collection/credentials, Shopify ingress changes, live Xero activation, email sending/automation, database changes and unrelated work remain paused. Existing readers and valid persisted services may be reused; unsupported operations must remain honestly unavailable.
+
+Batch1: isolated Profit39c7 successor completion and Growth final two-tab rewrite; independent tester uses owner requirement matrices and actual mockups, not build-pass alone. Coordinator owns shared changes/integration and exact hosted approval packages. Batch2 follows frozen first packages: Cash/Plan, then Monitoring/Settings. Keep current working1c3 until tested release is reviewed and approved. No new deployment authorised by today's implementation request.

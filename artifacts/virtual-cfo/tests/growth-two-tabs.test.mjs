@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {growthPageTab,growthTabUrl,conversionFinancial,acquisitionMetrics,acquisitionMovement,funnelMetrics,usableComparison,paidPopulation} from '../src/lib/marketing/two-tab-model.ts';
+import {percentagePoints,growthPageTab,growthTabUrl,conversionFinancial,acquisitionMetrics,acquisitionMovement,funnelMetrics,usableComparison,paidPopulation} from '../src/lib/marketing/two-tab-model.ts';
 import {reviewedBrowserMonth} from './reviewed-pages.test-fixture.ts';
 import {linkedMarketingMetrics} from '../src/lib/marketing/linked-model.ts';
 import {acquisitionView,acquisitionFinancialContext} from '../src/lib/marketing/acquisition-evidence.ts';
@@ -60,3 +60,5 @@ test('date/store/currency/loading/error comparisons fail closed rather than disp
  for(const bad of [null,scope('b','2025-02-01','2025-02-28'),scope('a','2025-03-01','2025-03-31'),{selection:{...prior.selection,currency:'USD'}}])assert.equal(usableComparison(current,bad,ready,ready),false);
  assert.equal(usableComparison(current,prior,{loading:true,error:null},ready),false);assert.equal(usableComparison(current,prior,ready,{loading:false,error:'invalidated'}),false);
 });
+
+test('conversion rate movement is labelled in percentage points without a percent sign',()=>{assert.equal(percentagePoints(.0018),'0.18 pp');assert.equal(percentagePoints(-.01),'-1.00 pp');});

@@ -13,7 +13,7 @@ import {useReviewedHistorySeries} from '@/lib/useReviewedHistorySeries';
 import {reportingFinancialBuckets} from '@/lib/reporting-range/buckets';
 import {acquisitionView,acquisitionFinancialContext} from '@/lib/marketing/acquisition-evidence';
 import {linkedMarketingMetrics} from '@/lib/marketing/linked-model';
-import {paidPopulation,acquisitionMetrics,acquisitionMovement,conversionFinancial,funnelMetrics,growthPageTab,growthTabUrl,ratio,usableComparison,type Financial,type GrowthTab} from '@/lib/marketing/two-tab-model';
+import {percentagePoints,paidPopulation,acquisitionMetrics,acquisitionMovement,conversionFinancial,funnelMetrics,growthPageTab,growthTabUrl,ratio,usableComparison,type Financial,type GrowthTab} from '@/lib/marketing/two-tab-model';
 import './new-profit.css';
 import './growth-two-tabs.css';
 
@@ -28,7 +28,7 @@ function financial(h:History):Financial|null {const m=safeMonth(h);return m?{ord
 function Section({number,title,children,id}:{number:string;title:string;children:ReactNode;id?:string}){return <section className="g19-section" id={id}><h2><span>{number}</span>{title}</h2>{children}</section>;}
 function Pair({label,now,prior,format=money,reason,unit,lower=false}:{label:string;now:number|null;prior:number|null;format?:(n:number|null)=>string;reason?:string;unit?:string;lower?:boolean}){
  const delta=now!==null&&prior!==null?now-prior:null;
- return <article className="g19-pair gm-kpi"><h3>{label}</h3><strong>{format(now)}{unit&&now!==null&&<small>{unit}</small>}</strong><span className="g19-prior">Comparison: {format(prior)}</span>{delta!==null&&<span className={delta===0?'':(lower?delta<0:delta>0)?'g19-good':'g19-bad'}>{delta>0?'+':''}{format(delta)}{format===pct?' pp change':' change'}{lower?' · lower is better':''}</span>}{reason&&<p>{now===null?'Unavailable. ':''}{reason}</p>}</article>;
+ return <article className="g19-pair gm-kpi"><h3>{label}</h3><strong>{format(now)}{unit&&now!==null&&<small>{unit}</small>}</strong><span className="g19-prior">Comparison: {format(prior)}</span>{delta!==null&&<span className={delta===0?'':(lower?delta<0:delta>0)?'g19-good':'g19-bad'}>{delta>0?'+':''}{format===pct?percentagePoints(delta):format(delta)} change{lower?' · lower is better':''}</span>}{reason&&<p>{now===null?'Unavailable. ':''}{reason}</p>}</article>;
 }
 function Disclosure({title,children}:{title:string;children:ReactNode}){const [opened,setOpened]=useState(false);return <details className="g19-support" onToggle={e=>setOpened(e.currentTarget.open)}><summary>{title}</summary>{opened&&<div className="g19-support-body">{children}</div>}</details>;}
 function OrdersHistory({history}:{history:History}){return history.rangeMode?<OrdersRows rows={reportingFinancialBuckets(history.month,history.reporting.selection.view,false)?.map(b=>({from:b.from,to:b.to,orders:b.orders}))??[]}/>:<MonthlyOrders history={history}/>;}

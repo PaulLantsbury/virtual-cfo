@@ -46,3 +46,5 @@ export function paidPopulation(a:{coverage:{paidFirstCustomers:number|null};spen
  const matched=f?.acquisitionMetricsState==='supported'&&f.customers===a.coverage.paidFirstCustomers&&f.acquisitionSpend===a.spend.acquisition;
  return {customers:a.coverage.paidFirstCustomers,spend:a.spend.acquisition,before:matched?f.contributionBeforeMarketing:null};
 }
+
+export const percentagePoints = (difference:number) => (difference*100).toFixed(2)+' pp';

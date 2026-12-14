@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {percentagePoints,growthPageTab,growthTabUrl,conversionFinancial,acquisitionMetrics,acquisitionMovement,funnelMetrics,usableComparison,paidPopulation} from '../src/lib/marketing/two-tab-model.ts';
+import {conversionLevers,percentagePoints,growthPageTab,growthTabUrl,conversionFinancial,acquisitionMetrics,acquisitionMovement,funnelMetrics,usableComparison,paidPopulation} from '../src/lib/marketing/two-tab-model.ts';
 import {reviewedBrowserMonth} from './reviewed-pages.test-fixture.ts';
 import {linkedMarketingMetrics} from '../src/lib/marketing/linked-model.ts';
 import {acquisitionView,acquisitionFinancialContext} from '../src/lib/marketing/acquisition-evidence.ts';
@@ -62,3 +62,28 @@ test('date/store/currency/loading/error comparisons fail closed rather than disp
 });
 
 test('conversion rate movement is labelled in percentage points without a percent sign',()=>{assert.equal(percentagePoints(.0018),'0.18 pp');assert.equal(percentagePoints(-.01),'-1.00 pp');});
+
+const leverFinancial={orders:2700,originalProductSales:14040000,netProductSales:14040000,grossProfit:8640000,beforeMarketing:7560000};
+const leverActivity={sessions:100000,cartSessions:6000,checkoutSessions:5000,purchasingSessions:2400,orders:2700};
+const leverAssumptions={basketPoints:.5,completionPoints:1,aovPence:100,incrementalMargin:28/52};
+test('G9 three distinct conditional levers reconcile approved illustration without mixing sales/contribution',()=>{
+ const r=conversionLevers(leverFinancial,leverActivity,true,leverAssumptions);
+ near(r.basket.purchasingSessions,200);near(r.basket.orders,225);near(r.basket.sales,1170000);near(r.basket.contribution,630000);
+ near(r.completion.purchasingSessions,50);near(r.completion.orders,56.25);near(r.completion.contribution,157500);
+ assert.equal(r.aov.orders,0);assert.equal(r.aov.sales,270000);near(r.aov.contribution,270000*28/52);
+ assert.equal(r.ordersPerPurchasingSession,1.125);assert.equal(r.contributionPerOrder,2800);
+});
+test('G9 missing/malformed/zero/cross-population data never receives assumed rates or zero effects',()=>{
+ for(const [f,a,matched] of [[null,leverActivity,true],[leverFinancial,null,true],[leverFinancial,leverActivity,false],[{...leverFinancial,beforeMarketing:null},leverActivity,true],[{...leverFinancial,beforeMarketing:0},leverActivity,true],[leverFinancial,{...leverActivity,purchasingSessions:0},true],[leverFinancial,{...leverActivity,orders:2701},true],[leverFinancial,{...leverActivity,checkoutSessions:7000},true],[leverFinancial,{...leverActivity,sessions:NaN},true]]){
+  const r=conversionLevers(f,a,matched,leverAssumptions);assert.ok(r.reason);assert.equal(r.basket,null);assert.equal(r.completion,null);assert.equal(r.aov,null);
+ }
+});
+test('G9 editable assumptions respect rate ceilings and margin/value bounds without clamping',()=>{
+ for(const n of [NaN,-.5,0,101])assert.equal(conversionLevers(leverFinancial,leverActivity,true,{...leverAssumptions,basketPoints:n}).basket,null);
+ assert.equal(conversionLevers(leverFinancial,leverActivity,true,{...leverAssumptions,completionPoints:53}).completion,null);
+ assert.equal(conversionLevers(leverFinancial,leverActivity,true,{...leverAssumptions,incrementalMargin:1.1}).aov,null);
+ assert.equal(conversionLevers(leverFinancial,leverActivity,true,{...leverAssumptions,incrementalMargin:NaN}).aov,null);
+ assert.equal(conversionLevers(leverFinancial,leverActivity,true,{...leverAssumptions,aovPence:100001}).aov,null);
+ assert.equal(conversionLevers(leverFinancial,leverActivity,true,{...leverAssumptions,incrementalMargin:0}).aov.contribution,0);
+ const changed=conversionLevers(leverFinancial,leverActivity,true,{...leverAssumptions,basketPoints:1});near(changed.basket.orders,450);
+});

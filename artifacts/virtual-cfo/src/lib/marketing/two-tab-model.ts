@@ -48,3 +48,21 @@ export function paidPopulation(a:{coverage:{paidFirstCustomers:number|null};spen
 }
 
 export const percentagePoints = (difference:number) => (difference*100).toFixed(2)+' pp';
+
+export type LeverAssumptions={basketPoints:number;completionPoints:number;aovPence:number;incrementalMargin:number};
+/** Conditional standalone scenarios, never an observed response or additive forecast. */
+export function conversionLevers(f:Financial|null,a:Activity|null,samePopulation:boolean,x:LeverAssumptions){
+ const missing=(reason:string)=>({reason,basket:null,completion:null,aov:null,ordersPerPurchasingSession:null,contributionPerOrder:null});
+ if(!samePopulation||!f||!a)return missing('Matching financial and session populations for this exact period are required.');
+ if(![a.sessions,a.cartSessions,a.checkoutSessions,a.purchasingSessions,a.orders,f.orders].every(n=>Number.isSafeInteger(n)&&n>=0)||a.sessions<a.cartSessions||a.cartSessions<a.checkoutSessions||a.checkoutSessions<a.purchasingSessions||a.purchasingSessions>a.orders||a.orders!==f.orders)return missing('The checked session/order populations are malformed or do not match.');
+ if(a.sessions<=0||a.cartSessions<=0||a.checkoutSessions<=0||a.purchasingSessions<=0||f.orders<=0||f.beforeMarketing===null||!Number.isSafeInteger(f.beforeMarketing)||f.beforeMarketing<=0||!Number.isSafeInteger(f.originalProductSales)||f.originalProductSales<=0)return missing('Positive checked sessions, stage denominators, orders, AOV and contribution before marketing are required.');
+ const current=funnelMetrics(a),orderRatio=a.orders/a.purchasingSessions,contribution=f.beforeMarketing/f.orders,aov=f.originalProductSales/f.orders;
+ const impact=(purchasingSessions:number)=>{const orders=purchasingSessions*orderRatio;return {purchasingSessions,orders,sales:orders*aov,contribution:orders*contribution};};
+ const basketValid=Number.isFinite(x.basketPoints)&&x.basketPoints>0&&x.basketPoints<=100&&(current.cart!+x.basketPoints/100)<=1;
+ const completionValid=Number.isFinite(x.completionPoints)&&x.completionPoints>0&&x.completionPoints<=100&&(current.completion!+x.completionPoints/100)<=1;
+ const aovValid=Number.isFinite(x.aovPence)&&x.aovPence>0&&x.aovPence<=100000&&Number.isFinite(x.incrementalMargin)&&x.incrementalMargin>=0&&x.incrementalMargin<=1;
+ return {reason:null,ordersPerPurchasingSession:orderRatio,contributionPerOrder:contribution,
+  basket:basketValid?impact(a.sessions*x.basketPoints/100*current.checkout!*current.completion!):null,
+  completion:completionValid?impact(a.checkoutSessions*x.completionPoints/100):null,
+  aov:aovValid?{orders:0,sales:f.orders*x.aovPence,contribution:f.orders*x.aovPence*x.incrementalMargin}:null};
+}

@@ -348,3 +348,14 @@ Independent combined desktop/mobile acceptance passed on exact `6e795919a4820060
 
 ### 14 December — publication complete, hosted preflight hold
 Owner approved release. Exact6e795919a4820060323478c85ef38880f7ada6ba is published and remotely verified on codex/web-pages-20261214. No hosted mutation/deployment yet. Fresh Render baseline remains1c3, idle, original settings/resources/branch/autodeploy-off; four CFO flags verifiedfalse, key/expiry/Xero summary flags absent, sole existing CA file unopened, no groups. Independent review cannot prove all saved same-named values match deployed values from timestamps/keys/no banner. The exact reviewed procedure requires a concrete owner exception before one deployment using currently saved settings. Private exception: work/review/web-pages-20261214/live-execution/SAVED-SETTINGS-EXCEPTION.md. Working site retained; seven-page signed-in checks follow only after release. No backend streams resumed.
+
+
+## 14 December — hosted acceptance failed; working site restored
+
+Owner approved source release and the explicit saved-settings exception. Exact6e795919a4820060323478c85ef38880f7ada6ba was published and deployed ONCE (dep-dcg0gus0916s73chvf8g, LIVE15:18:29UTC). Independent signed-in checks confirmed all seven desktop routes, existing November figures, shared explicit None/Total selections, both Growth tabs, conditional levers, Plan browser save/reload, Monitoring previews and Settings off-state behavior. Public exact version/health/access/default-off gates passed.
+
+Actual390×844 Plan review found primary priority cards/text clipped beyond the right viewport. This is a blocking layout failure; prior local mobile-fit acceptance is superseded because document scrollWidth missed internal clipping. No figure/calculation defect was identified. Remaining mobile checks stopped on failure.
+
+As agreed, restored retained1c3ab60cb03e481b0f784adc8c44eb5a951cf35d through rollback dep-dcg0l8flot8c73cvc16g, LIVE15:27:43.490936UTC. Root verified signed-in dashboard/Profit navigation and unchanged figures; developer tools closed, original Lastmonth/Monthly/Total/None preferences restored. Final independent public/config restoration checks follow. No settings edits, database/provider/feed/AI/email work or retry deployment occurred. All new code remains published/preserved, NOT the active site. One clearly labelled disposable browser-only release-test Plan draft remains; no existing drafts were overwritten.
+
+**Next webpage task:** reproduce/fix Plan internal grid width at390; test scrolled priority/model child boundaries and readable text (not just document overflow), complete remaining mobile checks, then prepare a fresh exact staging decision. Preserve accepted work on other pages and source readers; do not restart backend batches. Failed-live evidence and current handover: work/review/web-pages-20261214/independent/LIVE-VERDICT-FAILED.md and HANDOVER.md.

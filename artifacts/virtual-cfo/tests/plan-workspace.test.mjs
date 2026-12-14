@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planPriorities,activeFutureInputs,documentedMethods,methodReadiness,evidenceHref,baselineScopeKey} from '../src/lib/planning/workspace-priorities.ts';
+import {saveWorkspaceDraft,reviewWorkspaceDraft,planPriorities,activeFutureInputs,documentedMethods,methodReadiness,evidenceHref,baselineScopeKey} from '../src/lib/planning/workspace-priorities.ts';
 import {reviewedPlanBaseline} from '../src/lib/planning/reviewed-plan-baseline.ts';
-import {futureDefaults,projectFuture,futureBridge,LEVERS} from '../src/lib/planning/future-plan.ts';
+import {readFutureDrafts,FUTURE_VERSION,futureDefaults,projectFuture,futureBridge,LEVERS} from '../src/lib/planning/future-plan.ts';
 import {reviewedBrowserMonth} from './reviewed-pages.test-fixture.ts';
 const entries=['2025-01-01','2025-02-01','2025-03-01'].map((from,i)=>{const f=reviewedBrowserMonth(from,i);return {month:f.month,acquisition:f.acquisition};});
 const reviewed=reviewedPlanBaseline(entries),base=reviewed.baseline30;
@@ -48,4 +48,38 @@ test('zero, negative and missing model input remain unavailable rather than reus
 test('source/date/store/revision/user change generates a new workspace identity',()=>{
  const key=baselineScopeKey(reviewed,'user-a');assert.notEqual(key,baselineScopeKey(reviewed,'user-b'));assert.equal(baselineScopeKey(null,'user-a'),'');
  for(const mutate of [b=>b.bindings.company='other',b=>b.bindings.months[0].versionId='replaced',b=>b.bindings.months[1].salesRevision='changed',b=>b.bindings.months[2].to='2025-03-30']){const next=structuredClone(reviewed);mutate(next);assert.notEqual(key,baselineScopeKey(next,'user-a'));}
+});
+
+function browserStore(){const values=new Map();return {getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};}
+function frozenDraft(){const input=futureDefaults(base),today='2026-12-14';return {version:FUTURE_VERSION,id:'draft-1',owner:'Owner',reviewDate:'2026-12-21',objective:'Check actual contribution',stopRule:'Stop if demand does not hold',createdAt:'2026-12-14T12:00:00Z',today,sourceFrom:reviewed.sourcePeriod.from,sourceTo:reviewed.sourcePeriod.to,base:structuredClone(base),reviewedBindings:structuredClone(reviewed.bindings),input,target:null,ebitda:projectFuture(base,input,today).ebitda,notes:'',history:[{at:'2026-12-14T12:00:00Z',note:'Saved conditional draft'}]};}
+test('browser draft save/reload/review freezes exact existing baseline and assumptions with local history',()=>{
+ const store=browserStore(),draft=frozenDraft();const saved=saveWorkspaceDraft(store,'user:A:reviewed',[],draft,reviewed.bindings,true);
+ draft.input.costs=999;assert.equal(readFutureDrafts(store,'user:A:reviewed')[0].input.costs,0);
+ const next=reviewWorkspaceDraft(store,'user:A:reviewed',saved[0],'Checked invoices',reviewed.bindings,true,'2026-12-15T12:00:00Z');
+ assert.equal(next[0].notes,'Checked invoices');assert.equal(next[0].history.length,2);assert.equal(next[0].ebitda,saved[0].ebitda);assert.deepEqual(next[0].reviewedBindings,reviewed.bindings);
+ assert.deepEqual(readFutureDrafts(store,'user:B:reviewed'),[]);
+});
+test('browser draft malformed storage/conflicts/access/source/date/required field failure preserve bytes',()=>{
+ for(const mutate of [d=>d.owner='',d=>d.objective='',d=>d.stopRule='',d=>d.reviewDate='2026-12-14',d=>d.reviewDate='2026-02-30',d=>d.reviewedBindings.company='other']){
+  const store=browserStore(),draft=frozenDraft();mutate(draft);assert.throws(()=>saveWorkspaceDraft(store,'scope',[],draft,reviewed.bindings,true));assert.equal(store.getItem('scope'),null);
+ }
+ const store=browserStore(),draft=frozenDraft();assert.throws(()=>saveWorkspaceDraft(store,'scope',[],draft,reviewed.bindings,false));
+ store.setItem('scope','broken');assert.throws(()=>saveWorkspaceDraft(store,'scope',[],draft,reviewed.bindings,true));assert.equal(store.getItem('scope'),'broken');
+ store.setItem('scope','[]');const saved=saveWorkspaceDraft(store,'scope',[],draft,reviewed.bindings,true);const before=store.getItem('scope');
+ assert.throws(()=>saveWorkspaceDraft(store,'scope',[],{...draft,id:'second'},reviewed.bindings,true),/another tab/);assert.equal(store.getItem('scope'),before);
+ reviewWorkspaceDraft(store,'scope',saved[0],'first tab review',reviewed.bindings,true,'2026-12-15T12:00:00Z');const changed=store.getItem('scope');
+ assert.throws(()=>reviewWorkspaceDraft(store,'scope',saved[0],'stale review',reviewed.bindings,true,'2026-12-15T12:00:00Z'),/another tab/);assert.equal(store.getItem('scope'),changed);
+ const wrong=structuredClone(reviewed.bindings);wrong.months[0].versionId='replaced';assert.throws(()=>reviewWorkspaceDraft(store,'scope',readFutureDrafts(store,'scope')[0],'notes',wrong,true,'2026-12-15T12:00:00Z'));
+});
+
+test('review form retains old sample wording by default and uses honest reviewed-source labels only when opted in',async()=>{
+ const fs=await import('node:fs'),{createRequire}=await import('node:module'),ts=createRequire(import.meta.url)('typescript');
+ const source=fs.readFileSync(new URL('../src/components/PlanReviewParts.tsx',import.meta.url),'utf8');
+ const ast=ts.createSourceFile('parts.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX),form=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='ReviewForm');
+ const code=ts.transpileModule(form.getText(ast),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React}}).outputText.replace('export function','function');
+ const jsx={createElement:(type,props,...children)=>({type,props,children})};
+ const render=new Function('React','useState','shiftDay',code+';return ReviewForm;')(jsx,v=>[v,()=>{}],()=> '2026-12-21');
+ const plain=JSON.stringify(render({today:'2026-12-14',objective:'check',stopRule:'stop',available:true,onSave:()=>{}}));
+ const reviewedLabel=JSON.stringify(render({today:'2026-12-14',objective:'check',stopRule:'stop',available:true,onSave:()=>{},reviewedSource:true}));
+ assert.match(plain,/Save sample draft on this browser/);assert.match(plain,/fictional draft/);assert.match(reviewedLabel,/Save draft on this browser/);assert.match(reviewedLabel,/reviewed-source conditional draft/);assert.doesNotMatch(reviewedLabel,/Save sample draft/);
 });

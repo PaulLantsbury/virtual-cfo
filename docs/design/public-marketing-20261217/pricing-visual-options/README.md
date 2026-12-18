@@ -1,6 +1,6 @@
 # Night Scout pricing — visual alternatives for owner review
 
-Paul approved the commercial story/layout but requested more graphic interest consistent with the home and How it works pages, less yellow/cream, strong white type and correct logo. Three static 1200 × 2162 design reference images, no option selected yet:
+Paul approved the commercial story/layout but requested more graphic interest consistent with the home and How it works pages, less yellow/cream, strong white type and correct logo. Three static 1200 × 2162 design reference images. Paul subsequently liked Midnight (01) as the direction and requested revisions. [Three-tier refined Midnight proposal and new founder hero](pricing-three-tier-proposal.md) is now the latest design for discussion; Advanced pricing/scope are not agreed:
 
 - [01 — Midnight](Night-Scout-Pricing-01-Midnight.png): a dark immersive page, new founder/Scout magnifying-glass hero blended into navy, restrained story cards, white Pro plan on dark to make it the primary focal point, navy comparison and orange CTA. Recommended visual option.
 - [02 — Editorial](Night-Scout-Pricing-02-Editorial.png): dark hero with framed new artwork, clean white and cool neutral content sections, navy Pro card and light comparison. A more conventional software look without the prior yellow.

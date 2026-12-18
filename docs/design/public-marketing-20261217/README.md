@@ -63,11 +63,11 @@ Keep dark blue behind actual product images; use readable sample data captions a
 ## Proposed additional public pages — not yet approved to implement
 
 1. **Product:** benefit-led proof across Scout’s View, Profit, Growth & Marketing, Cash and Plan; actual supported screenshots and worked examples, not a feature dump.
-2. **Pricing:** signed-out transparent price/eligibility/assisted-beta terms, subscription value with clearly illustrative payback; quote only approved live terms and avoid gated pricing.
+2. **Pricing:** owner agreed £79/month working Pro tariff and permanent Free on 18 Dec. See [Pro-first pricing concept and implementation handoff](pricing-concept-2026-12-18.md), including PNG and HTML reference, and [Free/Pro commercial policy](../pricing-and-entitlements-2026-12-18.md). Visual design and trial/VAT terms remain for owner review; quote only approved live terms and avoid gated pricing.
 3. **Interactive no-login demo:** fictional business, useful sample answer, estimated pounds and assumptions, evidence drill-down. Central destination for “See Night Scout in action”; demo must be verified and not expose any real data.
 4. **Why Night Scout? / About:** founder story and verified commercial CFO credentials; why built for e-commerce; no unapproved customer logos or testimonials.
 5. **FAQ / trust:** setup/permissions, data use and privacy, eligibility, support, accounting tool relationship, missing data, beta limitations, estimates and billing/cancellation if available; required privacy/terms/contact.
 6. **Free calculators/resources:** margin, allowable acquisition cost, profit vs cash; searchable, useful and transparent.
 7. **Customer stories:** later only after consented, substantiated beta evidence; baseline, action, timeframe, observed result and limitations.
 
-The first two page concepts are approved. These other pages are recommendations for the next product conversation, not additional approved scope or automatic deployment.
+The first two page concepts are approved. Pricing has an owner-agreed commercial policy and a draft visual concept for review (18 Dec); no additional page is yet approved for implementation or automatic deployment.

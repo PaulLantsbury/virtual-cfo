@@ -6,6 +6,9 @@
 - [Responsive HTML layout concept](pricing-final-mockup.html) — an independent design prototype, not a production route. Local browser executable unavailable, so PNG is a manually composed visual, not a browser screenshot; HTML is unrendered/unverified in a real browser. Preview links are illustrative in-page anchors, not real customer navigation or signup.
 - [Free/Pro policy and detailed matrix](../pricing-and-entitlements-2026-12-18.md) and [delivery roadmap](../../demo-pilot-roadmap-2026-12-17.md).
 
+
+**Subsequent visual feedback:** Paul liked the commercial layout/message but requested more personality, a stronger visual hero, white typography, reduced yellow/cream and correct logo. See [three new pricing visual treatments for review](pricing-visual-options/README.md). No option selected yet; the previous pricing visual must not be treated as approved for implementation. Commercial specification and trial/VAT gates remain unchanged.
+
 ## The page narrative and conversion hierarchy
 
 1. Retain the approved public header and retro navy/cream/orange design language. Lead with **Your numbers tell you what happened. Pro tells you what to do next.** Primary orange CTA Start with Pro (once actual onboarding approved), with no competing Free CTA in the hero. Under CTA: “14 days of Pro when your numbers are ready • then £79/month” (proposed offer only, use truthful beta wording until approved and operational).

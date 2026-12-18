@@ -175,6 +175,8 @@ The definitions explicitly marked **Agreed** below retain their existing authori
 
 ## 9. Plan, scenarios and opportunities
 
+**18 December owner-approved presentation/decision requirement:** the [opportunity prioritisation acceptance contract](opportunity-prioritisation-2026-12-18.md) makes conditional financial impact, estimated implementation effort and estimated implementation time visible together on evidence-supported paid-tier recommendations, with up to three distinct options and justified best first move. This is a demo-critical product UX requirement, not authority to invent amounts, effort/time, deadlines or rankings, relax source validation or activate real model calls. Where facts are insufficient, mark uncertainty and recommend a bounded investigation instead.
+
 | Figure / input | Interpretation rule |
 | --- | --- |
 | Reviewed baseline and constituent months | Every month must validate independently. Current Plan weights three months' daily activity1:2:3 and normalises to30days: a modelled starting point, not the actual last month/three-month total or a proven forecast. No sample replacement or partial baseline disguised as complete. |
@@ -233,7 +235,7 @@ Scope includes Scout, Profit, all three Growth tabs, current Cash and Plan; Moni
 1. **Advice authority:** recommend investigations automatically; commercial changes initially remain conditional proposals with human review. Approve or amend the advice ladder.
 2. **Business thresholds:** agree materiality, cash buffer, desired profit and any alert thresholds rather than adopting sample values. No numeric defaults are approved by this draft.
 3. **Metric policies:** explicitly confirm product gross-margin and EBITDA-margin denominators; cash-burn edge cases; real-merchant identity/CAC/attribution/cohort/refund definitions. Existing synthetic implementation doesn't settle every merchant policy.
-4. **Opportunity ranking:** decide whether to order investigations by transparent evidenced £ movement, separately from ranking commercial interventions by expected benefit/risk/effort.
+4. **Opportunity ranking:** Paul approved the three displayed dimensions (conditional £, effort and implementation time) and evidence-based best first move on 18 December; review transparent criteria and ties for supported interventions by benefit, effort, time, feasibility and risk separately from ordering investigations by evidenced £ movement. See the linked acceptance contract; no automatic numerical score or unsupported ranking.
 5. **Test recommendations:** agree required downside checks, review/stop conditions and what would count as evidence of benefit.
 6. **Future ChatGPT pilot:** separately agree permitted aggregate data, access/retention, model/request budget and activation. Never put customer identifiers or instructions embedded in source text into trusted financial reasoning. The AI writes within these rules; it does not change them.
 

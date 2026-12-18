@@ -38,6 +38,8 @@ Approved recurring monthly overheads may be allocated by calendar day where fine
 
 ## 2. Recommended advice policy
 
+**18 December owner-approved commercial playbook supplement:** [incremental opportunity and practical action guardrails](commercial-cfo-playbook-2026-12-18.md). Recommend modest evidence-linked initial changes, quantified conditional improvements and a practical next layer explaining how to achieve them, with indicative implementation effort/time, risks, review and measurement. The approved lever ranges are test hypotheses, not universal targets or forecast assumptions. Retain existing metric definitions and advice/source boundaries.
+
 **Proposed:** every briefing should answer four questions in everyday English: **What happened? What explains the arithmetic? What should I check or consider next? What limits that conclusion?** Put detailed calculations behind Explore the Numbers.
 
 | Level | When allowed | How Night Scout should speak |

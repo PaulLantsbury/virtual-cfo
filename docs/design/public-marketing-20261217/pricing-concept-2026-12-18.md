@@ -1,5 +1,7 @@
 # Pricing page — Pro-first concept, 18 December 2026
 
+> **Superseded visual and tier structure:** Paul subsequently chose Midnight, corrected the staging logo and agreed Enterprise £149/month with multiple stores as its defining entitlement. Use the [current Enterprise pricing reference](pricing-visual-options/pricing-three-tier-proposal.md) and [current commercial policy](../pricing-and-entitlements-2026-12-18.md), not the historical two-tier mockup/HTML below. The following is preserved as the earlier decision record.
+
 **Status:** £79/month working launch price and Free/Pro entitlement policy agreed by Paul. Paul requested finalising the visual on 18 December; the refined final design is ready for owner confirmation with Product. Proposed trial/card capture and VAT treatment remain unapproved before implementation/publication. This is a static design handoff, not a release, website code, checkout or accepted operational capability.
 
 - [Final desktop design PNG](Night-Scout-Pricing-Final-Design.png) — 1200 × 1941, approved marketing brand and existing logo mark; SHA-256 `07a8b6d492b85dd031d75bcf01518a7757dee7e3a1bfec219cd02955cf1be337`. Supersedes the [initial concept](Night-Scout-Pricing-Concept.png) as the current design for review. The hero now foregrounds the proposed 14 days of Pro when connected numbers are ready, then £79/month; Pro is the primary choice, with Free available as a genuine secondary offer.

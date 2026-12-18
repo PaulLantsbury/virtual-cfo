@@ -12,6 +12,8 @@ Differentiation is business-specific financial guardrails, defensible customer e
 
 ## Pricing and freemium
 
+**18 December 2026 owner decision:** the historical proposal below is superseded for current delivery by the [agreed £79 Free/Pro entitlement specification](../pricing-and-entitlements-2026-12-18.md). Permanent Free reports and identifies aggregate issues; Pro diagnoses deeper drivers, quantifies actions and exclusively owns per-order analysis on every page. £49 is retained below only as historical staging evidence. Trial/terms and cost validation remain open.
+
 | Tier | Proposed experience | Boundary |
 | --- | --- | --- |
 | Free | Useful dated snapshot, one supported conclusion, full evidence and data health. | Publish refresh cadence; do not imply continuous monitoring. |
